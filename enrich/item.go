@@ -49,8 +49,14 @@ var (
 	// due to annual maintenance"), which otherwise hides the keyword from the
 	// end-anchored patterns below and loses the effect entirely
 	kwReason = `(?:\s+(?:due to|because of|owing to|for)\s+[^.,;]+)?`
-	// a comma clause that is only an effect keyword ("..., cancelled")
-	keywordRe = regexp.MustCompile(`^(?:and |are |is |will be |all )*(cancelled|canceled|added|closed)` + kwReason + `[. ]*$`)
+	// a comma clause that is only an effect keyword ("..., cancelled"), with
+	// the "daily" a clock beside it can carry ("Closed 6 am to 4 pm daily due
+	// to maintenance")
+	keywordRe = regexp.MustCompile(`^(?:and |are |is |will be |all )*(cancelled|canceled|added|closed)(?: daily)?` + kwReason + `[. ]*$`)
+	// a time-of-day word in an "all" phrase ("all daytime programs"), which
+	// restates the clock range of the sentence when there is one (captures:
+	// the phrase without it)
+	allTimeOfDayRe = regexp.MustCompile(`^(all|both) (?:daytime|day time|morning|afternoon|evening) (.+)$`)
 	// an effect keyword glued to the phrase without a comma ("All drop-in
 	// skating and ice sports cancelled")
 	trailingKwRe  = regexp.MustCompile(`(?i)[ ,]+(?:and |are |is |will be )*(cancelled|canceled|added|closed)` + kwReason + `[. ]*$`)
@@ -454,6 +460,12 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 	}
 	n.Scope.Phrase = phrase
 	fphrase := foldText(phrase)
+	if m := allTimeOfDayRe.FindStringSubmatch(fphrase); m != nil && len(clocks) > 0 {
+		// "Closed 6 am to 4 pm daily, all daytime programs cancelled": the
+		// clock says which programs; without one the word is a class nothing
+		// resolves
+		fphrase = m[1] + " " + m[2]
+	}
 
 	// "all drop-ins cancelled" / "all X cancelled" scope phrases
 	if allDropinsRe.MatchString(fphrase) || (fphrase == "" && n.Effects.Cancelled && strings.HasPrefix(fworking, "all")) {
@@ -463,7 +475,9 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 		if b.grp != nil {
 			n.Scope.Groups = []string{b.grp.label}
 		}
-		emit(spec)
+		// with the sentence's clock: "All drop-ins cancelled, 9 am to noon"
+		// is not the whole day
+		b.emitTimes(&n, spec, clocks, &sessions, emit)
 		return
 	}
 	if m := allClassRe.FindStringSubmatch(fphrase); m != nil && (n.Effects.any() || spec != nil) {

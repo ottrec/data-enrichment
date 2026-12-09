@@ -4,14 +4,14 @@
 
 ## kind
 
-  11758 ignored
+  11759 ignored
     787 ignored/boilerplate
-   7938 ignored/date-context
+   7939 ignored/date-context
    2214 ignored/duplicate
     783 ignored/heading
      12 ignored/service-desk
      24 ignored/supplementary
-  11363 notice
+  11362 notice
     116 unparsed
     116 unparsed/freeform
 
@@ -19,8 +19,8 @@
 
     286 added
    3705 cancelled
-   3371 closure
-   1295 modified-hours
+   3372 closure
+   1298 modified-hours
     236 restriction
     204 seasonal-hours
    2877 see-schedule
@@ -31,10 +31,10 @@
    2957 exact
     832 fuzzy
     145 multiple
-    785 none
+    779 none
     122 normalized
      61 novel
-   5973 scope_phrase
+   5974 scope_phrase
 
 ## relation
 
@@ -52,10 +52,11 @@
      27 activity-narrowed-to-amenity
     250 activity-time-disambiguated
      26 activity-typo-match
-     10 activity-unmatched
+      9 activity-unmatched
       9 added-time-already-scheduled
      52 class-title-partial
       4 class-unmatched
+      1 date-end-approximate
       3 date-end-unstated
      12 date-garbled
       3 date-month-only
@@ -63,9 +64,9 @@
      92 date-outside-schedule
      11 dog-swim-session
       8 facility-except-programs
-     89 freeform-item
+     84 freeform-item
      23 head-unparsed
-     40 hours-context-unknown
+     41 hours-context-unknown
      47 matched-other-group
       5 meridiem-ambiguous
    2929 meridiem-inferred
@@ -231,7 +232,7 @@ A notice or unparsed item that reads as an effect (claude-qc's enrich-no-effect 
 - Walter Baker Sports Centre: "PD Day Public Swim - training and whale pools only\nFriday, October 2, 8:30 to 10 am" (only)
     walter-baker-sports-centre/2026-09-17-nz6mft and 3 more
 
-## stray-date: 12
+## stray-date: 7
 
 A notice or unparsed item that names a month and day its resolved dates do not include (claude-qc's enrich-stray-date); the dated notices one text makes (a range read in pieces) count together.
 
@@ -243,22 +244,12 @@ A notice or unparsed item that names a month and day its resolved dates do not i
     billings-estate-national-historic-site/2026-04-09-5dannm
 - Cumberland Heritage Village Museum: "The museum will reopen to daily visitors beginning Sunday, May 10, 2026. Workshops and special events are offered year-round." (May 10, no dates)
     cumberland-heritage-village-museum/2026-04-15-i6z7tn and 1 more
-- Deborah Anne Kirwan Pool: "Monday, December 21 to Wednesday, December 23,1:30 to 8:15 pm" (Dec 23)
-    deborah-anne-kirwan-pool/2026-12-08-5vw5mj
-- Deborah Anne Kirwan Pool: "Monday, December 28 to Wednesday, December 30,1:30 to 8:15 pm" (Dec 30)
-    deborah-anne-kirwan-pool/2026-12-08-5vw5mj
-- Deborah Anne Kirwan Pool: "Saturday, January 2,11 am to 2:45 pm" (Jan 2)
-    deborah-anne-kirwan-pool/2026-12-08-5vw5mj
-- Deborah Anne Kirwan Pool: "Sunday, January 3,11 am to 3:45 pm" (Jan 3)
-    deborah-anne-kirwan-pool/2026-12-08-5vw5mj
 - Nepean Museum: "The museum will be closed from November 19 to November 21 for regular maintenance and to prepare for the holiday programming season. Regular operating hours will resume on Saturday, November 22." (Nov 22)
     nepean-museum/2025-11-17-scv7br
 - Pinecrest Recreation Complex: "The facility will close at 4:30 pm and return to regular hours Friday, June 12." (Jun 12)
     pinecrest-recreation-complex/2026-06-09-wgzj4i
 - Pinecrest Recreation Complex: "The facility will close at 4:30 pm, Thursday, June 11, and reopen at noon, Friday, June 12." (Jun 12)
     pinecrest-recreation-complex/2026-06-11-ns7p56
-- Tom Brown Arena: "December 14 until approximately February 1" (Feb 1)
-    tom-brown-arena/2026-12-02-fyiofd
 
 ## far-date: 4
 

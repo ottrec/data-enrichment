@@ -208,12 +208,19 @@ type partialDate struct {
 type dateParser struct {
 	words  []string // folded words, trailing punctuation trimmed
 	starts []int    // byte offset of each word in the original text
+	ends   []int    // byte offset of the end of each word as written, punctuation included
 	src    string
 }
 
+// dateWordRe splits the text into the date parser's words. A comma ends a
+// word wherever it is written, with or without a space after it: "December
+// 23,1:30 to 8:15 pm" is the day and a clock, and "January 2,11 am" is not
+// the word "2,11".
+var dateWordRe = regexp.MustCompile(`[^\s,]+,*|,+`)
+
 func newDateParser(s string) *dateParser {
 	p := &dateParser{src: s}
-	for _, loc := range wordRe.FindAllStringIndex(s, -1) {
+	for _, loc := range dateWordRe.FindAllStringIndex(s, -1) {
 		w := strings.ToLower(s[loc[0]:loc[1]])
 		w = strings.Trim(w, ",.;:!()")
 		if w == "" {
@@ -221,6 +228,7 @@ func newDateParser(s string) *dateParser {
 		}
 		p.words = append(p.words, w)
 		p.starts = append(p.starts, loc[0])
+		p.ends = append(p.ends, loc[1])
 	}
 	return p
 }
@@ -240,11 +248,7 @@ func (p *dateParser) commaAfter(i int) bool {
 	if i >= len(p.words) {
 		return false
 	}
-	tok := p.src[p.starts[i]:]
-	if sp := strings.IndexAny(tok, " \t\n"); sp >= 0 {
-		tok = tok[:sp]
-	}
-	return strings.HasSuffix(tok, ",")
+	return strings.HasSuffix(p.src[p.starts[i]:p.ends[i]], ",")
 }
 
 // clockAfterAnd reports whether word i starts an "and N <clock>" tail
@@ -270,6 +274,12 @@ func (p *dateParser) clockAhead(i int) bool {
 	}
 	return false
 }
+
+var yearRe = regexp.MustCompile(`^20\d\d$`)
+
+// dateHedges are the words the city puts before a range's end when the end
+// is an estimate ("until approximately February 1").
+var dateHedges = map[string]bool{"approximately": true, "approx": true, "about": true, "around": true}
 
 func isDateJoiner(w string) bool {
 	switch w {
@@ -414,9 +424,18 @@ func parseLeadingDate(s string, anchor time.Time) (dateSpec, string, bool) {
 			break
 		}
 		if isDateJoiner(w) && !isRange && len(parts) == 1 {
-			second, k, ok := p.parseSingle(j+1, true)
+			// "December 14 until approximately February 1": the end is the
+			// city's estimate, taken as written and marked
+			at, hedged := j+1, false
+			if at < len(p.words) && dateHedges[p.words[at]] {
+				at, hedged = at+1, true
+			}
+			second, k, ok := p.parseSingle(at, !hedged)
 			if !ok || (second.month == 0 && p.clockAhead(k)) {
 				break // "July 3 - 10 am" is a date and a clock, not a range
+			}
+			if hedged {
+				spec.Ambig = append(spec.Ambig, ambDateEndApprox)
 			}
 			parts = append(parts, second)
 			isRange = true
@@ -501,11 +520,25 @@ func parseLeadingDate(s string, anchor time.Time) (dateSpec, string, bool) {
 	rest := p.rest(j)
 	// a date-like leftover right after a parsed date means the text was
 	// garbled ("Monday, July 6 to 10 Friday, July 10"); don't trust the parse
-	// unless it can be repaired from the first and last mentions
+	// unless it can be repaired from the first and last mentions. So does one
+	// after a joiner the range did not take ("Monday, December 21 to
+	// Wednesday, December 23rd"): the date read so far is one end of a range
+	// whose other end did not parse, not a day of its own. A month alone
+	// after the joiner is a month-only end ("May 1 until September 2026"),
+	// which findEmbeddedDate reads.
 	if rest != "" {
-		if w := strings.Trim(strings.ToLower(wordRe.FindString(rest)), ",.;:"); w != "" {
+		k, joined := j, false
+		if !isRange && k+1 < len(p.words) && isDateJoiner(p.words[k]) {
+			k, joined = k+1, true
+		}
+		if k < len(p.words) {
+			w := p.words[k]
 			_, isWd := weekdayNames[strings.TrimSuffix(w, "s")]
 			_, isMon := monthNames[w]
+			if joined && isMon {
+				// only a month with a day after it that did not parse
+				isMon = k+1 < len(p.words) && p.words[k+1][0] >= '0' && p.words[k+1][0] <= '9' && !yearRe.MatchString(p.words[k+1])
+			}
 			if isWd || isMon {
 				if rep, ok := p.repairGarbledRange(first, anchor); ok {
 					return rep, "", true
@@ -790,8 +823,9 @@ var embeddedMonthYearRe = regexp.MustCompile(`(?i)^([a-z]+)\s+(20\d\d)\b`)
 var embeddedMonthRe = regexp.MustCompile(`(?i)^([a-z]+)(?:\s*$|\s*[.,;:!)]|\s+[a-z])`)
 
 const (
-	ambDateMonthOnly   = "date-month-only"   // an end given as a month, taken as its last day
-	ambDateEndUnstated = "date-end-unstated" // a start with no end found ("from August 22 to spring 2028")
+	ambDateMonthOnly   = "date-month-only"      // an end given as a month, taken as its last day
+	ambDateEndUnstated = "date-end-unstated"    // a start with no end found ("from August 22 to spring 2028")
+	ambDateEndApprox   = "date-end-approximate" // an end the city gave as an estimate ("until approximately February 1")
 )
 
 // findEmbeddedDate finds a date expression inside a sentence, as opposed to

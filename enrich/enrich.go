@@ -56,7 +56,7 @@ const (
 // marker comes with a decision about what it costs the consumer.
 var allMarkers = []string{
 	ambDateUnparsed, ambDateGarbled, ambWeekdayMismatch, ambYearUnconfirmed,
-	ambYearAmbiguous, ambDateRangeInvalid, ambDateMonthOnly, ambDateEndUnstated,
+	ambYearAmbiguous, ambDateRangeInvalid, ambDateMonthOnly, ambDateEndUnstated, ambDateEndApprox,
 	ambMeridiemInferred, ambMeridiemAmbiguous, ambTimeUnparsed,
 	ambActivityUnmatched, ambActivityMultiple, ambClassUnmatched, ambPartUnmatched,
 	ambNoSlotOverlap, ambAddedScheduled, ambTimeDisambiguated, ambHeadUnparsed,

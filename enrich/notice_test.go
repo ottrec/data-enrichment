@@ -1,0 +1,82 @@
+package enrich
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// noticeLines runs a special hours block of the test facility (no schedule
+// groups, anchor 2026-08-01) through the walk and renders each notice on one
+// line: effects, scope level, dates, time, date text, markers.
+func noticeLines(t *testing.T, html string) []string {
+	t.Helper()
+	fac := testFacility(t, html)
+	fc := &facCtx{out: &builder{Stats: map[string]int{}}, fac: fac, anchor: fac.GetSourceDate()}
+	fc.processBlock(html, "special_hours", nil)
+	var got []string
+	for _, r := range fc.recs {
+		if r.kind != "notice" {
+			continue
+		}
+		var parts []string
+		e := r.n.Effects
+		for _, f := range []struct {
+			on   bool
+			name string
+		}{
+			{e.Cancelled, "cancelled"}, {e.Added, "added"}, {e.Closure, "closure"},
+			{e.ModifiedHours, "modified-hours"}, {e.SeeSchedule != "", "see-schedule"},
+		} {
+			if f.on {
+				parts = append(parts, f.name)
+			}
+		}
+		parts = append(parts, r.n.Scope.Level)
+		if d := r.n.Dates; d != nil {
+			for _, x := range d.Dates {
+				parts = append(parts, fmt.Sprintf("%d", x/10))
+			}
+			switch {
+			case !d.From.IsZero() && !d.To.IsZero():
+				parts = append(parts, fmt.Sprintf("%d-%d", d.From/10, d.To/10))
+			case !d.To.IsZero():
+				parts = append(parts, fmt.Sprintf("until %d", d.To/10))
+			case !d.From.IsZero():
+				parts = append(parts, fmt.Sprintf("from %d", d.From/10))
+			}
+		}
+		if tm := r.n.Time; tm != nil {
+			parts = append(parts, fmt.Sprintf("%q %d-%d", tm.Text, tm.StartMin, tm.EndMin))
+		}
+		parts = append(parts, "["+r.n.DateText+"]")
+		parts = append(parts, r.n.Ambiguities...)
+		got = append(got, fmt.Sprintf("%q: %s", r.n.RawText, strings.Join(parts, " ")))
+	}
+	return got
+}
+
+func checkNoticeLines(t *testing.T, html string, want []string) {
+	t.Helper()
+	if got := noticeLines(t, html); !slices.Equal(got, want) {
+		t.Errorf("%s:\n  %s\nwant:\n  %s", html, strings.Join(got, "\n  "), strings.Join(want, "\n  "))
+	}
+}
+
+// TestAllProgramsClock pins the clock on an "all programs cancelled"
+// sentence. The branch emitted without it, so "All drop-ins cancelled, 9 am
+// to noon" cancelled the day. A time-of-day word in the phrase restates the
+// clock when there is one (Tom Brown Arena's daily closure, under an
+// estimated end) and is an unresolved class when there is none.
+func TestAllProgramsClock(t *testing.T) {
+	checkNoticeLines(t,
+		`<ul><li>Friday, August 7<ul><li>All drop-ins cancelled, 9 am to noon</li></ul></li></ul>`,
+		[]string{`"All drop-ins cancelled, 9 am to noon": cancelled facility 20260807 "9 am to noon" 540-720 [Friday, August 7]`})
+	checkNoticeLines(t,
+		`<ul><li>August 14 until approximately September 1<ul><li>Closed 6 am to 4 pm daily due to maintenance, all daytime programs cancelled</li></ul></li></ul>`,
+		[]string{`"Closed 6 am to 4 pm daily due to maintenance, all daytime programs cancelled": cancelled closure facility 20260814-20260901 "6 am to 4 pm" 360-960 [August 14 until approximately September 1] date-end-approximate`})
+	checkNoticeLines(t,
+		`<ul><li>Friday, August 7<ul><li>All evening programs cancelled</li></ul></li></ul>`,
+		[]string{`"All evening programs cancelled": cancelled class 20260807 [Friday, August 7] class-unmatched`})
+}

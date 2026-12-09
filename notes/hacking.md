@@ -82,7 +82,16 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   <date>" heads set only To (From zero; enrichidx `applies` and `dated`
   handle To-only spans). `parseWeekdaySet` takes "-" as well as "to" for a
   range, backing off a dangling dash ("Saturday and Sunday - 10 am to 5
-  pm") so the set still parses. `findEmbeddedDate` finds a date written
+  pm") so the set still parses. A word ends at a comma with or without a
+  space after it (`dateWordRe`): "December 23,1:30 to 8:15 pm" is the day
+  and a clock. A hedge after the joiner (`dateHedges`: "December 14 until
+  approximately February 1") is a range taken as written and marked
+  `date-end-approximate`. A weekday, or a month with a day that did not
+  parse, left after a joiner the range did not take ("Monday, December 21
+  to Wednesday, December 23rd") is `date-garbled` like any date-like
+  leftover: the date read so far is one end of a range, not a day of its
+  own. A month alone after the joiner is not ("May 1 until September
+  2026" is `findEmbeddedDate`'s month-only end). `findEmbeddedDate` finds a date written
   into a sentence ("The pool is closed from Monday, March 23 to Sunday,
   April 12.", "closed between November 3, 2025 and February 1, 2026",
   "closed until December 1", "starting May 1 until September 2026", which
@@ -211,12 +220,17 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   order, subject.go, and the kind mapped to a scope) →
   the typed clause fold: `sentence.clauses()` types each comma segment
   (see sentence.go) and the loop folds them, a keyword into its effect, a
+  ("closed daily due to maintenance" is one: `keywordRe` takes the "daily"
+  a clock beside it carries), a
   time change into TimeChange, an hours label ("Modified hours", "facility
   hours") into ModifiedHours, a restriction ("25m pool only", "moved to 25m
   warm pool", "reduced capacity", "no instructor", or a bare "only" after
   a clock, with the text as written) into Restriction, a subject into the
   phrase parts; conjunctions are dropped → trailing keyword glued
-  without comma → allDropinsRe → allClassRe → empty-phrase branch (bare
+  without comma → allDropinsRe (emitted with the sentence's clocks; a
+  time-of-day word in the phrase, "all daytime programs", is dropped when
+  the sentence has a clock, `allTimeOfDayRe`, and is an unresolved class
+  when it has none) → allClassRe → empty-phrase branch (bare
   effects, date+clock hours items, date-only items) → activity match →
   amenity → freeform. Bare date+clock items: closureContext ⇒ Closure; in a
   schedule_changes block always `possible-activity-time` (never dismissed as
@@ -483,6 +497,7 @@ markers applies):
 | `time-unparsed` | a clock time no finder read: a start time alone ("Lane swim, 3:30 pm, cancelled", "6:15 and 7:20 pm"), a clock after a date range, a reopening time | warn; the notice is placed on no session |
 | `date-month-only` | an end given as a month, taken as its last day | stated; `monthOnlyEnd` keeps a scope cancellation from striking inside that month; `Item.EndInexact` |
 | `date-end-unstated` | a start with no end found; the open end is the parser's, not the city's | likely; `Item.EndInexact` |
+| `date-end-approximate` | an end the city gave as an estimate ("until approximately February 1"), taken as written | likely; `Item.EndInexact` |
 | `date-outside-schedule` | no schedule listing the activity covers the date | stated (never reaches a strike; an add is expected there) |
 | `date-garbled` | a range repaired from its ends, both weekdays agreeing | likely |
 | `weekday-mismatch` | the written weekday fits no year: a typo'd weekday or a stale year | likely |
@@ -657,6 +672,22 @@ the parser saw; `cmd/report` renders one version as HTML.
   over three clocks and "Noon 1 pm") matched no rung at all. The completion
   rule under "The list walk" replaced it.
 
+- A date followed by a range's joiner was read as that one day when the
+  end did not parse. Deborah Anne Kirwan's "Monday, December 21 to
+  Wednesday, December 23,1:30 to 8:15 pm" was December 21 with a freeform
+  phrase, "Saturday, January 2,11 am to 2:45 pm" every Saturday (the day
+  did not parse either, so the line was a weekday set), and Tom Brown's
+  "December 14 until approximately February 1" December 14, over a
+  cancellation for seven weeks: the facility warned on one day and not at
+  all after it. Nothing struck on the wrong dates, since none of the four
+  had an effect on a session. The words now end at a comma, the hedge is
+  read, and a date-like leftover after an untaken joiner is garbled.
+- The "all drop-ins cancelled" branch emitted without the sentence's
+  clocks, so "All drop-ins cancelled, 9 am to noon" would have cancelled
+  the day. No text in the cache's history has both (the full-corpus diff
+  of the fix is empty apart from Tom Brown); found reading the branch for
+  Tom Brown's sentence.
+
 - A time the finders did not read was dropped, and the notice applied
   without it. "Lane Swim, 3:30 pm, cancelled" left "3:30 pm" in the
   subject, the subject still matched the row by its tokens, and with no
@@ -729,11 +760,8 @@ corpus (October to December 2026, 134 versions):
   from the schedule.
 - The residue of those versions: Walter Baker's PD Day head over "Friday,
   November 27, 8:30 to 10 am, added" (`no-subject`: the child has a
-  keyword, so it does not complete the head), Tom Brown's "Closed 6 am to
-  4 pm daily due to maintenance, all daytime programs cancelled" under
-  "December 14 until approximately February 1", Kanata's "All aquafit
-  classes cancelled.", and a date with no space before its clock
-  ("December 23,1:30 to 8:15 pm").
+  keyword, so it does not complete the head) and Kanata's "All aquafit
+  classes cancelled.".
 
 Done since the first corpus run (verified against the full corpus, not
 fixtures): single-ended times ("closed until noon" OpenStart, "will end at

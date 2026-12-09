@@ -60,6 +60,20 @@ func TestParseLeadingDate(t *testing.T) {
 		{in: "Wednesday , November 26", anchor: anchorAt(2025, 11, 20), ok: true, dates: []string{"2025-11-26"}},
 		{in: "Monday, February 16 (Family Day)", anchor: anchorAt(2026, 2, 1), ok: true, dates: []string{"2026-02-16"}, rest: "(Family Day)"},
 		{in: "Thursday, June 25, 9 am to 8 pm", anchor: anchorAt(2026, 6, 20), ok: true, dates: []string{"2026-06-25"}, rest: "9 am to 8 pm"},
+		// a comma with no space after it still ends the day (Deborah Anne
+		// Kirwan Pool); "2,11" read as one word made these a weekday set and
+		// a single day
+		{in: "Monday, December 21 to Wednesday, December 23,1:30 to 8:15 pm", anchor: anchorAt(2026, 12, 8), ok: true, from: "2026-12-21", to: "2026-12-23", rest: "1:30 to 8:15 pm"},
+		{in: "Saturday, January 2,11 am to 2:45 pm", anchor: anchorAt(2026, 12, 8), ok: true, dates: []string{"2027-01-02"}, rest: "11 am to 2:45 pm"},
+		{in: "October 1,2,3 and 4", anchor: anchorAt(2026, 9, 29), ok: true, dates: []string{"2026-10-01", "2026-10-02", "2026-10-03", "2026-10-04"}},
+		// an end given as an estimate is taken as written, marked
+		{in: "December 14 until approximately February 1", anchor: anchorAt(2026, 12, 2), ok: true, from: "2026-12-14", to: "2027-02-01", ambig: []string{ambDateEndApprox}},
+		{in: "Monday, December 14 to about Friday, December 18", anchor: anchorAt(2026, 12, 2), ok: true, from: "2026-12-14", to: "2026-12-18", ambig: []string{ambDateEndApprox}},
+		// a range whose end did not parse is not its first day
+		{in: "Monday, December 21 to Wednesday, December 23rd", anchor: anchorAt(2026, 12, 8), ok: false},
+		{in: "December 21 to December 23rd", anchor: anchorAt(2026, 12, 8), ok: false},
+		// a month alone after the joiner is left to findEmbeddedDate
+		{in: "May 1 until September 2026", anchor: anchorAt(2026, 4, 20), ok: true, dates: []string{"2026-05-01"}, rest: "until September 2026"},
 		// leading holiday label is stripped when a single date follows
 		{in: "Civic Holiday, Monday, August 3", anchor: anchorAt(2026, 7, 20), ok: true, dates: []string{"2026-08-03"}},
 		{in: "Civic Holiday, Monday, August 3, closed", anchor: anchorAt(2026, 7, 20), ok: true, dates: []string{"2026-08-03"}, rest: "closed"},

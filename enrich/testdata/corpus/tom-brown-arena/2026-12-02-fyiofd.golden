@@ -111,21 +111,16 @@
     phrase: "All drop-in skating"
     duplicate of: schedule_changes "Drop-in schedule - skating" "All drop-in skating, cancelled"
     at: facility
-- NOTICE "December 14 until approximately February 1"
-    date text: "December 14"
-    dates: 2026-12-14 Mon
-    match: NONE
-    phrase: "until approximately February 1"
-    ambiguities: freeform-item
+- IGNORED date-context "December 14 until approximately February 1"
     at: facility
 - NOTICE "Closed 6 am to 4 pm daily due to maintenance, all daytime programs cancelled"
-    date text: "December 14"
-    dates: 2026-12-14 Mon
+    date text: "December 14 until approximately February 1"
+    dates: 2026-12-14 Mon to 2027-02-01 Mon
     time: "6 am to 4 pm" 06:00-16:00 unchecked
-    effects: cancelled
-    match: NONE
-    phrase: "Closed daily due to maintenance, all daytime programs"
-    ambiguities: activity-unmatched
+    effects: cancelled, closure
+    match: SCOPE_PHRASE
+    phrase: "all daytime programs"
+    ambiguities: date-end-approximate
     at: facility
 - IGNORED date-context "Thursday, December 24"
     at: facility

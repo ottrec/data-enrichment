@@ -206,6 +206,15 @@ with a go.mod bump:
   Friday, June 12." loses its implied tier (the reopening time is unread).
   "closed on <date> until <clock>" and "will close on <date> at <clock>"
   bound the closure to their side of the clock again.
+- `date-end-approximate` (likely, `Item.EndInexact`; no schema change). A
+  range whose end the city gave as an estimate: Tom Brown Arena's
+  "December 14 until approximately February 1" over "Closed 6 am to 4 pm
+  daily due to maintenance, all daytime programs cancelled" is a facility
+  cancellation from 6 am to 4 pm over the whole range, at the implied
+  tier because of the marker, where it was a changes warning on December
+  14 alone. The date chip falls back to `DateText` as for the other
+  inexact ends. Deborah Anne Kirwan Pool's holiday hours written with no
+  space after the comma resolve to their ranges.
 
 ## Open decisions
 
