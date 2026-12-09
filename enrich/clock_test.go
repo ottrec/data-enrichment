@@ -71,19 +71,25 @@ func spanTexts(s string, ms []clockMention) []string {
 	return out
 }
 
-func TestOnlyClocks(t *testing.T) {
+func TestClocksAndKeywords(t *testing.T) {
 	for in, want := range map[string]bool{
 		"11:45 am to 12:45 pm":         true,
 		"8 to 9 am, 10 to 11 am.":      true,
 		"Noon 1 pm":                    false,
 		"Lane swim, 8 to 9 am":         false,
-		"8 to 9 am and 10 to 11 am":    false,
+		"8 to 9 am and 10 to 11 am":    true,
 		"from 8 to 9 am":               true,
 		"between 9 am and 4 pm":        true,
 		"Friday, October 2, 8 to 9 am": false,
+		// an effect keyword and no subject (Walter Baker's PD Day dates)
+		"8:30 to 10 am, added":                    true,
+		"8 to 9 am, cancelled due to maintenance": true,
+		"8 am to 4 pm, facility hours":            false,
+		"8 to 9 am, 25m pool only":                false,
+		"added":                                   false,
 	} {
-		if got := onlyClocks(in); got != want {
-			t.Errorf("onlyClocks(%q) = %v, want %v", in, got, want)
+		if got := clocksAndKeywords(in); got != want {
+			t.Errorf("clocksAndKeywords(%q) = %v, want %v", in, got, want)
 		}
 	}
 }

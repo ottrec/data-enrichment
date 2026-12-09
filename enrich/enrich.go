@@ -259,7 +259,9 @@ func (fc *facCtx) processBlock(blockHTML, source string, grp *groupMatcher) {
 // reading is what the walk knows about one line before the sentence parser
 // sees it: a date alone (spec), a date with a rest that is a bare clock
 // (spec and clock) or a statement (spec and stmt), a garbled date
-// (garbled), a bare clock (clock), or a statement (stmt). rest is what the
+// (garbled), a bare clock (clock), or a statement (stmt). A clock with an
+// effect keyword and no subject ("8:30 to 10 am, added") is a clock: it
+// says when and what, and the statement above it says of what. rest is what the
 // sentence parser reads: what followed the date, as written, or the line
 // itself when no date led it.
 type reading struct {
@@ -267,7 +269,7 @@ type reading struct {
 	spec    *dateSpec // its leading date, when one parsed
 	rest    string    // the line after its leading date, as written
 	garbled []string  // the markers of a date-like line that did not parse
-	clock   string    // the rest after any date, when it is nothing but clock ranges
+	clock   string    // the rest after any date, when it is nothing but clock ranges and effect keywords
 	stmt    string    // the rest after any date, otherwise
 }
 
@@ -292,7 +294,7 @@ func (b *blockCtx) read(line string) reading {
 	default:
 		rest = strings.TrimSpace(line)
 	}
-	if onlyClocks(rest) {
+	if clocksAndKeywords(rest) {
 		r.clock = rest
 	} else {
 		r.stmt = rest

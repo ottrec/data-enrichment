@@ -230,6 +230,12 @@ with a go.mod bump:
   cancelled". The object's `time` is the slot's range and `time.text` the
   time as written, so a consumer showing the text shows "3:30 pm", not a
   range the city did not write.
+- A clock line with an effect keyword completes the statement above it
+  (no API or schema change). Walter Baker's "PD Day Public Swim - training
+  and whale pools only" over "Friday, November 20, 8:30 to 10 am, added"
+  adds a Public Swim session from 8:30 to 10 am on each date, where the
+  head was an undated notice and each date an added time with no subject.
+  `Item.Text` is the two lines, as for the other completions.
 
 ## Open decisions
 

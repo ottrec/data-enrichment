@@ -123,15 +123,21 @@ func findClockRanges(s string) []clockMention {
 	return out
 }
 
-// onlyClocks reports whether s is clock ranges and nothing else, punctuation
-// aside ("11:45 am to 12:45 pm", "8 to 9 am, 10 to 11 am", "from 8 to 9
-// am").
-func onlyClocks(s string) bool {
+// clocksAndKeywords reports whether s is clock ranges, with or without
+// effect keywords, and nothing else ("11:45 am to 12:45 pm", "8:30 to 10
+// am, added"): a line with no subject of its own, which completes the
+// statement above it in a list.
+func clocksAndKeywords(s string) bool {
 	sent := &sentence{src: s}
 	if len(sent.claimClockRanges()) == 0 {
 		return false
 	}
-	return strings.Trim(sent.masked(), " .,") == ""
+	for _, c := range sent.clauses() {
+		if c.kind != clauseKeyword && c.kind != clauseConjunction {
+			return false
+		}
+	}
+	return true
 }
 
 // clockish reports whether one side of a range looks unambiguously like a

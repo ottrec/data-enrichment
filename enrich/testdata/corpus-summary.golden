@@ -1,17 +1,17 @@
 # golden corpus summary
 
-2791 fixtures, 23251 objects
+2791 fixtures, 23241 objects
 
 ## kind
 
-  11780 ignored
+  11775 ignored
     787 ignored/boilerplate
    7956 ignored/date-context
-   2218 ignored/duplicate
+   2213 ignored/duplicate
     783 ignored/heading
      12 ignored/service-desk
      24 ignored/supplementary
-  11355 notice
+  11350 notice
     116 unparsed
     116 unparsed/freeform
 
@@ -29,7 +29,7 @@
 ## match
 
    2981 exact
-    824 fuzzy
+    832 fuzzy
     145 multiple
     775 none
     122 normalized
@@ -41,9 +41,9 @@
    1637 covers
    2623 exact
     159 none
-    357 novel
+    375 novel
      93 overlaps
-   1843 unchecked
+   1825 unchecked
     365 within
 
 ## marker
@@ -65,13 +65,13 @@
      11 dog-swim-session
       8 facility-except-programs
      84 freeform-item
-     23 head-unparsed
+     13 head-unparsed
      41 hours-context-unknown
      47 matched-other-group
       5 meridiem-ambiguous
    2936 meridiem-inferred
     111 no-slot-overlap
-     28 no-subject
+     10 no-subject
     118 possible-activity-time
       8 skating-widened-to-window
      26 time-start-only
@@ -220,7 +220,7 @@ A notice or unparsed item that reads as an effect (claude-qc's enrich-no-effect 
 - Tony Graham Recreation Complex - Kanata: "The arenas will open*" (open)
     tony-graham-recreation-complex-kanata/2026-09-25-2gsk5c and 1 more
 - Walter Baker Sports Centre: "PD Day Public Swim - training and whale pools only" (only)
-    walter-baker-sports-centre/2026-10-20-dyyaih and 6 more
+    walter-baker-sports-centre/2026-10-20-dyyaih and 1 more
 - Walter Baker Sports Centre: "PD Day Public Swim - training and whale pools only\nFriday, November 20, 8:30 to 10 am" (only)
     walter-baker-sports-centre/2026-09-17-nz6mft and 4 more
 - Walter Baker Sports Centre: "PD Day Public Swim - training and whale pools only\nFriday, November 27, 8:30 to 10 am" (only)

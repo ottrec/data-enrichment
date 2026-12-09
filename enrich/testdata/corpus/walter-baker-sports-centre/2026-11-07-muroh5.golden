@@ -1,45 +1,45 @@
 == Walter Baker Sports Centre schedule_changes "Drop-in schedule - swim and aquafitness"
-- NOTICE "PD Day Public Swim - training and whale pools only"
-    match: FUZZY
-    phrase: "PD Day Public Swim - training and whale pools only"
-    ambiguities: head-unparsed
-    sources: schedule_changes special_hours
-    at: group "Drop-in schedule - swim and aquafitness" activity "Public Swim"
-- NOTICE "Friday, November 20, 8:30 to 10 am, added"
+- NOTICE "PD Day Public Swim - training and whale pools only\nFriday, November 20, 8:30 to 10 am, added"
+    reading: "PD Day Public Swim - training and whale pools only, 8:30 to 10 am, added"
     date text: "Friday, November 20"
     dates: 2026-11-20 Fri
-    time: "8:30 to 10 am" 08:30-10:00 unchecked
+    time: "8:30 to 10 am" 08:30-10:00 novel
     effects: added
-    ambiguities: meridiem-inferred no-subject
+    match: FUZZY
+    phrase: "PD Day Public Swim - training and whale pools only"
+    ambiguities: meridiem-inferred
     sources: schedule_changes special_hours
-    at: group "Drop-in schedule - swim and aquafitness"
-- NOTICE "Friday, November 27, 8:30 to 10 am, added"
+    at: group "Drop-in schedule - swim and aquafitness" activity "Public Swim" sessions 2026-11-20 Fri 08:30-10:00 added
+- NOTICE "PD Day Public Swim - training and whale pools only\nFriday, November 27, 8:30 to 10 am, added"
+    reading: "PD Day Public Swim - training and whale pools only, 8:30 to 10 am, added"
     date text: "Friday, November 27"
     dates: 2026-11-27 Fri
-    time: "8:30 to 10 am" 08:30-10:00 unchecked
+    time: "8:30 to 10 am" 08:30-10:00 novel
     effects: added
-    ambiguities: meridiem-inferred no-subject
+    match: FUZZY
+    phrase: "PD Day Public Swim - training and whale pools only"
+    ambiguities: meridiem-inferred
     sources: schedule_changes special_hours
-    at: group "Drop-in schedule - swim and aquafitness"
+    at: group "Drop-in schedule - swim and aquafitness" activity "Public Swim" sessions 2026-11-27 Fri 08:30-10:00 added
 
 == Walter Baker Sports Centre special_hours
-- IGNORED duplicate "PD Day Public Swim - training and whale pools only"
-    match: FUZZY
-    phrase: "PD Day Public Swim - training and whale pools only"
-    ambiguities: head-unparsed
-    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "PD Day Public Swim - training and whale pools only"
-    at: facility
-- IGNORED duplicate "Friday, November 20, 8:30 to 10 am, added"
+- IGNORED duplicate "PD Day Public Swim - training and whale pools only\nFriday, November 20, 8:30 to 10 am, added"
+    reading: "PD Day Public Swim - training and whale pools only, 8:30 to 10 am, added"
     date text: "Friday, November 20"
     dates: 2026-11-20 Fri
-    time: "8:30 to 10 am" 08:30-10:00 unchecked
-    ambiguities: meridiem-inferred no-subject
-    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Friday, November 20, 8:30 to 10 am, added"
+    time: "8:30 to 10 am" 08:30-10:00 novel
+    match: FUZZY
+    phrase: "PD Day Public Swim - training and whale pools only"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "PD Day Public Swim - training and whale pools only\nFriday, November 20, 8:30 to 10 am, added"
     at: facility
-- IGNORED duplicate "Friday, November 27, 8:30 to 10 am, added"
+- IGNORED duplicate "PD Day Public Swim - training and whale pools only\nFriday, November 27, 8:30 to 10 am, added"
+    reading: "PD Day Public Swim - training and whale pools only, 8:30 to 10 am, added"
     date text: "Friday, November 27"
     dates: 2026-11-27 Fri
-    time: "8:30 to 10 am" 08:30-10:00 unchecked
-    ambiguities: meridiem-inferred no-subject
-    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Friday, November 27, 8:30 to 10 am, added"
+    time: "8:30 to 10 am" 08:30-10:00 novel
+    match: FUZZY
+    phrase: "PD Day Public Swim - training and whale pools only"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "PD Day Public Swim - training and whale pools only\nFriday, November 27, 8:30 to 10 am, added"
     at: facility

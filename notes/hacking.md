@@ -146,9 +146,10 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   9:30 am" is two starts) as `startMention`s, each with its readings in
   minutes, both meridiems when it has none; at least one time of the
   clause is a clock by itself. A start time written any other way ("at 7
-  and 8 pm") is left for `unreadClock`. `onlyClocks` is the walk's test
-  for a line that is nothing but clock ranges, prepositions included
-  ("from 8 to 9 am").
+  and 8 pm") is left for `unreadClock`. `clocksAndKeywords` is the walk's
+  test for a line that is nothing but clock ranges, prepositions included
+  ("from 8 to 9 am"), with or without effect keywords ("8:30 to 10 am,
+  added"): a line with no subject of its own.
 - `match.go` — `groupMatcher` (one per schedule group; actEntry per
   normalized activity name with folded spellings + token sets from label and
   name). `match`: exact folded string → equal token sets → subset either
@@ -345,8 +346,13 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
 A list is read in two steps. `flatten` turns the `<li>` tree into units in
 document order, one per line (a `<br>` line is a unit of its own), each
 with its `reading` from the walk-level parsers (`parseLeadingDate`,
-`onlyClocks`): a date alone, a date with a rest that is a bare clock or a
-statement, a garbled date, a bare clock, or a statement. `processItem`
+`clocksAndKeywords`): a date alone, a date with a rest that is a bare clock or a
+statement, a garbled date, a bare clock, or a statement; a clock with an
+effect keyword and no subject ("8:30 to 10 am, added") is a clock, so under
+a statement it completes it ("PD Day Public Swim - training and whale pools
+only" over "Friday, November 20, 8:30 to 10 am, added" reads "PD Day Public
+Swim - training and whale pools only, 8:30 to 10 am, added"), and with no
+statement above it is the `no-subject` item it was. `processItem`
 takes the reading (the paragraph path reads its lines the same way), so a
 line's date is parsed once; a completion's composed sentence is parsed
 there instead, since it is not the line the walk read. A unit's kind
@@ -785,10 +791,8 @@ stays on hold.
 After the queue, from the first run over versions later than the golden
 corpus (October to December 2026, 134 versions):
 
-- The residue of those versions: Walter Baker's PD Day head over "Friday,
-  November 27, 8:30 to 10 am, added" (`no-subject`: the child has a
-  keyword, so it does not complete the head) and Kanata's "All aquafit
-  classes cancelled.".
+- The residue of those versions: Kanata's "All aquafit classes
+  cancelled.".
 
 Done since the first corpus run (verified against the full corpus, not
 fixtures): single-ended times ("closed until noon" OpenStart, "will end at

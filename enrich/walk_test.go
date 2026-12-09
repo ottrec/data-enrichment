@@ -276,6 +276,14 @@ head stmt "The rink is closed from noon to 4 pm" unparsed
 			stats: "head-times=1",
 		},
 		{
+			name: "statement over a date, a clock and a keyword: the leaf has no subject, so it completes the statement",
+			html: `<ul><li>PD Day Public Swim - training and whale pools only<ul><li>Friday, November 20, 8:30 to 10 am, added</li><li>Friday, November 27, closed</li></ul></li></ul>`,
+			want: `head stmt "PD Day Public Swim - training and whale pools only" completed
+  leaf date+clock "Friday, November 20, 8:30 to 10 am, added" completes 0
+  leaf date+stmt "Friday, November 27, closed"`,
+			stats: "head-dated-times=1 head-dates=1 leaf=1",
+		},
+		{
 			name: "a date beside its statement: the date is the context of the leaves after it",
 			html: `<ul><li><strong>Monday, December 21 to Friday, January 1</strong></li><li>The facility is closed and all programs cancelled.</li><li>See Winter Break schedule.</li></ul>`,
 			want: `context date "Monday, December 21 to Friday, January 1" dates-siblings
