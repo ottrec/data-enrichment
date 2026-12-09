@@ -173,7 +173,7 @@ func TestFindSingleEnded(t *testing.T) {
 	} {
 		t.Run(tc.in, func(t *testing.T) {
 			sent := &sentence{src: tc.in}
-			ms := sent.claimSingleEnded()
+			ms, _ := sent.claimSingleEnded()
 			var want []string
 			if tc.span != "" {
 				want = []string{tc.span}
@@ -192,15 +192,21 @@ func TestFindSingleEnded(t *testing.T) {
 			}
 		})
 	}
-	// a time with no plausible reading yields no mention but is still claimed
+	// a time with no plausible reading yields no mention but is still
+	// claimed, and is reported unread
 	sent := &sentence{src: "The pool is closed until midnight."}
-	if ms := sent.claimSingleEnded(); len(ms) != 0 || len(sent.spans) != 1 || sent.spans[0] != (span{start: 18, end: 33, kind: spanSingle}) {
-		t.Errorf("midnight: mentions %v, spans %v", ms, sent.spans)
+	if ms, unread := sent.claimSingleEnded(); len(ms) != 0 || !unread || len(sent.spans) != 1 || sent.spans[0] != (span{start: 18, end: 33, kind: spanSingle}) {
+		t.Errorf("midnight: mentions %v, unread %v, spans %v", ms, unread, sent.spans)
+	}
+	// a bare 12 is noon or midnight: no reading either
+	sent = &sentence{src: "The facility will close at 12."}
+	if ms, unread := sent.claimSingleEnded(); len(ms) != 0 || !unread || len(sent.spans) != 1 {
+		t.Errorf("bare 12: mentions %v, unread %v, spans %v", ms, unread, sent.spans)
 	}
 	// two mentions: each claimed before the next is looked for
 	sent = &sentence{src: "The pool is closed until noon and will close at 8 pm."}
-	if ms := sent.claimSingleEnded(); len(ms) != 2 || !ms[0].OpenStart || !ms[1].OpenEnd || len(sent.spans) != 2 {
-		t.Errorf("two mentions: %+v, spans %v", ms, sent.spans)
+	if ms, unread := sent.claimSingleEnded(); len(ms) != 2 || unread || !ms[0].OpenStart || !ms[1].OpenEnd || len(sent.spans) != 2 {
+		t.Errorf("two mentions: %+v, unread %v, spans %v", ms, unread, sent.spans)
 	}
 }
 
@@ -245,7 +251,7 @@ func TestSingleEndedAroundDays(t *testing.T) {
 			sent := &sentence{src: tc.in}
 			at := strings.Index(tc.in, date)
 			sent.claim(span{start: at, end: at + len(date), kind: spanDate, days: tc.days})
-			ms := sent.claimSingleEnded()
+			ms, _ := sent.claimSingleEnded()
 			switch {
 			case tc.text == "" && len(ms) != 0:
 				t.Fatalf("mentions = %+v, want none", ms)

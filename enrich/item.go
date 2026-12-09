@@ -324,7 +324,8 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 	// except a single-ended mention around whole days ("closed on Thursday,
 	// October 15 until 3 pm")
 	clocks := sent.claimClockRanges()
-	clocks = append(clocks, sent.claimSingleEnded()...)
+	single, noReading := sent.claimSingleEnded()
+	clocks = append(clocks, single...)
 	for _, cm := range clocks {
 		if cm.EndEarly {
 			n.Effects.TimeChange = true
@@ -337,7 +338,7 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 	// a clock time left over bounds the notice and was not read ("Lane swim
 	// at 3:30 pm cancelled" names one session of the day's four), so the
 	// notice is marked and does not take the activity's whole day
-	unread := sent.unreadClock()
+	unread := sent.unreadClock() || noReading
 	if unread || len(starts) > 0 {
 		n.Ambiguities = append(n.Ambiguities, ambTimeUnparsed)
 	}

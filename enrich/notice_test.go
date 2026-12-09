@@ -195,3 +195,35 @@ func TestFacilitySentence(t *testing.T) {
 			`"Facility closing at 2 pm and all programs cancelled": cancelled closure facility 20260808 "closing at 2 pm" 840-1440 [Saturday, August 8]`,
 		})
 }
+
+// TestSingleEndedNoReading pins a single-ended time with no reading: a bare
+// 12 (noon or midnight), midnight, a 24-hour time. The mention was claimed
+// and dropped, so "The facility will close at 12." closed the facility for
+// the day; it is marked time-unparsed, as any clock that was not read. The
+// same on an end of a date range, where the clock stays in the date's text.
+func TestSingleEndedNoReading(t *testing.T) {
+	checkNoticeLines(t,
+		`<ul><li>Saturday, August 8<ul>`+
+			`<li>The facility will close at 12.</li>`+
+			`<li>The arena is closed until 12:00.</li>`+
+			`<li>The facility closes at midnight.</li>`+
+			`<li>The facility will close at 13:00.</li>`+
+			`<li>The facility will close at 12:30.</li>`+
+			`</ul></li></ul>`,
+		[]string{
+			`"The facility will close at 12.": closure facility 20260808 [Saturday, August 8] time-unparsed`,
+			`"The arena is closed until 12:00.": closure facility 20260808 [Saturday, August 8] time-unparsed`,
+			`"The facility closes at midnight.": closure facility 20260808 [Saturday, August 8] time-unparsed`,
+			`"The facility will close at 13:00.": closure facility 20260808 [Saturday, August 8] time-unparsed`,
+			`"The facility will close at 12:30.": closure facility 20260808 "will close at 12:30" 30-1440 [Saturday, August 8] meridiem-ambiguous`,
+		})
+	checkNoticeLines(t,
+		`<p>The arena is closed until Monday, August 10 at midnight.</p>`,
+		[]string{`"The arena is closed until Monday, August 10 at midnight.": closure facility until 20260810 [until Monday, August 10 at midnight] time-unparsed`})
+	checkNoticeLines(t,
+		`<p>The arena is closed until Monday, August 10 at 4 pm.</p>`,
+		[]string{
+			`"The arena is closed until Monday, August 10 at 4 pm.": closure facility until 20260809 [until Monday, August 10 at 4 pm]`,
+			`"The arena is closed until Monday, August 10 at 4 pm.": closure facility 20260810 "at 4 pm" 0-960 [until Monday, August 10 at 4 pm]`,
+		})
+}

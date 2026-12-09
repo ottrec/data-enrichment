@@ -238,10 +238,11 @@ var singleEndedPats = []struct {
 // is tried in every segment, then around each span of whole days, before
 // the next pattern; the first match is claimed, and the search starts over
 // on what is left, so a mention is found once and no pattern reads across
-// any other span. A mention whose time has no plausible reading is claimed
-// and yields nothing.
-func (s *sentence) claimSingleEnded() []clockMention {
-	var out []clockMention
+// any other span. A mention whose time has no plausible reading ("closes at
+// 12", "closed until midnight") is claimed and yields nothing, and unread
+// reports it: the pattern says a time bounds the notice, so the notice is
+// not the whole day's (processSentence marks it time-unparsed).
+func (s *sentence) claimSingleEnded() (out []clockMention, unread bool) {
 	for {
 		cm, sps, ok := s.firstSingleEnded()
 		if !ok {
@@ -256,9 +257,11 @@ func (s *sentence) claimSingleEnded() []clockMention {
 		}
 		if len(cm.Cands) > 0 {
 			out = append(out, cm)
+		} else {
+			unread = true
 		}
 	}
-	return out
+	return out, unread
 }
 
 // firstSingleEnded returns the first single-ended mention in the unclaimed

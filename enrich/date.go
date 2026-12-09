@@ -796,8 +796,9 @@ var (
 // as the single-ended mention it makes for that day (open-end for a start,
 // open-start for an end), and the length of text it takes: nil and 0 when
 // there is none or it starts a clock range, nil and the length when it has
-// no plausible reading (the date's text still holds it). The mention has
-// no span of its own: the date span holds it.
+// no plausible reading (the date's text still holds it, and the caller
+// marks the spec time-unparsed: the day the clock is on is not whole). The
+// mention has no span of its own: the date span holds it.
 func edgeClock(s string, openStart bool) (*clockMention, int) {
 	m := edgeClockRe.FindStringSubmatchIndex(s)
 	if m == nil || edgeClockRangeRe.MatchString(s[m[1]:]) {
@@ -939,6 +940,9 @@ func findEmbeddedDate(s string, anchor time.Time) (dateSpec, span, bool) {
 					spec.Dates = nil
 					spec.Ambig = append(spec.Ambig, second.Ambig...)
 					spec.StartClock = startClock
+					if startClock == nil && clockLen > 0 {
+						spec.Ambig = append(spec.Ambig, ambTimeUnparsed)
+					}
 					end += clockLen + len(m) + len(second.Raw)
 				} else if my := embeddedMonthYearRe.FindStringSubmatch(tail); my != nil {
 					if mon, ok := monthNames[strings.ToLower(my[1])]; ok {
@@ -947,6 +951,9 @@ func findEmbeddedDate(s string, anchor time.Time) (dateSpec, span, bool) {
 						spec.Dates = nil
 						spec.Ambig = append(spec.Ambig, ambDateMonthOnly)
 						spec.StartClock = startClock
+						if startClock == nil && clockLen > 0 {
+							spec.Ambig = append(spec.Ambig, ambTimeUnparsed)
+						}
 						end += clockLen + len(m) + len(my[0])
 					}
 				}
@@ -977,6 +984,9 @@ func findEmbeddedDate(s string, anchor time.Time) (dateSpec, span, bool) {
 		if !spec.To.IsZero() && !slices.Contains(spec.Ambig, ambDateMonthOnly) {
 			var n int
 			spec.EndClock, n = edgeClock(s[end:], true)
+			if spec.EndClock == nil && n > 0 {
+				spec.Ambig = append(spec.Ambig, ambTimeUnparsed)
+			}
 			end += n
 		}
 		spec.Raw = strings.TrimSpace(s[cut:end])

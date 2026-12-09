@@ -125,7 +125,10 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   `claimSingleEnded` (the `singleEndedPats` table tried pattern by pattern
   over the unclaimed segments, the first match claimed, then again on what
   is left, so a mention is found once and no pattern reads across a span; a
-  mention with no plausible reading is claimed and yields nothing).
+  mention with no plausible reading, a bare 12, midnight or a 24-hour
+  time, is claimed, yields nothing and is reported unread, which
+  `processSentence` marks `time-unparsed`; `edgeClock` does the same for
+  such a clock on an end of a date range, through the spec's markers).
   `bridgedSingleEnded` is the exception: after a pattern's segments, the
   pattern reads the segment before and the segment after a date span of
   whole days as one text, starting in the first and taking its clock from
@@ -345,7 +348,7 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   without it; `TestVocabularyCovered` fails on an entry with no row.
 - `enrichidx/golden_test.go` — `TestConsumerGolden`, the consumer golden:
   `golden.Consumer` per fixture against `enrichidx/testdata/consumer`, a
-  file only for fixtures with an answer (2,571 of 2,795). The one golden a
+  file only for fixtures with an answer (2,572 of 2,796). The one golden a
   trust-rule change in enrichidx shows up in.
 - `enrichidx/` — the consumer API and trust rules: `Join` indexes an output
   by facility, group and session; `Session`, `ScopeCancelled` /
@@ -485,7 +488,8 @@ parse, leading two lines and written into a sentence. `meridiem-tie` is a
 time with no meridiem beside a morning and an evening slot of the same
 hours. `facility-sentences` is two sentences about the facility that are
 not its closure (an opening on a date, the facility open with its sauna
-closed) beside a late opening. Two more are not layouts but sentences, on
+closed) beside a late opening. `clock-no-reading` is a closing at 12 and
+a closure until 12:00. Two more are not layouts but sentences, on
 Canterbury's schedule: `clock-around-date` (a closure until a clock and a
 closing at a clock written around a single date, the same after a range,
 and "closed today until 12:30 pm") and `start-time-only` (cancellations
@@ -571,7 +575,7 @@ markers applies):
 | --- | --- | --- |
 | `meridiem-inferred` | missing am/pm, the only reading or the one a slot confirms | stated |
 | `meridiem-ambiguous` | several readings fit and no slot decides, or the slots fit two of them equally | warn |
-| `time-unparsed` | a clock time not read: a start time that is the start of no slot, or of no matched activity ("Lane swim, 5 pm, cancelled"), one not in a clause of its own ("at 7 and 8 pm"), a clock after a date range, a reopening time | warn; the notice is placed on no session |
+| `time-unparsed` | a clock time not read: a start time that is the start of no slot, or of no matched activity ("Lane swim, 5 pm, cancelled"), one not in a clause of its own ("at 7 and 8 pm"), a clock after a date range, a reopening time, a single-ended time with no reading ("closes at 12", "closed until midnight") | warn; the notice is placed on no session |
 | `time-start-only` | a session named by its start time ("Lane swim, 3:30 pm, cancelled"): the one slot of the activity starting then on the dates; the object's time is the slot's, its text the time as written | stated |
 | `date-month-only` | an end given as a month, taken as its last day | stated; `monthOnlyEnd` keeps a scope cancellation from striking inside that month; `Item.EndInexact` |
 | `date-end-unstated` | a start with no end found; the open end is the parser's, not the city's | likely; `Item.EndInexact` |
@@ -843,6 +847,15 @@ the parser saw; `cmd/report` renders one version as HTML.
   after the facility and its verb ("is", "will be", "will", none), and
   every opening is "will open at <clock>", so the pattern now says that.
 
+- A single-ended time with no reading was claimed and dropped. "The
+  facility will close at 12." has no reading, since a bare 12 is noon or
+  midnight, and neither has midnight or "13:00"; the mention's span was
+  claimed all the same, so `unreadClock` did not see the time, and the
+  closure was the whole day's, at the implied scope tier. Invariant 7 held
+  for every clock except the ones the single-ended patterns matched. The
+  same clock on an end of a date range stayed in the date's text and the
+  end day was whole. The cache has none.
+
 ## Next steps
 
 The implementation queue from the structural review (approaches.md
@@ -930,6 +943,7 @@ fixed. Same form; "corpus" is the 631-version full run.
 | a garbled date beside a statement | the line is `unparsed/date-garbled`; a garbled date in a sentence is found, with no dates; `invented/garbled-date-line` | empty | |
 | a meridiem two slots fit | a reading the slots confirm no better than another is `meridiem-ambiguous`; `invented/meridiem-tie` | empty | |
 | the facility sentence | `facilityRe` takes the closure word right after the facility and its verb; `facilityOpensRe` needs a clock; `invented/facility-sentences` | empty | |
+| a single-ended time with no reading | `claimSingleEnded` reports it and `edgeClock`'s caller marks the spec: `time-unparsed`; `invented/clock-no-reading` | empty | |
 
 Done since the first corpus run (verified against the full corpus, not
 fixtures): single-ended times ("closed until noon" OpenStart, "will end at

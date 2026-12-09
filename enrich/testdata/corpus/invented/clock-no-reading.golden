@@ -1,0 +1,20 @@
+== Canterbury Recreation Complex special_hours
+- IGNORED date-context "Thursday, October 8"
+    at: facility
+- NOTICE "The facility will close at 12."
+    date text: "Thursday, October 8"
+    dates: 2026-10-08 Thu
+    effects: closure
+    match: SCOPE_PHRASE
+    ambiguities: time-unparsed
+    at: facility
+- IGNORED date-context "Friday, October 9"
+    at: facility
+- NOTICE "The pool is closed until 12:00."
+    date text: "Friday, October 9"
+    dates: 2026-10-09 Fri
+    effects: closure
+    match: SCOPE_PHRASE
+    phrase: "pool"
+    ambiguities: time-unparsed
+    at: group "Drop-in schedule - swim and aquafitness"
