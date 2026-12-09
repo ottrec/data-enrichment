@@ -334,7 +334,7 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   without it; `TestVocabularyCovered` fails on an entry with no row.
 - `enrichidx/golden_test.go` — `TestConsumerGolden`, the consumer golden:
   `golden.Consumer` per fixture against `enrichidx/testdata/consumer`, a
-  file only for fixtures with an answer (2,294 of 2,511). The one golden a
+  file only for fixtures with an answer (2,567 of 2,791). The one golden a
   trust-rule change in enrichidx shows up in.
 - `enrichidx/` — the consumer API and trust rules: `Join` indexes an output
   by facility, group and session; `Session`, `ScopeCancelled` /
@@ -582,7 +582,7 @@ what the marker means.
 
 The oracle is the golden corpus: `enrich/testdata/corpus` holds one trimmed
 single-facility dataset protobuf per distinct (facility, blocks, schedule
-structure) over the cache's history (2,511 fixtures, written by
+structure) over the cache's history (2,785 fixtures, written by
 `cmd/mkcorpus`), each with a `.golden` rendering of its objects and their
 placement beside it, and `corpus-summary.golden` with the counts and
 property lists over all of them. `enrichidx/testdata/consumer` holds what
@@ -812,8 +812,22 @@ listing is wanted gone); C2 (if a second consumer appears); the
 O3's far-date list). The LLM residue pass (approach C in approaches.md)
 stays on hold.
 
-After the queue, from the first run over versions later than the golden
-corpus (October to December 2026, 134 versions):
+After the queue, from the versions later than the golden corpus (October
+to December 2026, 134 versions) and claude-qc's audit of 2026-12-09. Same
+form as the queue; "corpus" is the 631-version full run, each entry
+against the one before it.
+
+| entry | contains | effect | website |
+| --- | --- | --- | --- |
+| corpus refresh | `cmd/mkcorpus` and `-update` to 2026-12-08 | 274 new fixtures, none changed | |
+| `washrooms` | back in `amenityCore` with its row (Ron Kolbus) | 46 objects, 46 versions, 1 text | bump |
+| date grammar | a word ends at a comma; a hedged range end, `date-end-approximate` (likely, `Item.EndInexact`); a date-like leftover after an untaken joiner is garbled; "closed daily"; a time-of-day word beside a clock; the clock on "all drop-ins cancelled" | 26 objects, 11 versions, 6 texts (Deborah Anne Kirwan, Tom Brown) | bump |
+| a date beside its statement | `datesSiblings`, `date-from-sibling` (likely) | 100 objects, 16 versions, 9 texts; `date-only-item` 50 to 0 | bump |
+| start times | `claimStartTimes`, `sessionsByStart`, `time-start-only` (stated) | 169 objects, 61 versions, 7 texts; `time-unparsed` 122 to 15; 8 session-days struck again | bump |
+| a clock line with a keyword | `clocksAndKeywords` for `onlyClocks` | 290 objects, 53 versions, 1 head (Walter Baker's PD Day); 2 sessions added | bump |
+| an effect in a heading | `sectionKw`, `effect-from-heading` (likely) | 4 objects, 1 version (Bernard Grandmaître); 4 uncertain adds | bump |
+| "see ... hours", "closed during" | `seeRe`, `kwReason` | 13 objects, 13 versions, 3 texts (Kanata, Richcraft) | bump |
+| overlapped slots | a cancelling notice with an exact or covering time keeps only the slots inside it | 274 objects, 60 versions, 10 texts; 17 session-days lose a strike | bump |
 
 - The residue of those versions, each read and left: Kanata's "All
   aquafit classes cancelled." is `class-unmatched`, which is right (the
