@@ -26,18 +26,24 @@ Tooling (from the module root, needs `/tmp/ottrec-data.db`):
 
 - `go run ./cmd/enrich`: the enrichment itself; latest version as protojson
   to stdout (`-format pb` for binary protobuf; the schema is
-  `schema/enrichment.proto`), `-versions 0 -o dir` for one file per version,
-  `-o ""` for stats only. Stats always go to stderr.
+  `schema/enrichment.proto`; `-format golden` for the golden corpus
+  rendering, which `diff -r` between two full runs), `-versions 0 -o dir`
+  for one file per version, `-o ""` for stats only. Stats always go to
+  stderr.
+- `go run ./cmd/mkcorpus`: refreshes the golden corpus fixtures under
+  `enrich/testdata/corpus` from the cache; `go test ./enrich ./enrichidx
+  -run 'Golden|CorpusProp' -update` then writes the goldens for the new
+  ones (hacking.md "Workflow").
 - `go run ./cmd/report -o report.html`: a self-contained HTML debugging
   report for one version (default latest): source blocks on the left with
   each object's extracted byte range highlighted, object cards on the right,
   paired by hover, stats at the top.
 - `go run ./cmd/check-coverage`: verifies every word of source text is
   accounted for by an output object (the total-accounting guarantee).
-- `go run ./cmd/dump-residue > notes/residue.txt`: the unique items the
-  parser couldn't fully resolve (the LLM/manual second-pass candidate set),
-  deduplicated and grouped by failure category. [residue.txt](residue.txt)
-  is a checked-in snapshot over the full history.
+- `go run ./cmd/dump-residue`: the unique items the parser couldn't fully
+  resolve (the LLM/manual second-pass candidate set), deduplicated and
+  grouped by failure category, to stdout; `-since 2026-10-01` keeps it to
+  the versions from that date on.
 - `go run ./cmd/dump-special` (existing): raw line dump for `sort | uniq -c`.
 - `go run ./cmd/dump-context [-versions n] [-blocks]`: whole blocks
   (newline-escaped) with facility/group/schedule/activity/time context;

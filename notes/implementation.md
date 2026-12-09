@@ -23,6 +23,13 @@ some object's raw text). Objects carry blockHash + seq (block reading order)
 and, when the markup allows tracking, the [start,end) byte offset into the
 source block HTML.
 
+`raw_text` is always the fragment as posted. A list head completed by its
+children keeps its own line when dates complete it, and its line and the
+child's joined by a newline when a clock does ("Pickleball
+cancelled:\n11:45 am to 12:45 pm"). The sentence the parser read for it,
+"Pickleball cancelled, 11:45 am to 12:45 pm", is `reading`, set only when
+it differs from `raw_text`.
+
 The tree joins to the dataset by raw identifiers (facility name, group
 label, raw activity label; the normalized _name is lossy) and references
 objects by id at the most specific level the association is guaranteed for:
@@ -39,7 +46,8 @@ vocabulary; unrecognized markers must read as reduced confidence and can be
 shown verbatim).
 Special-hours notices that duplicate a group's schedule-changes copy
 collapse into an ignored/duplicate stub pointing at the survivor, which gets
-`sources: [schedule_changes, special_hours]`. Marked-but-validated matches
+`sources: [schedule_changes, special_hours]`, but only when the copies claim
+every group the special-hours notice names; otherwise both survive. Marked-but-validated matches
 (matched-other-group, activity-typo-match, time-disambiguated) descend,
 since they are deterministic; anything ambiguous stays higher up.
 
@@ -50,15 +58,22 @@ since they are deterministic; anything ambiguous stays higher up.
    (split-bold survives), `<br>` becomes a line break, zero-width/nbsp
    stripped (`text.go`).
 2. **Walk** (`enrich.go`): headings set the section and can set the date
-   context; date-only paragraphs/list-heads set the date context; leaf items
-   (list items, `<br>` lines, paragraphs) become candidate notices. Handles
-   the inverted form (statement head, date children, or date+clock children
-   read as "<head>, <clock>" under each date), its time analogue
-   (statement head, bare clock children: each child becomes "<head>, <time>"),
-   and garbled date heads (children emitted with a `date-garbled` marker, no
-   dates). An intro line
-   like "The facility is not available on the following dates:" makes the
-   following bare date+time items closures instead of hours.
+   context; date-only paragraphs set the date context; paragraph lines
+   become candidate notices. A list is flattened into units in document
+   order (one per line, with its reading: a date, a date and clock, a date
+   and statement, a garbled date, a clock, a statement; the item parser
+   takes the reading, so a line's date is parsed once) and resolved in
+   order under a state copied from each unit's parent's. A statement head
+   is a context for everything under it, through any number of date
+   contexts; a leaf carrying only a date, only a clock, or a date and a
+   clock completes the nearest statement above it (a date dates it, a clock
+   times it as "<head>, <clock>"); a leaf with a statement of its own is an
+   item of its own under the date it inherits; a head nothing completes is
+   marked `head-unparsed`, unless its children are only cross-references.
+   Garbled date heads context their children with a `date-garbled` marker
+   and no dates. An intro line like "The facility is not available on the
+   following dates:" makes the following bare date+time items closures
+   instead of hours.
 3. **Dates** (`date.go`): weekday/month/day/[year] grammar with ranges,
    enumerations, weekday-only sets, trailing weekday restrictions ("April 23
    to June 15, Monday to Friday"), "until further notice". Yearless dates
@@ -68,7 +83,11 @@ since they are deterministic; anything ambiguous stays higher up.
    proximity) so one typo'd endpoint can't drag the range a year off.
    Garbled ranges ("Monday, July 6 to 10 Friday, July 10") are repaired from
    the first and last mentions only when both written weekdays validate in
-   the same year; the date-garbled marker stays. All other shortfalls become
+   the same year; the date-garbled marker stays. A clock on an end of a
+   range written into a sentence ("between Thursday, May 21 at 5 pm and
+   Friday, May 22 at 5:30 pm", "until Monday, September 21 at 4 pm") is the
+   clock on that end, and the notice is emitted in pieces: the end days
+   with their clocks, the days between whole. All other shortfalls become
    markers, never guesses.
 4. **Clocks** (`clock.go`): clock-range grammar; missing meridiems produce
    candidate readings (>12h readings dropped when a shorter one exists,
@@ -76,17 +95,32 @@ since they are deterministic; anything ambiguous stays higher up.
    marked `meridiem-inferred`/`meridiem-ambiguous`. Single-ended mentions
    ("closed until noon", "closed at 7:30 pm", "will end at 6 pm") synthesize
    the affected part of the day (TimeAssoc OpenStart/OpenEnd; "will end at"
-   also sets TimeChange).
+   also sets TimeChange). The finders return spans over the sentence and
+   never rewrite it, and each runs over the unclaimed segments of the
+   sentence, so no pattern reads across a claimed span; the exception is a
+   single-ended mention around a date of whole days ("closed on Thursday,
+   October 15 until 3 pm"). A clock time left unread after the finders
+   marks the notice `time-unparsed`, and it takes no session.
 5. **Items** (`item.go`): multi-sentence items split at sentence boundaries
    and parse per sentence (sibling freeform sentences don't add redundant
-   unparsed records). Then sentence-level patterns first (see-schedule,
+   unparsed records). A sentence is a `sentence` (`sentence.go`): the
+   embedded date (with the clocks on its ends), the clock ranges (each with
+   the "from" or "between" that introduced it) and the single-ended mentions
+   are claimed as byte spans over the source text, which is never
+   rewritten, each finder over the segments the earlier ones left; the sentence-level
+   patterns read the text with the date blanked, and the clause rules read
+   `remainder()`, the text with the spans out and the blanks closed up, in
+   which a comma is a clause boundary wherever the city wrote one. Then
+   sentence-level patterns first (see-schedule,
    facility closures, "closed for the season", "Regular season + range",
-   "subject is closed" with facility/activity/amenity subject resolution),
-   then comma-clause decomposition (keyword clauses, trailing "only"
-   restriction, subject phrase). ("moved to" / "changed to" items degrade to
-   freeform or fuzzy-matched effectless notices: clock extraction glues the
-   subject onto the clause, and the MovedTo/ChangedTo effects were removed
-   as never-occurring rather than fixed.) Scope phrases ("all
+   "subject is closed", whose subject `resolveClosureSubject` (`subject.go`)
+   resolves to the facility, a part of it, an activity or an amenity, with
+   the reason counted in the stats),
+   then the typed clauses (`clauses()`: keyword, time change, hours label,
+   restriction, conjunction, subject) folded into effects and the subject
+   phrase. ("changed to" items degrade to fuzzy-matched effectless notices;
+   the MovedTo/ChangedTo effects were removed as never-occurring rather than
+   fixed.) Scope phrases ("all
    drop-in skating and ice sports") resolve to whole group / class-matched
    activities / groups by title. Amenity subjects (hot tub, one named arena
    of two, ...) never claim activity effects.

@@ -1,0 +1,18 @@
+== Pinecrest Recreation Complex schedule_changes "Drop-in schedule - swim and aquafitness"
+- NOTICE "The pool is closed and programs are cancelled until further notice."
+    dates: open-ended
+    effects: cancelled, closure
+    match: SCOPE_PHRASE
+    phrase: "pool"
+    amenity: "pool"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness"
+
+== Pinecrest Recreation Complex special_hours
+- IGNORED duplicate "The pool is closed and programs are cancelled until further notice."
+    dates: open-ended
+    match: SCOPE_PHRASE
+    phrase: "pool"
+    amenity: "pool"
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "The pool is closed and programs are cancelled until further notice."
+    at: facility

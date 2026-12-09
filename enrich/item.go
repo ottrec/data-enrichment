@@ -1,6 +1,7 @@
 package enrich
 
 import (
+	"cmp"
 	"fmt"
 	"regexp"
 	"slices"
@@ -40,6 +41,10 @@ var (
 	// "X only" clauses
 	noteClauseRe = regexp.MustCompile(`^(?:(?:moved|relocated)(?: inside| outside)? to .+|reduced capacity|half capacity|no instructor)$`)
 	closedSeason = regexp.MustCompile(`^closed for the season`)
+	// an exception on a facility closure ("closed to daily visitors, except
+	// for programs and special events", "with the exception of special
+	// programs"), which marks the closure facility-except-programs
+	exceptProgramsRe = regexp.MustCompile(`\b(?:except|exception|but programs)\b`)
 	// a reason the city sometimes appends after the effect word ("cancelled
 	// due to annual maintenance"), which otherwise hides the keyword from the
 	// end-anchored patterns below and loses the effect entirely
@@ -50,60 +55,68 @@ var (
 	// skating and ice sports cancelled")
 	trailingKwRe  = regexp.MustCompile(`(?i)[ ,]+(?:and |are |is |will be )*(cancelled|canceled|added|closed)` + kwReason + `[. ]*$`)
 	untilNoticeRe = regexp.MustCompile(`(?i)\buntil further notice\b`)
-	// a preposition left stranded at the front once its clock range was
-	// removed from the middle of the sentence. Only the two that introduce a
-	// clock and nothing else: "beginning"/"starting" introduce dates too
-	// ("Fridays and Sundays beginning July 3"), and stripping those edits the
-	// date language instead.
-	danglingPrepRe = regexp.MustCompile(`(?i)^(?:from|between)\s+`)
 	// the end-of-season dog swim the city adds at outdoor pools, which is
 	// never a row in any published table
 	dogSwimRe = regexp.MustCompile(`(?i)\bdogs?\s+swim`)
-	// "X is closed ...", "X closed until further notice", "X will be closed"
-	subjectClosedRe = regexp.MustCompile(`^(.+?)(?: is| are| was| were| will be)?(?: temporarily| now| also)? (?:closed|closes|closing|will close|not available|unavailable)\b`)
+	// "X is closed ...", "X closed until further notice", "X will be closed",
+	// "X will remain closed", "X is currently unavailable" (capture: the
+	// subject, without the verb and the adverb)
+	subjectClosedRe = regexp.MustCompile(`^(.+?)(?: is| are| was| were| will be| will remain| remains?)?(?: temporarily| now| also| currently| still)? (?:closed|closes|closing|will close|not available|unavailable)\b`)
 	// "... and all programs cancelled" riding on a subject closure, which
 	// upgrades it to a cancellation (capture: the class it names, if any,
-	// "group fitness " in "all group fitness drop ins are cancelled")
-	allProgramsRe = regexp.MustCompile(`\ball (.{0,40}?)(?:drop ?ins?|programs)(?: are)? cancelled\b`)
+	// "group fitness " in "all group fitness drop ins are cancelled"). The
+	// city also writes it without "all" ("The pool is closed and programs
+	// are cancelled"), which names no class.
+	allProgramsRe = regexp.MustCompile(`\b(?:all (.{0,40}?)|)(?:drop ?ins?|programs)(?: are)? cancelled\b`)
 	// "All changerooms closed for maintenance": an amenity closure phrased
 	// through the "all X" form (capture: the amenity phrase)
 	allAmenityClosedRe = regexp.MustCompile(`^(.+?),? (?:are |is )?closed(?: for .+)?$`)
-	genericFacility    = map[string]bool{"facility": true, "centre": true, "center": true, "complex": true, "building": true, "hall": true, "community": true, "recreation": true, "park": true, "pool": true, "arena": true, "rink": true, "dome": true}
+	// genericFacility are words facility names share: a subject of only
+	// these is the facility, and none of them is a distinctive token of a
+	// facility's name (subject.go). Each entry has a row in vocabRows
+	// (vocab_test.go).
+	genericFacility = map[string]bool{"facility": true, "centre": true, "complex": true, "building": true, "hall": true, "community": true, "recreation": true, "park": true, "pool": true, "arena": true, "rink": true, "dome": true}
 )
 
 // amenityCore are nouns that identify a facility amenity subject; a phrase is
-// an amenity if its leading tokens are qualifiers up to a core noun.
+// an amenity if its leading tokens are qualifiers up to a core noun. Each
+// entry of both lists has a row in vocabRows (vocab_test.go).
 var amenityCore = map[string]bool{
-	"pool": true, "pools": true, "tub": true, "tubs": true, "sauna": true,
-	"saunas": true, "steam": true, "whirlpool": true, "whirlpools": true,
-	"board": true, "boards": true, "slide": true, "slides": true, "wall": true,
-	"elevator": true, "elevators": true,
-	"changeroom": true, "changerooms": true,
-	"court": true, "courts": true, "gym": true, "gyms": true, "gymnasium": true,
-	"arena": true, "arenas": true, "rink": true, "rinks": true,
-	"washroom": true, "washrooms": true,
-	"lawn": true, "hill": true, "room": true, "rooms": true, "ice": true,
-	"heater": true, "centre": true, "center": true,
-	"track": true, "tracks": true, "field": true, "fields": true,
-	"entrance": true, "entrances": true, "studio": true, "studios": true,
-	"ramp": true, "ramps": true,
+	"pool": true, "pools": true, "tub": true, "sauna": true, "saunas": true,
+	"whirlpool": true, "board": true, "boards": true, "slide": true,
+	"wall": true, "elevator": true, "changeroom": true, "changerooms": true,
+	"court": true, "courts": true, "gym": true, "gymnasium": true,
+	"arena": true, "arenas": true, "rink": true, "hill": true, "room": true,
+	"rooms": true, "centre": true, "track": true, "field": true,
+	"entrance": true, "studio": true, "ramp": true,
 }
 
+// amenityQualifier are the words that lead to a core noun in a phrase that
+// does not end with one ("lap pool heater broken").
 var amenityQualifier = map[string]bool{
-	"main": true, "baby": true, "training": true, "therapeutic": true,
-	"lap": true, "whale": true, "wave": true, "leisure": true, "outdoor": true,
-	"indoor": true, "hot": true, "diving": true, "rock": true, "weight": true,
-	"cardio": true, "squash": true, "change": true, "sledding": true,
-	"great": true, "men's": true, "women's": true, "mens": true, "womens": true,
-	"25m": true, "50m": true, "1m": true, "3m": true, "m": true, "metre": true,
-	"meter": true, "1": true, "3": true, "25": true, "50": true, "pool": true,
-	"customer": true, "service": true, "athletics": true, "cross": true,
-	"country": true, "ski": true, "dance": true, "wheelchair": true,
+	"lap": true, "diving": true, "weight": true, "cardio": true,
+	"squash": true, "change": true, "athletics": true,
 }
 
 // processItem parses one extracted line/item and emits objects for it.
-func (b *blockCtx) processItem(st *walkState, text, itemHTML string, off [2]int, links []anchor, extraAmbig []string) {
-	t := strings.TrimSpace(text)
+// r is the walk's reading of the line: its text as posted, which becomes
+// RawText, and its leading date and the rest, which the walk parsed.
+// readAs, when not empty, is the sentence the walk composed for it, which
+// the parser reads instead of the line, parsing its date here, and which
+// becomes Reading when it differs from the text.
+func (b *blockCtx) processItem(st *walkState, r reading, readAs, itemHTML string, off [2]int, links []anchor, extraAmbig []string) {
+	raw := strings.TrimSpace(r.text)
+	t, reading := raw, ""
+	own, working := r.spec, r.rest
+	if s := strings.TrimSpace(readAs); s != "" {
+		t, own, working = s, nil, s
+		if s != raw {
+			reading = s
+		}
+		if sp, rest, ok := parseLeadingDate(s, b.anchor); ok {
+			own, working = &sp, rest
+		}
+	}
 	if t == "" {
 		return
 	}
@@ -112,7 +125,7 @@ func (b *blockCtx) processItem(st *walkState, text, itemHTML string, off [2]int,
 	if boilerplateRe.MatchString(folded) {
 		b.out.Stats["boilerplate"]++
 		b.add("ignored", "boilerplate", notice{
-			Section: st.section, DateText: st.headRaw, RawHTML: itemHTML, RawText: t,
+			Section: st.section, DateText: st.headRaw, RawHTML: itemHTML, RawText: raw, Reading: reading,
 		}, off, nil, false)
 		return
 	}
@@ -121,21 +134,24 @@ func (b *blockCtx) processItem(st *walkState, text, itemHTML string, off [2]int,
 		Section:     st.section,
 		DateText:    st.headRaw,
 		RawHTML:     itemHTML,
-		RawText:     t,
+		RawText:     raw,
+		Reading:     reading,
 		Ambiguities: slices.Clone(extraAmbig),
 	}
 
 	// dates: the item's own leading date wins over the head context
 	spec := st.head
-	working := t
-	if own, rest, ok := parseLeadingDate(t, b.anchor); ok {
-		spec = &own
+	if own != nil {
+		spec = own
 		n.DateText = own.Raw
-		working = rest
 	}
 	if spec != nil {
 		n.Ambiguities = append(n.Ambiguities, spec.Ambig...)
 	}
+	// "until further notice" holds for the whole item: in "The pool is
+	// closed until further notice. All swim and aquafitness drop-ins are
+	// cancelled." the cancellation lasts as long as the closure
+	untilNotice := untilNoticeRe.MatchString(t)
 
 	// multi-sentence items get one parse per sentence ("The 25 m pool is
 	// closed between 7:30 and 10:30 am. Lane swim, 7:30 to 8:30 am,
@@ -145,7 +161,7 @@ func (b *blockCtx) processItem(st *walkState, text, itemHTML string, off [2]int,
 		for _, s := range sents {
 			nn := n
 			nn.Ambiguities = slices.Clone(n.Ambiguities)
-			b.processSentence(nn, st, spec, s, off, links)
+			b.processSentence(nn, st, spec, s, untilNotice, off, links)
 		}
 		// per-sentence unparsed records are redundant: the notices carry the
 		// full raw text, and an all-unparsed item needs only one record
@@ -184,7 +200,7 @@ func (b *blockCtx) processItem(st *walkState, text, itemHTML string, off [2]int,
 		}
 		return
 	}
-	b.processSentence(n, st, spec, working, off, links)
+	b.processSentence(n, st, spec, working, untilNotice, off, links)
 }
 
 // processSentence parses one sentence of an item and emits objects for it.
@@ -197,9 +213,10 @@ func (b *blockCtx) processItem(st *walkState, text, itemHTML string, off [2]int,
 // restriction / subject phrase, then the "all X" scope
 // phrases, the empty-phrase branch (bare effects, date+clock hours items,
 // date-only items), and finally the activity/amenity/freeform subject
-// resolution with slot validation and session explosion.
-func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, working string, off [2]int, links []anchor) {
-	openEnded := untilNoticeRe.MatchString(working)
+// resolution with slot validation and session explosion. untilNotice is set
+// when the item says "until further notice" in any of its sentences.
+func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, working string, untilNotice bool, off [2]int, links []anchor) {
+	openEnded := untilNotice
 
 	defaultLevel := "facility"
 	if b.grp != nil {
@@ -207,7 +224,7 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 	}
 
 	var sessions []sessKey
-	emit := func() {
+	emit := func(spec *dateSpec) {
 		n.Dates = toDateSpan(spec, openEnded)
 		n.Ambiguities = dedupeStrings(n.Ambiguities)
 		b.out.Stats["notice"]++
@@ -233,7 +250,7 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 			}
 		}
 		n.Scope = scope{Level: defaultLevel, MatchQuality: matchScopePhrase}
-		emit()
+		emit(spec)
 		return
 	}
 
@@ -252,31 +269,44 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 	// and return to regular hours Friday, June 12" under "Thursday, June 11"
 	// is about the 11th. A leading weekday set merges with it ("Sundays,
 	// beginning May 24 - 10 am to 5 pm").
+	sent := &sentence{src: working}
 	ownLeading := spec != nil && spec != st.head
 	if spec == nil || (ownLeading && len(spec.Weekdays) > 0 && len(spec.Dates) == 0 && spec.From.IsZero() && spec.To.IsZero()) {
-		if em, rem, ok := findEmbeddedDate(working, b.anchor); ok && len(em.Weekdays) == 0 {
+		if em, sp, ok := findEmbeddedDate(working, b.anchor); ok && len(em.Weekdays) == 0 {
 			b.out.Stats["date/embedded"]++
 			if spec != nil {
 				em.Weekdays = spec.Weekdays
 				em.Raw = spec.Raw + ", " + em.Raw
 			}
+			sp.days = em.wholeDays()
 			spec = &em
 			n.DateText = em.Raw
 			n.Ambiguities = append(n.Ambiguities, em.Ambig...)
-			working = rem
+			sent.claim(sp)
 		}
 	}
 
-	// time extraction first, so closure sentences keep their times
-	clocks, remainder := findClockRanges(working)
-	singles, remainder := findSingleEnded(remainder)
-	clocks = append(clocks, singles...)
+	// time extraction first, so closure sentences keep their times; the
+	// finders run per unclaimed segment, so neither reads across the date,
+	// except a single-ended mention around whole days ("closed on Thursday,
+	// October 15 until 3 pm")
+	clocks := sent.claimClockRanges()
+	clocks = append(clocks, sent.claimSingleEnded()...)
 	for _, cm := range clocks {
 		if cm.EndEarly {
 			n.Effects.TimeChange = true
 		}
 	}
+	// a clock time left over bounds the notice and was not read ("Lane swim,
+	// 3:30 pm, cancelled" names one session of the day's four), so the
+	// notice is marked and does not take the activity's whole day
+	if sent.unreadClock() {
+		n.Ambiguities = append(n.Ambiguities, ambTimeUnparsed)
+	}
 
+	// the sentence-level patterns read the sentence with only the date
+	// blanked; the subject and clause rules read it without its clocks either
+	working = sent.masked(spanDate)
 	fworking := foldText(working)
 
 	// whole-facility closure sentences
@@ -287,6 +317,9 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 		if b.grp != nil {
 			n.Scope.Level = "group" // scoped by where the city posted it
 			n.Scope.Groups = []string{b.grp.label}
+		}
+		if exceptProgramsRe.MatchString(fworking) {
+			n.Ambiguities = append(n.Ambiguities, ambFacilityExceptPrograms)
 		}
 		st.closureContext = true
 		b.emitTimes(&n, spec, clocks, &sessions, emit)
@@ -299,7 +332,7 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 		n.Effects.SeasonalHours = true
 		n.Scope = scope{Level: defaultLevel, MatchQuality: matchScopePhrase}
 		openEnded = true
-		emit()
+		emit(spec)
 		return
 	}
 	if m := seasonRe.FindStringSubmatch(working); m != nil {
@@ -310,15 +343,15 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 			n.DateText = own.Raw
 			n.Ambiguities = append(n.Ambiguities, own.Ambig...)
 		}
-		emit()
+		emit(spec)
 		return
 	}
 
-	// "<subject> is closed ..." sentences: resolve the subject, which may be
-	// the facility itself, an activity, or an amenity (an amenity closure
-	// makes no claims about activities: e.g. one closed arena of two does
-	// not cancel the skating in the other)
-	fremainder := foldText(remainder)
+	// "<subject> is closed ..." sentences: the subject resolves to the
+	// facility, a part of it, an activity or an amenity (subject.go; an
+	// amenity closure makes no claims about activities: one closed arena of
+	// two does not cancel the skating in the other)
+	fremainder := foldText(sent.remainder())
 	if m := subjectClosedRe.FindStringSubmatch(fremainder); m != nil && !strings.HasPrefix(fremainder, "all ") {
 		n.Effects.Closure = true
 		n.Effects.Cancelled = allProgramsRe.MatchString(fremainder)
@@ -329,60 +362,61 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 			return
 		}
 		n.Scope.Phrase = subject
-		q, acts, groups, typo := b.matchActivity(subject)
-		if typo {
+		sj := b.resolveClosureSubject(subject, n.Effects.Cancelled, fremainder)
+		b.out.Stats["subject/closure/"+sj.Reason]++
+		if sj.Typo {
 			n.Ambiguities = append(n.Ambiguities, ambActivityTypo)
 		}
-		switch {
-		case subjectIsFacility(subject, b.fac.GetName()) && !(n.Effects.Cancelled && namesPartOfFacility(b.matchers, subject)):
+		switch sj.Kind {
+		case subjFacility:
 			n.Scope.Level = "facility"
 			n.Scope.MatchQuality = matchScopePhrase
-		case n.Effects.Cancelled && b.grp != nil:
-			// "the pool is closed and all programs cancelled" posted under a
-			// group: the group is the scope
+			if exceptProgramsRe.MatchString(fworking) {
+				// "The museum is closed to daily visitors, except for
+				// programs and special events": closed to whom the text
+				// says, so the day the site publishes a drop-in this warns
+				n.Ambiguities = append(n.Ambiguities, ambFacilityExceptPrograms)
+			}
+		case subjPostedGroup:
 			n.Scope.Level = "group"
 			n.Scope.Amenity = subject
 			n.Scope.MatchQuality = matchScopePhrase
 			n.Scope.Groups = []string{b.grp.label}
-		case n.Effects.Cancelled:
-			// posted for the whole facility, where "all programs" means the
-			// closed part's programs and not the facility's. A class named in
-			// the cancellation is what the city says is cancelled ("the weight
-			// and cardio room is closed, and all group fitness drop-ins are
-			// cancelled"); otherwise the part names its groups ("squash and
-			// racquetball courts", "the pool"); otherwise nothing is claimed
+		case subjClass:
 			n.Scope.Amenity = subject
-			if c := allProgramsRe.FindStringSubmatch(fremainder); c != nil && len(classSegments(c[1])) > 0 {
-				acts := b.resolveClass(&n, c[1])
-				b.emitTimesWithSlots(&n, spec, clocks, acts, &sessions, emit)
-				return
-			}
-			if gls := groupsForPart(b.matchers, subject); len(gls) > 0 {
-				n.Scope.Level = "group"
-				n.Scope.Groups = gls
-				n.Scope.MatchQuality = matchScopePhrase
-			} else {
-				n.Scope.Level = "amenity"
-				n.Scope.MatchQuality = matchNone
-				n.Ambiguities = append(n.Ambiguities, ambPartUnmatched)
-			}
-		case subjectNamesUnitOfActivity(subject, acts):
-			// one court of six: the row keeps running on the rest, so this
-			// closes a place and not a programme
-			n.Scope.Level = "amenity"
-			n.Scope.Amenity = amenityName(subject)
-			n.Scope.MatchQuality = matchNone
-			n.Ambiguities = append(n.Ambiguities, ambActivityNarrowed)
-		case q == matchExact || q == matchNormalized || q == matchFuzzy:
-			n.Scope.Level = "activity"
-			n.Scope.Activities = actNames(acts)
-			n.Scope.Groups = groups
-			n.Scope.MatchQuality = q
+			acts := b.resolveClass(&n, sj.Class)
 			b.emitTimesWithSlots(&n, spec, clocks, acts, &sessions, emit)
 			return
-		case isAmenity(subject):
+		case subjPart:
+			if n.Effects.Cancelled {
+				// the closed part beside the cancellation; a closure alone
+				// is the group's, and with an amenity it would read as a
+				// notice about a place
+				n.Scope.Amenity = subject
+			}
+			n.Scope.Level = "group"
+			n.Scope.Groups = sj.Groups
+			n.Scope.MatchQuality = matchScopePhrase
+		case subjPartUnmatched:
+			n.Scope.Amenity = subject
 			n.Scope.Level = "amenity"
-			n.Scope.Amenity = amenityName(subject)
+			n.Scope.MatchQuality = matchNone
+			n.Ambiguities = append(n.Ambiguities, ambPartUnmatched)
+		case subjUnit:
+			n.Scope.Level = "amenity"
+			n.Scope.Amenity = sj.Amenity
+			n.Scope.MatchQuality = matchNone
+			n.Ambiguities = append(n.Ambiguities, ambActivityNarrowed)
+		case subjActivity:
+			n.Scope.Level = "activity"
+			n.Scope.Activities = actNames(sj.Acts)
+			n.Scope.Groups = sj.Groups
+			n.Scope.MatchQuality = sj.Quality
+			b.emitTimesWithSlots(&n, spec, clocks, sj.Acts, &sessions, emit)
+			return
+		case subjAmenity, subjOtherFacility:
+			n.Scope.Level = "amenity"
+			n.Scope.Amenity = sj.Amenity
 			n.Scope.MatchQuality = matchNone
 		default:
 			n.Scope.Level = "none"
@@ -393,33 +427,21 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 		return
 	}
 
+	// the typed clauses fold into the effects and the subject phrase
 	var phraseParts []string
-	for _, clause := range strings.Split(remainder, ",") {
-		clause = strings.TrimSpace(clause)
-		if clause == "" {
-			continue
-		}
-		fc := foldText(clause)
-		if fc == "" || fc == "and" || fc == "or" {
-			continue // a conjunction left behind by a lifted clock range
-		}
-		if m := keywordRe.FindStringSubmatch(fc); m != nil {
-			setKeyword(&n.Effects, m[1])
-			continue
-		}
-		if fc == "schedule change" || fc == "schedule changes" {
+	for _, c := range sent.clauses() {
+		switch c.kind {
+		case clauseKeyword:
+			setKeyword(&n.Effects, c.kw)
+		case clauseTimeChange:
 			n.Effects.TimeChange = true
-			continue
-		}
-		if hoursClauseRe.MatchString(fc) {
+		case clauseHours:
 			n.Effects.ModifiedHours = true
-			continue
+		case clauseRestriction:
+			n.Effects.Restriction = c.text
+		case clauseSubject:
+			phraseParts = append(phraseParts, c.text)
 		}
-		if (strings.HasSuffix(fc, " only") || noteClauseRe.MatchString(fc)) && len(phraseParts) > 0 {
-			n.Effects.Restriction = strings.Trim(normText(clause), " .")
-			continue
-		}
-		phraseParts = append(phraseParts, clause)
 	}
 	phrase := strings.Trim(strings.Join(phraseParts, ", "), " .")
 	// keyword glued to the phrase without a comma
@@ -429,13 +451,6 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 	}
 	if openEnded && strings.Contains(fworking, "closed") {
 		n.Effects.Closure = true
-	}
-	// findClockRanges lifts the range out of the middle of the sentence, so a
-	// leading preposition that introduced it is left dangling: "From 11 am to
-	// 2 pm, all drop-in programs are cancelled" becomes "From all drop-in
-	// programs", which matches nothing. Only when a clock was actually removed.
-	if len(clocks) > 0 {
-		phrase = danglingPrepRe.ReplaceAllString(phrase, "")
 	}
 	n.Scope.Phrase = phrase
 	fphrase := foldText(phrase)
@@ -448,7 +463,7 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 		if b.grp != nil {
 			n.Scope.Groups = []string{b.grp.label}
 		}
-		emit()
+		emit(spec)
 		return
 	}
 	if m := allClassRe.FindStringSubmatch(fphrase); m != nil && (n.Effects.any() || spec != nil) {
@@ -841,6 +856,7 @@ func (b *blockCtx) resolveClass(n *notice, classPhrase string) []*actEntry {
 
 // partGenericTokens are words a closed part's name carries that no group
 // title does ("squash and racquetball courts", "weight and cardio room").
+// Each entry has a row in vocabRows (vocab_test.go).
 var partGenericTokens = map[string]bool{"court": true, "courts": true, "room": true, "rooms": true}
 
 // groupsForPart returns the groups whose title names every other word of a
@@ -1192,33 +1208,6 @@ func amenityName(phrase string) string {
 	return strings.Join(toks, " ")
 }
 
-// subjectIsFacility reports whether a closure subject names the facility
-// itself: either generic facility words only, or sharing a distinctive
-// (non-generic) token with the facility name.
-func subjectIsFacility(subject, facName string) bool {
-	st := tokens(subject)
-	if len(st) == 0 {
-		return false
-	}
-	generic := true
-	for _, t := range st {
-		if !genericFacility[t] {
-			generic = false
-			break
-		}
-	}
-	if generic {
-		return true
-	}
-	ft := tokenSet(facName)
-	for _, t := range st {
-		if ft[t] && !genericFacility[t] {
-			return true
-		}
-	}
-	return false
-}
-
 func setKeyword(e *Effects, kw string) {
 	switch kw {
 	case "cancelled", "canceled":
@@ -1243,6 +1232,11 @@ func countEffects(stats map[string]int, e Effects) {
 	}
 }
 
+// toDateSpan converts the item's date spec. openEnded is the sentence's
+// "until further notice" (or "closed for the season"): under a single date
+// with no range, that date is when it starts ("Saturday, January 24" over
+// "The pool is closed for maintenance until further notice."), not the one
+// day it applies.
 func toDateSpan(spec *dateSpec, openEnded bool) *DateSpan {
 	if spec == nil || spec.empty() {
 		if openEnded {
@@ -1251,6 +1245,11 @@ func toDateSpan(spec *dateSpec, openEnded bool) *DateSpan {
 		return nil
 	}
 	ds := &DateSpan{OpenEnded: spec.OpenEnded || openEnded}
+	if openEnded && len(spec.Dates) == 1 && spec.From.IsZero() && spec.To.IsZero() {
+		ds.From = schema.MakeDateFromGo(spec.Dates[0])
+		ds.Weekdays = append(ds.Weekdays, spec.Weekdays...)
+		return ds
+	}
 	for _, d := range spec.Dates {
 		ds.Dates = append(ds.Dates, schema.MakeDateFromGo(d))
 	}
@@ -1273,13 +1272,19 @@ func dedupeStrings(s []string) []string {
 	return slices.Compact(s)
 }
 
-// slotInfo is one concrete schedule slot an item might refer to.
+// slotInfo is one concrete schedule slot an item might refer to, with the
+// schedule it comes from: its effective range, and the group and raw
+// activity label a session on it belongs to.
 type slotInfo struct {
 	label string
 	r     schema.ClockRange
 	wd    time.Weekday
 	hasWd bool
 	fixed schema.Date // non-zero for fixed-date (holiday) slots
+	er    schema.DateRange
+	erOK  bool
+	group string
+	act   string
 }
 
 // gatherSlots collects the matched activities' slots that could fall on the
@@ -1289,12 +1294,14 @@ func gatherSlots(acts []*actEntry, spec *dateSpec) []slotInfo {
 	wds := map[time.Weekday]bool{}
 	all := true
 	if spec != nil {
-		dates = spec.allDates(45)
+		dates = spec.days()
 		for _, d := range dates {
 			wds[d.Weekday()] = true
 		}
-		for _, wd := range spec.Weekdays {
-			wds[wd] = true
+		if len(dates) == 0 {
+			for _, wd := range spec.Weekdays {
+				wds[wd] = true
+			}
 		}
 		all = len(wds) == 0
 	}
@@ -1303,6 +1310,7 @@ func gatherSlots(acts []*actEntry, spec *dateSpec) []slotInfo {
 		for _, ref := range e.refs {
 			sched := ref.Schedule()
 			er, erOK := sched.ComputeEffectiveDateRange()
+			group, act := ref.ScheduleGroup().GetLabel(), ref.GetLabel()
 			for tm := range ref.Times() {
 				r, ok := tm.GetRange()
 				if !ok {
@@ -1312,7 +1320,7 @@ func gatherSlots(acts []*actEntry, spec *dateSpec) []slotInfo {
 					if all || slices.ContainsFunc(dates, func(d time.Time) bool {
 						return schema.MakeDateFromGo(d)/10 == sd/10
 					}) {
-						slots = append(slots, slotInfo{label: fmt.Sprintf("%s %s", sd, r), r: r, fixed: sd})
+						slots = append(slots, slotInfo{label: fmt.Sprintf("%s %s", sd, r), r: r, fixed: sd, group: group, act: act})
 					}
 					continue
 				}
@@ -1330,7 +1338,7 @@ func gatherSlots(acts []*actEntry, spec *dateSpec) []slotInfo {
 						continue
 					}
 				}
-				slots = append(slots, slotInfo{label: fmt.Sprintf("%s %s", wd, r), r: r, wd: wd, hasWd: true})
+				slots = append(slots, slotInfo{label: fmt.Sprintf("%s %s", wd, r), r: r, wd: wd, hasWd: true, er: er, erOK: erOK, group: group, act: act})
 			}
 		}
 	}
@@ -1410,19 +1418,24 @@ func slotLabels(slots []slotInfo) []string {
 }
 
 // explode enumerates the concrete sessions the spec's dates select from the
-// slots (nil when the dates can't be enumerated).
+// slots (nil when the dates can't be enumerated). A weekday slot is taken
+// only on dates its own schedule's effective range allows, so a slot kept
+// for one date of a range is not exploded onto the others.
 func explode(spec *dateSpec, slots []slotInfo) []sessKey {
 	if spec == nil {
 		return nil
 	}
 	var out []sessKey
-	for _, d := range spec.allDates(45) {
+	for _, d := range spec.days() {
 		dd := schema.MakeDateFromGo(d) / 10
 		for _, s := range slots {
 			switch {
-			case s.fixed != 0 && s.fixed/10 == dd, s.hasWd && s.wd == d.Weekday():
-				out = append(out, sessKey{date: schema.MakeDateFromGo(d), start: int(s.r.Start), end: int(s.r.End)})
+			case s.fixed != 0 && s.fixed/10 == dd:
+			case s.hasWd && s.wd == d.Weekday() && !(s.erOK && dateOutsideRange(s.er, d)):
+			default:
+				continue
 			}
+			out = append(out, sessKey{date: schema.MakeDateFromGo(d), start: int(s.r.Start), end: int(s.r.End), group: s.group, label: s.act})
 		}
 	}
 	return dedupeSess(out)
@@ -1435,7 +1448,7 @@ func explodeClock(spec *dateSpec, r schema.ClockRange) []sessKey {
 		return nil
 	}
 	var out []sessKey
-	for _, d := range spec.allDates(45) {
+	for _, d := range spec.days() {
 		out = append(out, sessKey{date: schema.MakeDateFromGo(d), start: int(r.Start), end: int(r.End)})
 	}
 	return dedupeSess(out)
@@ -1443,13 +1456,8 @@ func explodeClock(spec *dateSpec, r schema.ClockRange) []sessKey {
 
 func dedupeSess(s []sessKey) []sessKey {
 	slices.SortFunc(s, func(a, b sessKey) int {
-		if a.date != b.date {
-			return int(a.date - b.date)
-		}
-		if a.start != b.start {
-			return a.start - b.start
-		}
-		return a.end - b.end
+		return cmp.Or(cmp.Compare(a.date, b.date), cmp.Compare(a.start, b.start), cmp.Compare(a.end, b.end),
+			cmp.Compare(a.group, b.group), cmp.Compare(a.label, b.label))
 	})
 	return slices.Compact(s)
 }
@@ -1460,7 +1468,7 @@ func (b *blockCtx) checkDateInSchedules(n *notice, spec *dateSpec, acts []*actEn
 	if spec == nil {
 		return
 	}
-	dates := spec.allDates(45)
+	dates := spec.days()
 	if len(dates) == 0 {
 		return
 	}
@@ -1512,13 +1520,10 @@ func (b *blockCtx) maybeDisambiguate(n *notice, spec *dateSpec, clocks []clockMe
 
 // emitTimes emits the notice once per clock mention (or once with none),
 // without slot validation (no activity scope).
-func (b *blockCtx) emitTimes(n *notice, spec *dateSpec, clocks []clockMention, sessOut *[]sessKey, emit func()) {
+func (b *blockCtx) emitTimes(n *notice, spec *dateSpec, clocks []clockMention, sessOut *[]sessKey, emit func(*dateSpec)) {
 	b.emitTimesWithSlots(n, spec, clocks, nil, sessOut, emit)
 }
 
-// emitTimesWithSlots emits the notice once per clock mention, attaching the
-// best-relating candidate interpretation, its slot relation, and the
-// concrete sessions the notice descends to.
 // touchedBy returns the labels of every slot of acts that any clock candidate
 // relates to, which is what emitTimesWithSlots would end up reporting.
 func touchedBy(clocks []clockMention, acts []*actEntry, spec *dateSpec) []string {
@@ -1541,17 +1546,37 @@ func touchedBy(clocks []clockMention, acts []*actEntry, spec *dateSpec) []string
 // sameSlots compares two sorted, deduplicated slot label lists.
 func sameSlots(a, b []string) bool { return slices.Equal(a, b) }
 
-func (b *blockCtx) emitTimesWithSlots(n *notice, spec *dateSpec, clocks []clockMention, acts []*actEntry, sessOut *[]sessKey, emit func()) {
+// emitTimesWithSlots emits the notice once per clock mention, attaching the
+// best-relating candidate interpretation, its slot relation, and the
+// concrete sessions the notice descends to; emit takes the spec the notice
+// is dated by. A range with a clock on an end is emitted in pieces (see
+// dateSpec.pieces): each end day with its own clock, the days between with
+// the sentence's clocks.
+func (b *blockCtx) emitTimesWithSlots(n *notice, spec *dateSpec, clocks []clockMention, acts []*actEntry, sessOut *[]sessKey, emit func(*dateSpec)) {
+	if spec != nil {
+		if pieces := spec.pieces(); pieces != nil {
+			for _, p := range pieces {
+				pc := p.clocks
+				if pc == nil {
+					pc = clocks
+				}
+				b.emitTimesWithSlots(n, &p.spec, pc, acts, sessOut, emit)
+			}
+			return
+		}
+	}
 	if len(clocks) == 0 {
 		*sessOut = nil
-		if len(acts) > 0 && (n.Effects.Cancelled || n.Effects.Closure) {
-			// whole-activity cancellation: all its slots on those dates
+		if len(acts) > 0 && (n.Effects.Cancelled || n.Effects.Closure) && !slices.Contains(n.Ambiguities, ambTimeUnparsed) {
+			// whole-activity cancellation: all its slots on those dates. Not
+			// when the notice gave a time that was not read: it names some
+			// of them
 			if slots := gatherSlots(acts, spec); len(slots) > 0 {
 				n.Time = &TimeAssoc{Relation: relCovers, Slots: slotLabels(slots)}
 				*sessOut = explode(spec, slots)
 			}
 		}
-		emit()
+		emit(spec)
 		return
 	}
 	var slots []slotInfo
@@ -1613,7 +1638,7 @@ func (b *blockCtx) emitTimesWithSlots(n *notice, spec *dateSpec, clocks []clockM
 		nn.Ambiguities = dedupeStrings(nn.Ambiguities)
 		save := *n
 		*n = nn
-		emit()
+		emit(spec)
 		*n = save
 	}
 }

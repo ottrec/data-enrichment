@@ -12,11 +12,16 @@ import (
 const (
 	ambMeridiemInferred  = "meridiem-inferred"  // missing am/pm resolved by context
 	ambMeridiemAmbiguous = "meridiem-ambiguous" // missing am/pm, several readings fit
+	ambTimeUnparsed      = "time-unparsed"      // a clock time no finder read
 )
 
 const clockTokenPat = `(?:\d{1,2}(?::\d{2})?(?:\s*(?:a\.?m\.?|p\.?m\.?))?|noon|midnight)`
 
-var clockRangeRe = regexp.MustCompile(`(?i)(?:\b|^)(` + clockTokenPat + `)\s*(?:to|until|through|and|-|–|—)\s*(` + clockTokenPat + `)\b`)
+// clockRangeRe matches a clock range together with the preposition that
+// introduces it, when one does ("from 11 am to 2 pm", "between 7:30 and
+// 10:30 am"). "and" joins a range only after "between" (findClockRanges
+// checks): "7 and 8 pm" is two times.
+var clockRangeRe = regexp.MustCompile(`(?i)(?:\b(from|between)\s+)?\b(` + clockTokenPat + `)\s*(to|until|through|and|-|–|—)\s*(` + clockTokenPat + `)\b`)
 
 var clockSideRe = regexp.MustCompile(`(?i)^(?:(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?|(noon)|(midnight))$`)
 
@@ -26,6 +31,7 @@ var clockSideRe = regexp.MustCompile(`(?i)^(?:(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?
 // OpenStart/OpenEnd.
 type clockMention struct {
 	Text      string
+	Span      span // where in the text it was found
 	Cands     []schema.ClockRange
 	Inferred  bool // a meridiem was missing and had to be inferred
 	OpenStart bool // "until X": affected from start of day to X
@@ -69,45 +75,56 @@ func parseClockSide(s string) (minutes int, explicit bool, ok bool) {
 	return h%12*60 + mm, false, true
 }
 
-// findClockRanges extracts all clock ranges from s, returning the mentions
-// and s with the matches removed. A match must have an explicit meridiem,
+// findClockRanges finds the clock ranges in s and returns them with their
+// spans; s is left alone. A match must have an explicit meridiem,
 // noon/midnight, or minutes on at least one side (so "December 13 and 14"
-// is not a clock range).
-func findClockRanges(s string) ([]clockMention, string) {
+// is not a clock range), and "and" joins the two sides only after
+// "between" ("between 7:30 and 10:30 am"; "Lane swim at 7 and 8 pm" has no
+// range). The span takes the "from" or "between" that introduced the range
+// with it, so the preposition goes with its object; the mention's text is
+// the range's words. s is one unclaimed segment of a sentence
+// (claimClockRanges), so a span is an offset into that segment.
+func findClockRanges(s string) []clockMention {
 	var out []clockMention
-	var kept strings.Builder
-	rest := s
-	for rest != "" {
-		loc := clockRangeRe.FindStringSubmatchIndex(rest)
+	pos := 0
+	for pos < len(s) {
+		loc := clockRangeRe.FindStringSubmatchIndex(s[pos:])
 		if loc == nil {
-			kept.WriteString(rest)
 			break
 		}
-		a, b := rest[loc[2]:loc[3]], rest[loc[4]:loc[5]]
+		prep, a, joiner, b := "", s[pos+loc[4]:pos+loc[5]], s[pos+loc[6]:pos+loc[7]], s[pos+loc[8]:pos+loc[9]]
+		if loc[2] >= 0 {
+			prep = strings.ToLower(s[pos+loc[2] : pos+loc[3]])
+		}
 		var cands []schema.ClockRange
 		var inferred bool
-		if clockish(a) || clockish(b) {
+		if (clockish(a) || clockish(b)) && (strings.ToLower(joiner) != "and" || prep == "between") {
 			cands, inferred = clockCandidates(a, b)
 		}
+		start, clockStart, end := pos+loc[0], pos+loc[4], pos+loc[1]
+		pos = end
 		if len(cands) == 0 {
-			// not a clock range; keep the text and continue after it
-			kept.WriteString(rest[:loc[1]])
-			rest = rest[loc[1]:]
-			continue
+			continue // not a clock range
 		}
-		out = append(out, clockMention{Text: strings.TrimSpace(rest[loc[0]:loc[1]]), Cands: cands, Inferred: inferred})
-		before := strings.TrimRight(rest[:loc[0]], " ")
-		after := strings.TrimLeft(rest[loc[1]:], " ")
-		kept.WriteString(strings.TrimRight(before, " ,"))
-		if strings.HasSuffix(before, ",") && strings.HasPrefix(after, ",") {
-			// a range that was a clause of its own leaves the clauses around
-			// it separated ("Public swim, 1 to 3 pm, 25m pool only")
-			kept.WriteByte(',')
-		}
-		kept.WriteByte(' ')
-		rest = strings.TrimLeft(after, " ,")
+		out = append(out, clockMention{
+			Text:     strings.Join(strings.Fields(s[clockStart:end]), " "),
+			Span:     span{start: start, end: end, kind: spanClock},
+			Cands:    cands,
+			Inferred: inferred,
+		})
 	}
-	return out, strings.TrimSpace(kept.String())
+	return out
+}
+
+// onlyClocks reports whether s is clock ranges and nothing else, punctuation
+// aside ("11:45 am to 12:45 pm", "8 to 9 am, 10 to 11 am", "from 8 to 9
+// am").
+func onlyClocks(s string) bool {
+	sent := &sentence{src: s}
+	if len(sent.claimClockRanges()) == 0 {
+		return false
+	}
+	return strings.Trim(sent.masked(), " .,") == ""
 }
 
 // clockish reports whether one side of a range looks unambiguously like a
@@ -165,6 +182,21 @@ func clockCandidates(a, b string) ([]schema.ClockRange, bool) {
 	return cands, true
 }
 
+// claimClockRanges finds the clock ranges in each unclaimed segment of the
+// sentence and claims them.
+func (s *sentence) claimClockRanges() []clockMention {
+	var out []clockMention
+	for _, seg := range s.segments() {
+		for _, cm := range findClockRanges(s.src[seg.start:seg.end]) {
+			cm.Span.start += seg.start
+			cm.Span.end += seg.start
+			s.claim(cm.Span)
+			out = append(out, cm)
+		}
+	}
+	return out
+}
+
 var (
 	endAtRe       = regexp.MustCompile(`(?i)\b(?:will end|ends|ending)\s+(?:at|by)\s+(` + clockTokenPat + `)`)
 	closedUntilRe = regexp.MustCompile(`(?i)\b(closed|will be closed)\s+until\s+(` + clockTokenPat + `)`)
@@ -173,60 +205,157 @@ var (
 	openAtRe = regexp.MustCompile(`(?i)\b(will open|opens|opening)\s+at\s+(` + clockTokenPat + `)`)
 )
 
-// findSingleEnded extracts single-ended time mentions ("The pool is closed
-// until noon", "closed at 7:30 pm", "Public swim will end at 6 pm"),
-// synthesizing the affected part of the day. The closure keyword stays in
-// the remainder (it drives the effect); "will end at X" is removed wholesale
-// and flagged EndEarly.
-func findSingleEnded(s string) ([]clockMention, string) {
+// singleEndedPats are the single-ended mention patterns in the order they
+// are tried. keepKeyword leaves the keyword out of the span (it drives the
+// effect); "will end at X" is spanned wholesale and flagged EndEarly.
+var singleEndedPats = []struct {
+	re                               *regexp.Regexp
+	openStart, endEarly, keepKeyword bool
+}{
+	{closedUntilRe, true, false, true},
+	{closedAtRe, false, false, true},
+	{openAtRe, true, false, true},
+	{endAtRe, false, true, false},
+}
+
+// claimSingleEnded finds the single-ended time mentions in the unclaimed
+// segments of the sentence ("The pool is closed until noon", "closed at
+// 7:30 pm", "Public swim will end at 6 pm") and claims them. Each pattern
+// is tried in every segment, then around each span of whole days, before
+// the next pattern; the first match is claimed, and the search starts over
+// on what is left, so a mention is found once and no pattern reads across
+// any other span. A mention whose time has no plausible reading is claimed
+// and yields nothing.
+func (s *sentence) claimSingleEnded() []clockMention {
 	var out []clockMention
 	for {
-		var m []int
-		var openStart, endEarly, keepKeyword bool
-		if m = closedUntilRe.FindStringSubmatchIndex(s); m != nil {
-			openStart, keepKeyword = true, true
-		} else if m = closedAtRe.FindStringSubmatchIndex(s); m != nil {
-			keepKeyword = true
-		} else if m = openAtRe.FindStringSubmatchIndex(s); m != nil {
-			openStart, keepKeyword = true, true
-		} else if m = endAtRe.FindStringSubmatchIndex(s); m != nil {
-			endEarly = true
-		} else {
+		cm, sps, ok := s.firstSingleEnded()
+		if !ok {
 			break
 		}
-		clockStr := s[m[len(m)-2]:m[len(m)-1]]
-		v, explicit, ok := parseClockSide(clockStr)
-		var cands []schema.ClockRange
-		if ok && v > 0 && v < 24*60 {
-			vs := []int{v}
-			if !explicit && v+12*60 < 24*60 {
-				vs = append(vs, v+12*60)
+		claimed := len(s.spans)
+		for _, sp := range sps {
+			s.claim(sp)
+		}
+		if len(s.spans) == claimed {
+			break
+		}
+		if len(cm.Cands) > 0 {
+			out = append(out, cm)
+		}
+	}
+	return out
+}
+
+// firstSingleEnded returns the first single-ended mention in the unclaimed
+// segments, pattern by pattern, with the spans to claim for it.
+func (s *sentence) firstSingleEnded() (clockMention, []span, bool) {
+	for _, p := range singleEndedPats {
+		for _, seg := range s.segments() {
+			m := p.re.FindStringSubmatchIndex(s.src[seg.start:seg.end])
+			if m == nil {
+				continue
 			}
-			for _, x := range vs {
-				if openStart {
-					cands = append(cands, schema.ClockRange{Start: 0, End: schema.ClockTime(x)})
-				} else {
-					cands = append(cands, schema.ClockRange{Start: schema.ClockTime(x), End: 24 * 60})
+			for i := range m {
+				if m[i] >= 0 {
+					m[i] += seg.start
 				}
 			}
+			sp := span{start: m[0], end: m[1], kind: spanSingle}
+			if p.keepKeyword {
+				sp.start = m[3]
+			}
+			text := strings.Join(strings.Fields(s.src[m[0]:m[1]]), " ")
+			cm, _ := singleEndedMention(text, s.src[m[len(m)-2]:m[len(m)-1]], p.openStart, p.endEarly)
+			cm.Span = sp
+			return cm, []span{sp}, true
 		}
-		var repl string
-		if keepKeyword {
-			repl = s[m[2]:m[3]]
+		if cm, sps, ok := s.bridgedSingleEnded(p.re, p.openStart, p.endEarly, p.keepKeyword); ok {
+			return cm, sps, true
 		}
-		text := strings.TrimSpace(s[m[0]:m[1]])
-		s = strings.TrimSpace(s[:m[0]] + repl + s[m[1]:])
-		if len(cands) == 0 {
+	}
+	return clockMention{}, nil, false
+}
+
+// bridgedSingleEnded finds a single-ended mention written around a span of
+// whole days: "The pool will be closed on Thursday, October 15 until 3 pm"
+// is closed until 3 pm on the 15th, and "will close on Friday, June 12 at 4
+// pm" closes at 4 pm that day. The pattern reads the segment before the span
+// and the segment after it as one text and must start in the first and take
+// its clock from the second. A range, an open end and a date with a clock
+// of its own are not whole days (dateSpec.wholeDays): a clock after one of
+// those is the date grammar's, or stays unread.
+func (s *sentence) bridgedSingleEnded(re *regexp.Regexp, openStart, endEarly, keepKeyword bool) (clockMention, []span, bool) {
+	segs := s.segments()
+	for _, d := range s.spans {
+		if !d.days {
 			continue
 		}
-		out = append(out, clockMention{
-			Text:      text,
-			Cands:     cands,
-			Inferred:  !explicit,
-			OpenStart: openStart,
-			OpenEnd:   !openStart,
-			EndEarly:  endEarly,
-		})
+		li := slices.IndexFunc(segs, func(g span) bool { return g.end == d.start })
+		ri := slices.IndexFunc(segs, func(g span) bool { return g.start == d.end })
+		if li < 0 || ri < 0 {
+			continue
+		}
+		left, right := segs[li], segs[ri]
+		joined := s.src[left.start:left.end] + " " + s.src[right.start:right.end]
+		cut := left.end - left.start // the joining space, in joined
+		m := re.FindStringSubmatchIndex(joined)
+		if m == nil || m[0] >= cut || m[len(m)-2] <= cut {
+			continue
+		}
+		var sps []span
+		if !keepKeyword {
+			sps = append(sps, span{start: left.start + m[0], end: left.end, kind: spanSingle})
+		}
+		after := span{start: right.start, end: right.start + m[1] - cut - 1, kind: spanSingle}
+		sps = append(sps, after)
+		text := strings.Join(strings.Fields(joined[m[0]:m[1]]), " ")
+		cm, _ := singleEndedMention(text, joined[m[len(m)-2]:m[len(m)-1]], openStart, endEarly)
+		cm.Span = after
+		return cm, sps, true
 	}
-	return out, s
+	return clockMention{}, nil, false
+}
+
+// unreadClockRe matches a clock time by what makes it one: minutes, a
+// meridiem, noon or midnight.
+var unreadClockRe = regexp.MustCompile(`(?i)\b(?:\d{1,2}:\d{2}(?:\s*[ap]\.?m\b)?|\d{1,2}\s*[ap]\.?m\b|noon\b|midnight\b)`)
+
+// unreadClock reports whether a clock time is left in an unclaimed segment
+// of the sentence, after the finders: a time written in a form none of them
+// reads ("Lane swim, 3:30 pm, cancelled", "Roller skating, 6:15 and 7:20
+// pm, cancelled", "closed from Monday to Friday until 3 pm").
+func (s *sentence) unreadClock() bool {
+	for _, seg := range s.segments() {
+		if unreadClockRe.MatchString(s.src[seg.start:seg.end]) {
+			return true
+		}
+	}
+	return false
+}
+
+// singleEndedMention builds the mention for a single-ended time: the part
+// of the day from clockStr to its end (open-end) or from the start of the
+// day to it (open-start), with both meridiems as candidates when it has
+// none. ok is false when the clock has no plausible reading (midnight, an
+// hour past 12), and the mention then has no candidates.
+func singleEndedMention(text, clockStr string, openStart, endEarly bool) (clockMention, bool) {
+	cm := clockMention{Text: text, OpenStart: openStart, OpenEnd: !openStart, EndEarly: endEarly}
+	v, explicit, ok := parseClockSide(clockStr)
+	if !ok || v <= 0 || v >= 24*60 {
+		return cm, false
+	}
+	vs := []int{v}
+	if !explicit && v+12*60 < 24*60 {
+		vs = append(vs, v+12*60)
+	}
+	for _, x := range vs {
+		if openStart {
+			cm.Cands = append(cm.Cands, schema.ClockRange{Start: 0, End: schema.ClockTime(x)})
+		} else {
+			cm.Cands = append(cm.Cands, schema.ClockRange{Start: schema.ClockTime(x), End: 24 * 60})
+		}
+	}
+	cm.Inferred = !explicit
+	return cm, true
 }

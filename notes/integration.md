@@ -41,8 +41,14 @@ All join keys are the raw dataset identifiers, never normalized forms:
    unrecognized enum value (`kind`, `source`, `match_quality`, `relation`),
    means the consumer is older than the data. Fall back to showing the
    object's `raw_text`; never drop it and never guess.
-4. **`ambiguities` weaken, never strengthen.** Any unrecognized marker =
-   reduced confidence. Markers worth branching on today:
+4. **`ambiguities` weaken, never strengthen.** enrichidx reads them through
+   `markerPolicy` (hacking.md "Marker vocabulary"): a marker rated likely
+   turns a strike into `SessionNotices.LikelyCancelled` or the implied
+   `ScopeCancelled` tier and an add into `AddedSession.Uncertain`; one rated
+   warn, or one with no row (a newer parser), blocks strikes and adds and
+   leaves only the warning. A consumer of enrichidx gets this for free; one
+   reading the raw output should treat any unrecognized marker as reduced
+   confidence. Markers worth branching on when reading the output directly:
    - `possible-activity-time`: a bare date+time that may be an orphaned
      activity change; show as a note, don't treat as facility hours.
    - `no-slot-overlap`: a cancel whose time matches no published slot
@@ -54,7 +60,10 @@ All join keys are the raw dataset identifiers, never normalized forms:
 5. **Duplicates are pre-collapsed**: render the surviving notice once
    (`sources` says it appeared in both the group changes and the facility
    special hours); `ignored/duplicate` stubs link to survivors via
-   `duplicate_of`.
+   `duplicate_of`. A special-hours notice naming more groups than its
+   group copies ("All drop-in skating and ice sports, cancelled" against a
+   skating-only copy) is not collapsed, so the same cancellation can be
+   listed twice.
 
 ## Suggested /today mapping
 
@@ -63,7 +72,11 @@ enrichment:
 
 - session-level `objects` with a `cancelled`/`closure` effect: style the
   matching feed session as cancelled (this is the high-confidence tier:
-  slot-validated, date-resolved).
+  slot-validated, date-resolved). Through enrichidx that is
+  `SessionNotices.Cancelled`; `LikelyCancelled` is the same notice resting on
+  a marked inference (a repaired range, a mismatched weekday, a wrong-group
+  posting) and gets the "may be affected" tier, not the strike. /today folds
+  it into `EnrichedScopeCancelled`.
 - group/facility-level whole-scope cancellations split into two tiers.
   `enrichidx.ScopeCancelledStated` is the half whose text **states** the
   cancellation ("The facility is closed and all programs cancelled.", "All
@@ -102,7 +115,9 @@ enrichment:
   nothing about the other groups' programming); everything skipped still
   reports through the Warning tier.
 - session-level `added` refs: inject a new feed session (activity label from
-  the tree; `novel` activities have no dataset row).
+  the tree; `novel` activities have no dataset row). `AddedSession.Uncertain`
+  marks an add resting on a marked inference; /today says "may have been
+  added" and the activity pages' chip reads "added?".
 - activity-level objects: a note line on all of that activity's sessions on
   the object's dates (`dates` may be open-ended or weekday-restricted).
 - group/facility-level objects with `closure`+dates: a banner on the
@@ -129,10 +144,68 @@ so avoid re-parsing.
   blocks beside objects, hover-paired).
 - `go run ./cmd/check-coverage`: total-accounting invariant over all
   versions.
-- `go run ./cmd/dump-residue > notes/residue.txt`: what the parser still
-  can't resolve; diff against the checked-in snapshot.
+- `go run ./cmd/dump-residue`: what the parser still can't resolve, to
+  stdout; `-since` keeps it to recent versions.
 - Aggregate stats (`cmd/enrich -versions 0 -o ""`) are the regression
   signal; see hacking.md.
+
+## API changes and website bumps
+
+The website consumes enrichidx in-process, so an API change lands there
+with a go.mod bump:
+
+- `SessionNotices.LikelyCancelled` and `AddedSession.Uncertain` (the marker
+  policy table). `Cancelled` and `ScopeCancelledStated` became stated-only;
+  without the website change the likely-rated sessions lose the strike and
+  show only the group's changes warning. `today.go` adds `LikelyCancelled`
+  to `EnrichedScopeCancelled` and carries `Uncertain` into the added note and
+  the "added?" chip.
+- `Item.EndInexact`: the resolved end is a month taken as its last day
+  (`date-month-only`) or a start with no end found (`date-end-unstated`).
+  The activity pages' date chip falls back to `DateText`, so "until
+  September 2026" and "from August 22 to spring 2028" show as posted rather
+  than as "to Wed, Sep 30" and "from Sat, Aug 22".
+- `Item.Text` is the source text as posted, as its doc always said, and
+  `Item.Reading` the sentence the parser read when it differs (from the new
+  `Object.reading`; the website does not use it). A list head completed by
+  a clock child was the composed sentence and is now the two lines joined
+  by a newline, so the activity pages' copy changes for those postings:
+  Walter Baker's "PD Day Public Swim - training and whale pools only" over
+  each of its three dates, and Minto's Pickleball drop-ins, cancelled and
+  added times. `.activity-change-text` has `white-space: pre-line` so the
+  two lines show as posted. Arrives with the bump after this change; the
+  CSS rule does not depend on it.
+- The subject resolver (entry 14 of the structural review; no API or
+  schema change, the bump alone). A closure-only "the pool is closed" at a
+  complex is placed at the swim group instead of the facility, so /today's
+  changes warning narrows to that group at 15 facilities (Canterbury,
+  Walter Baker, Kanata Leisure, CARDELREC, François Dupuis, Richcraft,
+  Minto, Bob MacQuarrie, Pinecrest, Brewer, Ray Friel, Plant, Jack
+  Purcell, Lowertown, St. Laurent) and the activity pages stop listing a
+  pool closure under skating or the gym. Ben Franklin Place's Meridian
+  Theatres notices and St. Laurent's wheelchair ramp become amenity
+  closures (WarnNotice, the notices list) instead of unmatched changes
+  warnings; Tony Graham's "The complex and Client Services remain closed."
+  is a facility closure. Pinecrest's "The pool is closed and programs are
+  cancelled until further notice." strikes the swim group's sessions
+  again. `facility-except-programs` (likely) marks a facility closure
+  with an exception, at Cumberland and Fairfields today, which publish no
+  drop-ins.
+- A place named for an activity (no API or schema change, the bump alone).
+  Bob MacQuarrie's "Elizabeth Manley Figure Skating Arena is closed for
+  annual maintenance." is an amenity closure (WarnNotice, the notices list)
+  instead of a closure of Figure skating, so the skating group's changes
+  warning for those dates goes and the skating pages stop listing it. No
+  session's answer changes.
+- `time-unparsed` (warn; no API or schema change, the bump alone). A notice
+  with a clock time the parser did not read no longer takes the day or the
+  activity's every session: "Roller skating, 6:15 and 7:20 pm, cancelled"
+  and "Strength and balance - older adult, 11:30 am, cancelled" stop
+  striking and show the group's changes warning, and Pinecrest's "The
+  facility will close at 4:30 pm, Thursday, June 11, and reopen at noon,
+  Friday, June 12." loses its implied tier (the reopening time is unread).
+  "closed on <date> until <clock>" and "will close on <date> at <clock>"
+  bound the closure to their side of the clock again.
 
 ## Open decisions
 

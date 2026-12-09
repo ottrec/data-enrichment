@@ -2,6 +2,7 @@ package enrich
 
 import (
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -27,8 +28,66 @@ type dateSpec struct {
 	From, To  time.Time      // range
 	OpenEnded bool           // "until further notice"-style open end
 	Weekdays  []time.Weekday // weekday-only patterns ("Monday to Friday")
-	Raw       string
-	Ambig     []string
+	// the clocks written on the ends of a range ("between Thursday, May 21
+	// at 5 pm and Friday, May 22 at 5:30 pm", "until Monday, September 21
+	// at 4 pm"): the range runs from StartClock on From to EndClock on To.
+	// pieces() reads them.
+	StartClock, EndClock *clockMention
+	Raw                  string
+	Ambig                []string
+}
+
+// wholeDays reports whether the spec is enumerated dates and nothing else:
+// no range, no open end, no clock on an end. A clock written beside such a
+// date bounds each of its days ("closed on Thursday, October 15 until 3 pm").
+func (d *dateSpec) wholeDays() bool {
+	return len(d.Dates) > 0 && d.From.IsZero() && d.To.IsZero() && !d.OpenEnded &&
+		len(d.Weekdays) == 0 && d.StartClock == nil && d.EndClock == nil
+}
+
+// piece is one notice a range with a clock on an end makes: its dates and
+// the clock that bounds them, nil for the days between.
+type piece struct {
+	spec   dateSpec
+	clocks []clockMention
+}
+
+// pieces splits a range with a clock on an end into the notices it makes:
+// the start day from its clock (open-end), the days between whole, and the
+// end day until its clock (open-start); a one-sided range keeps its open
+// side. nil when no end has a clock, and for a same-day range, whose
+// clocks then stay out of the reading (a day closed from 5 pm and until
+// 5:30 pm would strike the whole day).
+func (d *dateSpec) pieces() []piece {
+	if d.StartClock == nil && d.EndClock == nil {
+		return nil
+	}
+	if !d.From.IsZero() && !d.To.IsZero() && !d.From.Before(d.To) {
+		return nil
+	}
+	base := *d
+	base.StartClock, base.EndClock = nil, nil
+	day := func(t time.Time) dateSpec {
+		p := base
+		p.Dates, p.From, p.To, p.OpenEnded = []time.Time{t}, time.Time{}, time.Time{}, false
+		return p
+	}
+	var out []piece
+	mid := base
+	if d.StartClock != nil {
+		out = append(out, piece{day(d.From), []clockMention{*d.StartClock}})
+		mid.From = d.From.AddDate(0, 0, 1)
+	}
+	if d.EndClock != nil {
+		mid.To = d.To.AddDate(0, 0, -1)
+	}
+	if mid.From.IsZero() || mid.To.IsZero() || !mid.To.Before(mid.From) {
+		out = append(out, piece{spec: mid})
+	}
+	if d.EndClock != nil {
+		out = append(out, piece{day(d.To), []clockMention{*d.EndClock}})
+	}
+	return out
 }
 
 func (d dateSpec) empty() bool {
@@ -53,6 +112,23 @@ func (d dateSpec) allDates(max int) []time.Time {
 		return out
 	}
 	return nil
+}
+
+// maxEnumDays bounds date enumeration. A longer range is not a schedule
+// change, and the schedules' own ranges bound the sessions anyway.
+const maxEnumDays = 366
+
+// days enumerates the dates the spec selects: its dates, or its range up to
+// maxEnumDays, kept to its weekdays when it has both ("August 3 to 16,
+// Mondays").
+func (d dateSpec) days() []time.Time {
+	out := d.allDates(maxEnumDays)
+	if len(d.Weekdays) == 0 || len(out) == 0 {
+		return out
+	}
+	return slices.DeleteFunc(slices.Clone(out), func(t time.Time) bool {
+		return !slices.Contains(d.Weekdays, t.Weekday())
+	})
 }
 
 var weekdayNames = map[string]time.Weekday{
@@ -488,6 +564,12 @@ func resolveDate(d partialDate, anchor time.Time) (time.Time, []string) {
 				absDur(near.Sub(anchor)) < 90*24*time.Hour {
 				return near, []string{ambWeekdayMismatch}
 			}
+			// the weekday agrees, but half a year or more from the anchor
+			// is as likely a typo'd weekday or a stale notice ("Saturday,
+			// May 8" read in August lands in the next year)
+			if absDur(match[0].Sub(anchor)) > unconfirmedDays*24*time.Hour {
+				return match[0], []string{ambYearUnconfirmed}
+			}
 			return match[0], nil
 		case 0:
 			return nearest(cands, anchor), []string{ambWeekdayMismatch}
@@ -601,7 +683,7 @@ func resolveRange(from, to partialDate, anchor time.Time) (time.Time, time.Time,
 	best := cands[0]
 	for _, c := range cands[1:] {
 		if c.score > best.score ||
-			(c.score == best.score && absDur(c.f.Sub(anchor)) < absDur(best.f.Sub(anchor))) {
+			(c.score == best.score && rangeDist(c.f, c.t, anchor) < rangeDist(best.f, best.t, anchor)) {
 			best = c
 		}
 	}
@@ -609,12 +691,29 @@ func resolveRange(from, to partialDate, anchor time.Time) (time.Time, time.Time,
 	if best.mismatch {
 		amb = append(amb, ambWeekdayMismatch)
 	}
-	if from.wd == nil && to.wd == nil {
-		if d := absDur(best.f.Sub(anchor)); d > 210*24*time.Hour {
-			amb = append(amb, ambYearUnconfirmed)
-		}
+	switch d := rangeDist(best.f, best.t, anchor); {
+	case from.wd == nil && to.wd == nil && d > 210*24*time.Hour:
+		amb = append(amb, ambYearUnconfirmed)
+	case (from.wd != nil || to.wd != nil) && d > unconfirmedDays*24*time.Hour:
+		amb = append(amb, ambYearUnconfirmed)
 	}
 	return best.f, best.t, amb
+}
+
+// unconfirmedDays is how far from the anchor a weekday-agreed resolution may
+// land before it is marked date-year-unconfirmed: half a year, past which
+// the agreement is as likely a typo'd weekday or a stale notice.
+const unconfirmedDays = 183
+
+// rangeDist is the distance from the anchor to the range [f, t]: zero when
+// the anchor falls inside it, as ottrecidx's effective ranges prefer the
+// year that covers the anchor ("June 2 to December 31" read on December 10
+// is this year's, not next year's), else the distance to its start.
+func rangeDist(f, t, anchor time.Time) time.Duration {
+	if !anchor.Before(f) && anchor.Before(t.AddDate(0, 0, 1)) {
+		return 0
+	}
+	return absDur(f.Sub(anchor))
 }
 
 // restIsTrivial reports whether the remainder after a date parse is empty or
@@ -654,23 +753,54 @@ var (
 	embeddedDropWords = map[string]bool{"from": true, "starting": true, "beginning": true, "effective": true, "until": true, "till": true, "through": true, "between": true, "on": true}
 )
 
-// embeddedSecondRe matches the joiner to a second date after the first
-// mention of a two-sided span, tolerating a clock on the first date
-// ("between Thursday, May 21 at 5 pm and Friday, May 22 at 5:30 pm").
-var embeddedSecondRe = regexp.MustCompile(`^[ ,]*(?:at\s+\d{1,2}(?::\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.|noon)?[ ,]*)?(?:and|to|until|through)\s+`)
+// embeddedJoinRe matches the joiner to the second date of a two-sided span.
+var embeddedJoinRe = regexp.MustCompile(`^[ ,]*(?:and|to|until|through)\s+`)
+
+// edgeClockRe matches a clock written on the end of a date ("May 21 at 5
+// pm"); edgeClockRangeRe is what makes it the start of a range instead
+// ("at 5 pm to 7 pm").
+var (
+	edgeClockRe      = regexp.MustCompile(`(?i)^[ ,]*at\s+(` + clockTokenPat + `)\b`)
+	edgeClockRangeRe = regexp.MustCompile(`(?i)^\s*(?:to|until|through|-|–|—)\s*` + clockTokenPat + `\b`)
+)
+
+// edgeClock reads a clock written on the end of a date at the start of s,
+// as the single-ended mention it makes for that day (open-end for a start,
+// open-start for an end), and the length of text it takes: nil and 0 when
+// there is none or it starts a clock range, nil and the length when it has
+// no plausible reading (the date's text still holds it). The mention has
+// no span of its own: the date span holds it.
+func edgeClock(s string, openStart bool) (*clockMention, int) {
+	m := edgeClockRe.FindStringSubmatchIndex(s)
+	if m == nil || edgeClockRangeRe.MatchString(s[m[1]:]) {
+		return nil, 0
+	}
+	cm, ok := singleEndedMention(strings.Join(strings.Fields(s[:m[1]]), " "), s[m[2]:m[3]], openStart, false)
+	if !ok {
+		return nil, m[1]
+	}
+	return &cm, m[1]
+}
 
 // embeddedMonthYearRe matches a month-only end ("until September 2026").
 var embeddedMonthYearRe = regexp.MustCompile(`(?i)^([a-z]+)\s+(20\d\d)\b`)
 
-const ambDateMonthOnly = "date-month-only" // an end given as a month, taken as its last day
+// embeddedMonthRe matches a bare month-only end ("until October."): a word
+// followed by punctuation, the end, or another word, never a day or a year.
+var embeddedMonthRe = regexp.MustCompile(`(?i)^([a-z]+)(?:\s*$|\s*[.,;:!)]|\s+[a-z])`)
+
+const (
+	ambDateMonthOnly   = "date-month-only"   // an end given as a month, taken as its last day
+	ambDateEndUnstated = "date-end-unstated" // a start with no end found ("from August 22 to spring 2028")
+)
 
 // findEmbeddedDate finds a date expression inside a sentence, as opposed to
-// leading it, and returns the resolved span, the sentence with the date (and
-// its introducing preposition) removed, and whether one was found. Only
-// expressions led by a weekday or month name (optionally introduced by a
-// from/until/between word) are considered, so "may be cancelled" and clock
+// leading it, and returns the resolved spec, the span of the expression
+// together with its introducing preposition, and whether one was found.
+// Only expressions led by a weekday or month name (optionally introduced by
+// a from/until/between word) are considered, so "may be cancelled" and clock
 // ranges are not dates.
-func findEmbeddedDate(s string, anchor time.Time) (dateSpec, string, bool) {
+func findEmbeddedDate(s string, anchor time.Time) (dateSpec, span, bool) {
 	locs := wordRe.FindAllStringIndex(s, -1)
 	word := func(i int) string {
 		return strings.Trim(strings.ToLower(s[locs[i][0]:locs[i][1]]), ",.;:!()")
@@ -734,6 +864,19 @@ func findEmbeddedDate(s string, anchor time.Time) (dateSpec, string, bool) {
 					spec.Ambig = []string{ambDateMonthOnly}
 					end = locs[dateAt][0] + len(m[0])
 				}
+			} else if m := embeddedMonthRe.FindStringSubmatch(sub); m != nil {
+				// "closed until October": the first such month ending on
+				// or after the anchor, since "until" looks ahead
+				if mon, ok := monthNames[strings.ToLower(m[1])]; ok {
+					y := anchor.Year()
+					if mon < anchor.Month() {
+						y++
+					}
+					spec.To = time.Date(y, mon+1, 0, 0, 0, 0, 0, ottrecidx.TZ)
+					spec.Raw = m[1]
+					spec.Ambig = []string{ambDateMonthOnly}
+					end = locs[dateAt][0] + len(m[1])
+				}
 			}
 		}
 		if end == 0 {
@@ -746,22 +889,28 @@ func findEmbeddedDate(s string, anchor time.Time) (dateSpec, string, bool) {
 		}
 
 		// the second side of a two-sided span, possibly a month-only end
-		// ("starting May 1 until September 2026")
+		// ("starting May 1 until September 2026"); a clock on the first
+		// date is the start clock of the range ("between Thursday, May 21
+		// at 5 pm and Friday, May 22 ...") and is taken only when a second
+		// date follows
 		if (embeddedBetweenWords[intro] || embeddedFromWords[intro]) && len(spec.Dates) == 1 && spec.From.IsZero() {
-			if m := embeddedSecondRe.FindString(s[end:]); m != "" {
-				tail := s[end+len(m):]
+			startClock, clockLen := edgeClock(s[end:], false)
+			if m := embeddedJoinRe.FindString(s[end+clockLen:]); m != "" {
+				tail := s[end+clockLen+len(m):]
 				if second, _, ok := parseLeadingDate(tail, anchor); ok && len(second.Dates) == 1 {
 					spec.From, spec.To = spec.Dates[0], second.Dates[0]
 					spec.Dates = nil
 					spec.Ambig = append(spec.Ambig, second.Ambig...)
-					end += len(m) + len(second.Raw)
+					spec.StartClock = startClock
+					end += clockLen + len(m) + len(second.Raw)
 				} else if my := embeddedMonthYearRe.FindStringSubmatch(tail); my != nil {
 					if mon, ok := monthNames[strings.ToLower(my[1])]; ok {
 						y, _ := strconv.Atoi(my[2])
 						spec.From, spec.To = spec.Dates[0], time.Date(y, mon+1, 0, 0, 0, 0, 0, ottrecidx.TZ)
 						spec.Dates = nil
 						spec.Ambig = append(spec.Ambig, ambDateMonthOnly)
-						end += len(m) + len(my[0])
+						spec.StartClock = startClock
+						end += clockLen + len(m) + len(my[0])
 					}
 				}
 			}
@@ -774,19 +923,27 @@ func findEmbeddedDate(s string, anchor time.Time) (dateSpec, string, bool) {
 			spec.To = spec.Dates[0]
 			spec.Dates = nil
 		case embeddedFromWords[intro] && len(spec.Dates) == 1:
+			// a start with no end found: open, and marked unless the
+			// sentence says until further notice
 			spec.From = spec.Dates[0]
 			spec.Dates = nil
 			spec.OpenEnded = true
+			if !untilNoticeRe.MatchString(s) {
+				spec.Ambig = append(spec.Ambig, ambDateEndUnstated)
+			}
 		}
 		if spec.empty() {
 			continue
 		}
+		// a clock on the end date is the end clock of the range ("until
+		// Monday, September 21 at 4 pm"); a month has no clock
+		if !spec.To.IsZero() && !slices.Contains(spec.Ambig, ambDateMonthOnly) {
+			var n int
+			spec.EndClock, n = edgeClock(s[end:], true)
+			end += n
+		}
 		spec.Raw = strings.TrimSpace(s[cut:end])
-
-		rem := strings.TrimSpace(s[:cut]) + " " + strings.TrimLeft(s[end:], " ,")
-		rem = strings.TrimSpace(strings.ReplaceAll(rem, "  ", " "))
-		rem = strings.ReplaceAll(rem, " .", ".")
-		return spec, rem, true
+		return spec, span{start: cut, end: end, kind: spanDate}, true
 	}
-	return dateSpec{}, s, false
+	return dateSpec{}, span{}, false
 }

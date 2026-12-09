@@ -241,6 +241,158 @@ city's vocabulary drifts is `claude-qc`'s `city-ice-class-vocabulary`, which
 warns when a skating or ice sports table gains an activity this table does not
 cover, or one that lands in the wrong half of it.
 
+## Closure subjects
+
+The subject of a "<subject> is closed" sentence goes through
+`resolveClosureSubject` (`subject.go`), which returns a kind and the reason
+that decided it. The reason is a stats counter (`subject/closure/<reason>`),
+so a change in how subjects resolve shows in the stats diff before anyone
+reads the objects; it is not in the output.
+
+| kind | reason | rule | example |
+| --- | --- | --- | --- |
+| facility | `facility-generic` | every token is a generic facility word | "the facility", "the pool" at Deborah Anne Kirwan Pool |
+| facility | `facility-name-token` | a distinctive word of the facility's name | "Fairfields Heritage House", "the museum" at Cumberland Heritage Village Museum |
+| facility | `facility-list-with-desk` | a list of the facility and its service desk | "The complex and Client Services remain closed." |
+| posted-group | `cancelled-under-group` | cancelling, posted under a group | "The pool is closed and all programs cancelled." in a swim group's changes |
+| class | `class-named` | cancelling, the cancellation names a class | "the weight and cardio room is closed, and all group fitness drop-ins are cancelled" |
+| part | `part-groups` | a generic subject naming only some of the groups, or a cancelling closure whose part's words name some group titles (`groupsForPart`, pool read as swim) | "The pool is closed for maintenance." at a complex; "Squash and racquetball courts are closed and all drop-ins cancelled." |
+| part-unmatched | `part-unmatched` | cancelling, no title names the part; marked `closed-part-unmatched` | "The arena is closed and all programs cancelled." at a complex with no arena group |
+| unit | `unit-of-row` | some of the numbered units the matched row runs on (`subjectNamesUnitOfActivity`) | "Squash court 3" against "Squash courts 1, 2, 3, 5, 7 and 9" |
+| activity | `activity-exact`, `-normalized`, `-fuzzy` | one activity of the schedule, unless the match is fuzzy and the subject is the activity's words plus more ending in a core amenity noun the activity lacks (`placeNamedForActivity`), which is the amenity | "Squash court 3" at Nepean Sportsplex, a row of its own; not "Elizabeth Manley Figure Skating Arena" against Figure skating |
+| other-facility | `other-facility` | every distinctive token of another facility's name, at least two; the amenity is that facility's name | "Meridian Theatres @ Centrepointe will remain closed" at Ben Franklin Place |
+| amenity | `amenity-core` | qualifiers up to a core amenity noun (`isAmenity`) | "Roger Sénécal Arena", "the steam room", "the pool's wheelchair ramp" |
+| none | `unmatched` | nothing above; marked `activity-unmatched` | "The museum" at Billings Estate |
+
+A generic word that names only some of the facility's groups ("the pool" at
+a complex) is a part, closed or cancelling: the closure is the swim group's
+and the cancellation is the part's programs, not the facility's (hacking.md
+invariant 5). A closure alone carries no amenity, since an amenity closure
+reads as a notice about a place and this one is the group's.
+
+A facility closure that states an exception ("The museum is closed to
+daily visitors for the winter season, except for programs and special
+events.", "with the exception of special programs and events", "but
+programs") is marked `facility-except-programs`, on this path and on the
+"the facility is closed" one. The heritage sites write it (Cumberland,
+Fairfields) and publish no drop-ins today; the day one does, the marker's
+row (likely) keeps the closure from striking them. There is no museum
+rule: Billings and Nepean Museum are their museum, Cumberland and
+Fairfields are open for programs, Pinhey's park stays open, and a word
+cannot tell them apart.
+
+The subject is what `subjectClosedRe` leaves after "the", with the verb
+and the adverb taken off ("will remain", "remains", "is currently",
+"still"): "The pool's wheelchair ramp is currently unavailable." resolved
+to nothing for a year because "currently" was the subject's last token
+(hacking.md "Things that bit us").
+
+The order is the closure form's: facility, the cancelling cases, unit,
+activity, other facility, amenity. The clause form (a subject clause after the fold,
+"Public swim, 1 to 3 pm, cancelled") resolves in another order, activity
+first with the facility never considered and a multiple match kept as
+candidates, and the two are kept apart on purpose: in the closure form a
+multiple match is an amenity ("The steam room is closed" beside "Hot tub
+and steam room" and "Sauna and steam room"), and in the clause form the
+facility check would close Splash Wave Pool from "Public Swim - wave tank
+and warm pool, cancelled". The structural review's d.md measured both
+unifications (20 and 3 objects, all wrong).
+
+## The word lists
+
+Seven lists decide how a phrase reads:
+
+| list | file | rule |
+| --- | --- | --- |
+| `stopTokens` | text.go | dropped from every token set (phrases, labels, titles): glue and drop-in boilerplate |
+| `stemMap` | text.go | a variant the city alternates with, folded before matching |
+| `genericFacility` | item.go | words facility names share: a subject of only these is the facility, and none is a distinctive token of a name (`subjectIsFacility`, `otherFacilities`) |
+| `amenityCore` | item.go | a core noun: a phrase ending with one, or reaching one through qualifiers, is an amenity (`isAmenity`) |
+| `amenityQualifier` | item.go | a word that may lead to a core noun, for a phrase that does not end with one ("lap pool heater broken") |
+| `partGenericTokens` | item.go | words a closed part's name carries and no group title does, skipped by `groupsForPart` |
+| `iceClassVocab` | match.go | the ice class taxonomy above |
+
+An entry is there because a phrase needs it, and `vocabRows` in
+`enrich/vocab_test.go` is the record: per entry, the fixture, the phrase,
+and `want`, what the phrase resolves to with the entry in (the closure
+subject's reason where the closure path decides, then each notice's scope
+level, match quality, amenity, and activities or groups).
+`TestVocabularyMotivation` requires `want`, removes the entry, and
+requires the phrase's objects in the fixture or its resolution to change.
+`TestVocabularyCovered` fails on an entry with no row, so a new word lands
+with its phrase, and an entry whose phrase stops depending on it fails
+too. The table has 75 rows: 61 corpus phrases, and 14 entries no fixture
+needs, each with its reason and a probe that resolves the case it exists
+for:
+
+- `genericFacility`: `arena`, `building`, `dome`, `hall`, `park`,
+  `recreation` keep a word facility names share out of the name-token
+  match, so "the skate park" at Fisher Park Community Centre is not the
+  facility; `facility` is the facility wherever it is posted, and the
+  facility sentences (`facilityRe`) read it before the subject resolver
+  does.
+- `partGenericTokens`: all four. `court` and `courts` are the part rule of
+  84c17cd ("squash court" names the squash group, whose title does not say
+  court); `room` keeps a bare "room" from naming the weight and cardio
+  room group; `rooms` is St. Laurent's "weight and cardio rooms".
+- `iceClassVocab`: both, the documented guard above.
+- `stopTokens:to`: "10 to 14" in a label and "10-14" in a notice read as
+  one spelling (`TestTokens`).
+
+Two corpus rows decide only the reason: `genericFacility:complex` (Tony
+Graham's "The complex and Client Services remain closed." is
+`facility-list-with-desk` with it, `facility-name-token` without) and
+`genericFacility:rink` ("The rink is closed" at Jim Tubman Chevrolet Rink
+is `facility-generic` rather than `facility-name-token`). Removing either
+leaves the objects as they are and moves the `subject/closure/<reason>`
+counters.
+
+`want` is what the phrase resolves to today, and three rows pin a reading
+that is not what the city meant. `genericFacility:centre` and `:community`
+have one phrase, CARDELREC's "the community centre is closed for annual
+maintenance. The arenas are open.", which is the facility: a changes
+warning on every group, no strike. `amenityCore:entrance` has Bob
+MacQuarrie's "The Main Entrance will be closed due to construction. Please
+use the West Entrance.", whose second sentence is an amenity notice
+("please use west entrance") with no effect. Reading the candidate phrases
+turned up one more, since fixed: with the `skating` stem, Bob
+MacQuarrie's "Elizabeth Manley Figure Skating Arena is closed for annual
+maintenance." held every token of "Figure skating" and was a closure of
+that activity. A fuzzy match on a subject that adds words ending in a core
+amenity noun is now the amenity (`placeNamedForActivity`, subject.go).
+
+68 entries were deleted in the structural review (d.md's D3) because no
+phrase in the cache's history resolves differently without them: without
+each alone and without all 68 together, the golden output and the stats
+summed over the fixtures are unchanged, and so are the full-corpus
+rendering and stats. By reason:
+
+- plural or spelling never written: `amenityCore` `tubs`, `whirlpools`,
+  `slides`, `elevators`, `gyms`, `rinks`, `tracks`, `fields`, `entrances`,
+  `studios`, `ramps`, `center`; `genericFacility` `center` (no facility
+  name has it); `stemMap` `swims`, `canceled`; `stopTokens` `session`,
+  `program`, `activity`, `schedules` (the city writes the other number)
+- a core noun later in the phrase decides: `amenityCore` `steam` ("steam
+  room"), `lawn` ("the Great Lawn and the sledding hill"), `heater` ("lap
+  pool heater")
+- no subject the parser resolves reaches them: `amenityCore` `washroom`,
+  `washrooms` (the washroom notices carry no effect word), `ice`
+- a qualifier before a phrase that ends with its core noun, so the
+  qualifier never decides (36): `amenityQualifier` `main`, `baby`,
+  `training`, `therapeutic`, `whale`, `wave`, `leisure`, `outdoor`,
+  `indoor`, `hot`, `rock`, `sledding`, `great`, `men's`, `women's`,
+  `mens`, `womens`, `25m`, `50m`, `1m`, `3m`, `m`, `metre`, `meter`, `1`,
+  `3`, `25`, `50`, `customer`, `service`, `cross`, `country`, `ski`,
+  `pool` (a core noun, so the qualifier entry could not decide), `dance`
+  and `wheelchair` (647596b: "dance studio" and "pool's wheelchair ramp"
+  end with their core noun)
+- glue no label and phrase differ by where it decides: `stopTokens` `a`,
+  `an`, `or`, `on`, `for`, `with`, `s` (`foldText` keeps the apostrophe,
+  so "'s" never splits off)
+
+A phrase one of them would have helped now degrades to what an unmatched
+subject gives (a warning), and the entry comes back with its row.
+
 ## Time slot matching
 
 For items with an exact activity match, a parseable single-date head, and a

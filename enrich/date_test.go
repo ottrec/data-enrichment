@@ -1,7 +1,10 @@
 package enrich
 
 import (
+	"cmp"
+	"fmt"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -175,31 +178,44 @@ func TestFindEmbeddedDate(t *testing.T) {
 		from, to string
 		open     bool
 		wds      int
-		rem      string
+		span     string // the text of the span: the expression with its preposition
 		ambig    []string
+		notAmbig []string
+		clocks   string // the clocks on the range's ends, "<start>|<end>" as the mentions read them
 	}{
-		{in: "The pool is closed from Monday, March 23 to Sunday, April 12.", anchor: anchorAt(2026, 3, 2), ok: true, from: "2026-03-23", to: "2026-04-12", rem: "The pool is closed."},
-		{in: "The pool is closed between November 3, 2025 and February 1, 2026.", anchor: anchorAt(2025, 10, 24), ok: true, from: "2025-11-03", to: "2026-02-01", rem: "The pool is closed."},
-		{in: "The facility will be closed starting May 1 until September 2026.", anchor: anchorAt(2026, 4, 25), ok: true, from: "2026-05-01", to: "2026-09-30", rem: "The facility will be closed.", ambig: []string{ambDateMonthOnly}},
-		{in: "The pool is closed for maintenance until Monday, September 21 at 4 pm.", anchor: anchorAt(2026, 9, 1), ok: true, to: "2026-09-21", rem: "The pool is closed for maintenance at 4 pm."},
-		{in: "The rink is closed until December 1 for ice installation.", anchor: anchorAt(2025, 11, 1), ok: true, to: "2025-12-01", rem: "The rink is closed for ice installation."},
-		{in: "The facility is closed until July 19.", anchor: anchorAt(2026, 7, 1), ok: true, to: "2026-07-19", rem: "The facility is closed."},
-		{in: "Facility is closed between Thursday, May 21 at 5 pm and Friday, May 22 at 5:30 pm.", anchor: anchorAt(2026, 5, 1), ok: true, from: "2026-05-21", to: "2026-05-22", rem: "Facility is closed at 5:30 pm."},
-		{in: "Pool closed for annual maintenance August 17 to September 8.", anchor: anchorAt(2026, 8, 1), ok: true, from: "2026-08-17", to: "2026-09-08", rem: "Pool closed for annual maintenance."},
-		{in: "The facility is closed from August 22 to spring 2028 for renovations.", anchor: anchorAt(2026, 9, 1), ok: true, from: "2026-08-22", open: true, rem: "The facility is closed to spring 2028 for renovations."},
-		{in: "Regular season ends August 23.", anchor: anchorAt(2026, 8, 1), ok: true, to: "2026-08-23", rem: "Regular season ends."},
-		{in: "Public swim is cancelled on Monday, October 12.", anchor: anchorAt(2026, 10, 1), ok: true, dates: []string{"2026-10-12"}, rem: "Public swim is cancelled."},
+		{in: "The pool is closed from Monday, March 23 to Sunday, April 12.", anchor: anchorAt(2026, 3, 2), ok: true, from: "2026-03-23", to: "2026-04-12", span: "from Monday, March 23 to Sunday, April 12"},
+		{in: "The pool is closed between November 3, 2025 and February 1, 2026.", anchor: anchorAt(2025, 10, 24), ok: true, from: "2025-11-03", to: "2026-02-01", span: "between November 3, 2025 and February 1, 2026"},
+		{in: "The facility will be closed starting May 1 until September 2026.", anchor: anchorAt(2026, 4, 25), ok: true, from: "2026-05-01", to: "2026-09-30", span: "starting May 1 until September 2026", ambig: []string{ambDateMonthOnly}},
+		{in: "The pool is closed for maintenance until Monday, September 21 at 4 pm.", anchor: anchorAt(2026, 9, 1), ok: true, to: "2026-09-21", span: "until Monday, September 21 at 4 pm", clocks: "|at 4 pm 0-960 open-start"},
+		{in: "The rink is closed until December 1 for ice installation.", anchor: anchorAt(2025, 11, 1), ok: true, to: "2025-12-01", span: "until December 1"},
+		{in: "The facility is closed until July 19.", anchor: anchorAt(2026, 7, 1), ok: true, to: "2026-07-19", span: "until July 19"},
+		// a clock on an end of a range is the clock on that end
+		{in: "Facility is closed between Thursday, May 21 at 5 pm and Friday, May 22 at 5:30 pm.", anchor: anchorAt(2026, 5, 1), ok: true, from: "2026-05-21", to: "2026-05-22", span: "between Thursday, May 21 at 5 pm and Friday, May 22 at 5:30 pm", clocks: "at 5 pm 1020-1440 open-end|at 5:30 pm 0-1050 open-start"},
+		{in: "The arena is closed from Friday, May 22 at noon to Monday, May 25.", anchor: anchorAt(2026, 5, 1), ok: true, from: "2026-05-22", to: "2026-05-25", span: "from Friday, May 22 at noon to Monday, May 25", clocks: "at noon 720-1440 open-end|"},
+		{in: "The arena is closed from May 22 to May 25 at 6.", anchor: anchorAt(2026, 5, 1), ok: true, from: "2026-05-22", to: "2026-05-25", span: "from May 22 to May 25 at 6", clocks: "|at 6 0-360 open-start"},
+		// a clock that starts a range, or has no reading, is not an end clock
+		{in: "Public swim is cancelled from Monday, October 12 at 5 pm to 7 pm.", anchor: anchorAt(2026, 10, 1), ok: true, from: "2026-10-12", open: true, span: "from Monday, October 12", ambig: []string{ambDateEndUnstated}},
+		{in: "The rink is closed until December 1 at 4 pm to 6 pm.", anchor: anchorAt(2025, 11, 1), ok: true, to: "2025-12-01", span: "until December 1"},
+		{in: "The rink is closed until December 1 at 13 pm.", anchor: anchorAt(2025, 11, 1), ok: true, to: "2025-12-01", span: "until December 1 at 13 pm"},
+		{in: "Pool closed for annual maintenance August 17 to September 8.", anchor: anchorAt(2026, 8, 1), ok: true, from: "2026-08-17", to: "2026-09-08", span: "August 17 to September 8"},
+		{in: "The facility is closed from August 22 to spring 2028 for renovations.", anchor: anchorAt(2026, 9, 1), ok: true, from: "2026-08-22", open: true, span: "from August 22", ambig: []string{ambDateEndUnstated}},
+		{in: "Regular season ends August 23.", anchor: anchorAt(2026, 8, 1), ok: true, to: "2026-08-23", span: "August 23"},
+		{in: "Public swim is cancelled on Monday, October 12.", anchor: anchorAt(2026, 10, 1), ok: true, dates: []string{"2026-10-12"}, span: "on Monday, October 12"},
 		{in: "Programs may be cancelled without notice.", anchor: anchorAt(2026, 10, 1), ok: false},
 		{in: "The facility will close at 4:30 pm and return to regular hours Friday, June 12.", anchor: anchorAt(2026, 6, 1), ok: false},
 		{in: "The museum will reopen to daily visitors beginning Sunday, May 10, 2026.", anchor: anchorAt(2026, 4, 1), ok: false},
-		{in: "beginning May 24 - 10 am to 5 pm", anchor: anchorAt(2026, 5, 1), ok: true, from: "2026-05-24", open: true, rem: "- 10 am to 5 pm"},
+		{in: "beginning May 24 - 10 am to 5 pm", anchor: anchorAt(2026, 5, 1), ok: true, from: "2026-05-24", open: true, span: "beginning May 24", ambig: []string{ambDateEndUnstated}},
+		{in: "Starting May 1, the pool is closed until further notice.", anchor: anchorAt(2026, 4, 25), ok: true, from: "2026-05-01", open: true, span: "Starting May 1", notAmbig: []string{ambDateEndUnstated}},
+		{in: "The facility is closed until October.", anchor: anchorAt(2026, 8, 7), ok: true, to: "2026-10-31", span: "until October", ambig: []string{ambDateMonthOnly}},
+		{in: "The facility is closed until October.", anchor: anchorAt(2026, 11, 2), ok: true, to: "2027-10-31", span: "until October", ambig: []string{ambDateMonthOnly}},
+		{in: "The facility is closed until October for repairs.", anchor: anchorAt(2026, 10, 2), ok: true, to: "2026-10-31", span: "until October", ambig: []string{ambDateMonthOnly}},
 		{in: "Lane swim, 1 to 3 pm, cancelled", anchor: anchorAt(2026, 10, 1), ok: false},
 		{in: "The pool is closed until further notice.", anchor: anchorAt(2026, 10, 1), ok: false},
 	} {
 		t.Run(tc.in, func(t *testing.T) {
-			spec, rem, ok := findEmbeddedDate(tc.in, tc.anchor)
+			spec, sp, ok := findEmbeddedDate(tc.in, tc.anchor)
 			if ok != tc.ok {
-				t.Fatalf("ok = %v, want %v (spec %+v rem %q)", ok, tc.ok, spec, rem)
+				t.Fatalf("ok = %v, want %v (spec %+v span %v)", ok, tc.ok, spec, sp)
 			}
 			if !ok {
 				return
@@ -225,14 +241,163 @@ func TestFindEmbeddedDate(t *testing.T) {
 			if got(spec.From) != tc.from || got(spec.To) != tc.to || spec.OpenEnded != tc.open || len(spec.Weekdays) != tc.wds {
 				t.Errorf("span = %s..%s open=%v wds=%v, want %s..%s open=%v wds=%d", got(spec.From), got(spec.To), spec.OpenEnded, spec.Weekdays, tc.from, tc.to, tc.open, tc.wds)
 			}
-			if rem != tc.rem {
-				t.Errorf("rem = %q, want %q", rem, tc.rem)
+			clock := func(cm *clockMention) string {
+				if cm == nil {
+					return ""
+				}
+				s := fmt.Sprintf("%s %d-%d", cm.Text, cm.Cands[0].Start, cm.Cands[0].End)
+				if cm.OpenStart {
+					s += " open-start"
+				}
+				if cm.OpenEnd {
+					s += " open-end"
+				}
+				return s
+			}
+			if got := clock(spec.StartClock) + "|" + clock(spec.EndClock); got != cmp.Or(tc.clocks, "|") {
+				t.Errorf("clocks = %q, want %q", got, tc.clocks)
+			}
+			if got := tc.in[sp.start:sp.end]; got != tc.span || spec.Raw != tc.span {
+				t.Errorf("span = %q, raw = %q, want %q", got, spec.Raw, tc.span)
 			}
 			for _, a := range tc.ambig {
 				if !slices.Contains(spec.Ambig, a) {
 					t.Errorf("ambig = %v, want to contain %q", spec.Ambig, a)
 				}
 			}
+			for _, a := range tc.notAmbig {
+				if slices.Contains(spec.Ambig, a) {
+					t.Errorf("ambig = %v, want no %q", spec.Ambig, a)
+				}
+			}
 		})
+	}
+}
+
+// TestUntilFurtherNoticeStarts pins the head-date reading of "until further
+// notice": under a single date it is a start, not the one day it applies;
+// under a range or several dates the dates stand.
+func TestUntilFurtherNoticeStarts(t *testing.T) {
+	anchor := anchorAt(2026, time.January, 20)
+	for _, tc := range []struct {
+		head, want string
+	}{
+		{"Saturday, January 24", "from 20260124 open"},
+		{"January 24 to 26", "20260124-20260126 open"},
+		{"January 24 and 25", "dates 2 open"},
+	} {
+		spec, _, ok := parseLeadingDate(tc.head, anchor)
+		if !ok {
+			t.Fatalf("%q: no date", tc.head)
+		}
+		ds := toDateSpan(&spec, true)
+		var got string
+		switch {
+		case len(ds.Dates) > 0:
+			got = fmt.Sprintf("dates %d", len(ds.Dates))
+		case ds.To.IsZero():
+			got = fmt.Sprintf("from %d", ds.From/10)
+		default:
+			got = fmt.Sprintf("%d-%d", ds.From/10, ds.To/10)
+		}
+		if ds.OpenEnded {
+			got += " open"
+		}
+		if got != tc.want {
+			t.Errorf("%q: got %q, want %q", tc.head, got, tc.want)
+		}
+	}
+}
+
+// TestYearUnderAnchorShift pins year resolution for a notice left up past
+// its dates: a range containing the anchor keeps its year, and a
+// weekday-agreed date half a year or more away is marked.
+func TestYearUnderAnchorShift(t *testing.T) {
+	for _, tc := range []struct {
+		text   string
+		anchor time.Time
+		want   string
+		amb    []string
+	}{
+		// St. Laurent, posted in October; still up in December
+		{"June 2 to December 31", anchorAt(2026, time.October, 1), "20260602-20261231", nil},
+		{"June 2 to December 31", anchorAt(2026, time.December, 10), "20260602-20261231", nil},
+		// a typo for Friday, May 8, 2026: near the posting it is a mismatch
+		// on the near date; read in August it agrees only with 2027
+		{"Saturday, May 8", anchorAt(2026, time.May, 1), "20260508", []string{ambWeekdayMismatch}},
+		{"Saturday, May 8", anchorAt(2026, time.August, 1), "20270508", []string{ambYearUnconfirmed}},
+		{"Friday, May 8", anchorAt(2026, time.May, 1), "20260508", nil},
+		// a weekday-validated range far from the anchor
+		{"Saturday, May 8 to Sunday, May 9", anchorAt(2026, time.August, 1), "20270508-20270509", []string{ambYearUnconfirmed}},
+	} {
+		spec, _, ok := parseLeadingDate(tc.text, tc.anchor)
+		if !ok {
+			t.Fatalf("%q: no date", tc.text)
+		}
+		ymd := func(x time.Time) string { return x.Format("20060102") }
+		var got string
+		if len(spec.Dates) > 0 {
+			got = ymd(spec.Dates[0])
+		} else {
+			got = ymd(spec.From) + "-" + ymd(spec.To)
+		}
+		if got != tc.want || !slices.Equal(spec.Ambig, tc.amb) {
+			t.Errorf("%q at %s: got %s %v, want %s %v", tc.text, ymd(tc.anchor), got, spec.Ambig, tc.want, tc.amb)
+		}
+	}
+}
+
+// TestPieces pins how a range with a clock on an end is read: the start
+// day from its clock, the days between whole, the end day until its clock;
+// a one-sided range keeps its open side; a same-day range and a range with
+// no end clock are not split.
+func TestPieces(t *testing.T) {
+	day := func(y int, m time.Month, d int) time.Time { return time.Date(y, m, d, 0, 0, 0, 0, ottrecidx.TZ) }
+	start := &clockMention{Text: "at 5 pm", OpenEnd: true}
+	end := &clockMention{Text: "at 5:30 pm", OpenStart: true}
+	show := func(ps []piece) []string {
+		var out []string
+		for _, p := range ps {
+			var parts []string
+			for _, d := range p.spec.Dates {
+				parts = append(parts, iso(d))
+			}
+			if !p.spec.From.IsZero() {
+				parts = append(parts, "from "+iso(p.spec.From))
+			}
+			if !p.spec.To.IsZero() {
+				parts = append(parts, "to "+iso(p.spec.To))
+			}
+			if p.spec.OpenEnded {
+				parts = append(parts, "open")
+			}
+			for _, cm := range p.clocks {
+				parts = append(parts, cm.Text)
+			}
+			out = append(out, strings.Join(parts, " "))
+		}
+		return out
+	}
+	for _, tc := range []struct {
+		name string
+		spec dateSpec
+		want []string
+	}{
+		{"two days, both clocks", dateSpec{From: day(2026, 5, 21), To: day(2026, 5, 22), StartClock: start, EndClock: end},
+			[]string{"2026-05-21 at 5 pm", "2026-05-22 at 5:30 pm"}},
+		{"five days, both clocks", dateSpec{From: day(2026, 5, 21), To: day(2026, 5, 25), StartClock: start, EndClock: end},
+			[]string{"2026-05-21 at 5 pm", "from 2026-05-22 to 2026-05-24", "2026-05-25 at 5:30 pm"}},
+		{"three days, start clock", dateSpec{From: day(2026, 5, 21), To: day(2026, 5, 23), StartClock: start},
+			[]string{"2026-05-21 at 5 pm", "from 2026-05-22 to 2026-05-23"}},
+		{"to only, end clock", dateSpec{To: day(2026, 9, 21), EndClock: end},
+			[]string{"to 2026-09-20", "2026-09-21 at 5:30 pm"}},
+		{"from only, start clock", dateSpec{From: day(2026, 5, 21), OpenEnded: true, StartClock: start},
+			[]string{"2026-05-21 at 5 pm", "from 2026-05-22 open"}},
+		{"same day", dateSpec{From: day(2026, 5, 21), To: day(2026, 5, 21), StartClock: start, EndClock: end}, nil},
+		{"no clock", dateSpec{From: day(2026, 5, 21), To: day(2026, 5, 22)}, nil},
+	} {
+		if got := show(tc.spec.pieces()); !slices.Equal(got, tc.want) {
+			t.Errorf("%s: pieces %q, want %q", tc.name, got, tc.want)
+		}
 	}
 }
