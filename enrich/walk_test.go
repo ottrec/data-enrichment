@@ -74,6 +74,8 @@ func renderUnits(units []unit) string {
 			sb.WriteString(" supplementary")
 		case u.kind == uHead:
 			sb.WriteString(" unparsed")
+		case u.sibling:
+			sb.WriteString(" dates-siblings")
 		case u.completes:
 			fmt.Fprintf(&sb, " completes %d", u.stmt)
 			if u.withHead {
@@ -272,6 +274,44 @@ head stmt "The rink is closed from noon to 4 pm" unparsed
   leaf clock "11:45 am to 12:45 pm" br completes 0
   leaf clock "12:50 to 1:50 pm" completes 0`,
 			stats: "head-times=1",
+		},
+		{
+			name: "a date beside its statement: the date is the context of the leaves after it",
+			html: `<ul><li><strong>Monday, December 21 to Friday, January 1</strong></li><li>The facility is closed and all programs cancelled.</li><li>See Winter Break schedule.</li></ul>`,
+			want: `context date "Monday, December 21 to Friday, January 1" dates-siblings
+  leaf stmt "The facility is closed and all programs cancelled."
+  leaf stmt "See Winter Break schedule."`,
+			stats: "date-sibling=1 leaf=2",
+		},
+		{
+			name: "a date beside its statement, then a date head (François Dupuis)",
+			html: `<ul><li>Friday, October 2</li><li>The facility is closed and all programs cancelled.</li><li>Saturday, October 3 to Monday, October 5<ul><li>See Thanksgiving schedule.</li></ul></li></ul>`,
+			want: `context date "Friday, October 2" dates-siblings
+  leaf stmt "The facility is closed and all programs cancelled."
+context date "Saturday, October 3 to Monday, October 5"
+  leaf stmt "See Thanksgiving schedule."`,
+			stats: "date-head=1 date-sibling=1 leaf=2",
+		},
+		{
+			name: "a date takes the statements up to the first leaf with a date of its own",
+			html: `<ul><li>Friday, October 2</li><li>See Thanksgiving schedule.</li><li>Saturday, October 3, closed</li><li>The sauna is closed.</li><li>Sunday, October 4</li><li>The pool is closed from October 10 to October 12.</li><li>Monday, October 5</li><li>1 to 3 pm</li></ul>`,
+			want: `context date "Friday, October 2" dates-siblings
+  leaf stmt "See Thanksgiving schedule."
+leaf date+stmt "Saturday, October 3, closed"
+leaf stmt "The sauna is closed."
+leaf date "Sunday, October 4"
+leaf stmt "The pool is closed from October 10 to October 12."
+leaf date "Monday, October 5"
+leaf clock "1 to 3 pm"`,
+			stats: "date-sibling=1 leaf=7",
+		},
+		{
+			name: "a date completing the statement above it does not date the leaf after it",
+			html: `<ul><li>The arena is closed:<ul><li>Friday, October 2</li><li>See Thanksgiving schedule.</li></ul></li></ul>`,
+			want: `head stmt "The arena is closed:" completed
+  leaf date "Friday, October 2" completes 0 with-head
+  leaf stmt "See Thanksgiving schedule."`,
+			stats: "head-dates=1 leaf=1",
 		},
 		{
 			name:  "an <li> with no text of its own",

@@ -1,12 +1,12 @@
 == Eva James Memorial Community Centre schedule_changes "Drop-in schedule - gymnasium sports"
-- NOTICE "Saturday, December 19 to Sunday, January 3"
+- IGNORED date-context "Saturday, December 19 to Sunday, January 3"
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "See Winter Break schedule."
     date text: "Saturday, December 19 to Sunday, January 3"
     dates: 2026-12-19 Sat to 2027-01-03 Sun
-    ambiguities: date-only-item
-    at: facility
-- NOTICE "See Winter Break schedule."
     effects: see-schedule "Winter Break schedule"
     match: SCOPE_PHRASE
+    ambiguities: date-from-sibling
     at: group "Drop-in schedule - gymnasium sports"
 
 == Eva James Memorial Community Centre special_hours

@@ -107,6 +107,7 @@ var markerPolicy = map[string]trust{
 	"date-end-approximate":  trustLikely, // an end the city gave as an estimate ("until approximately February 1")
 	"date-outside-schedule": trustStated, // no schedule listing the activity covers the date: never a strike, and where an add is expected
 	"date-only-item":        trustWarn,   // a date with nothing said about it (cannot)
+	"date-from-sibling":     trustLikely, // the date is the list item before the notice, not a head over it
 	// clocks
 	"meridiem-inferred":  trustStated, // the only reading, or the one a slot confirms
 	"meridiem-ambiguous": trustWarn,   // several readings fit and no slot decides

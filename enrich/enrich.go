@@ -49,6 +49,12 @@ const (
 	// special events"): the facility may be closed to visitors and open for
 	// its programs, so the closure warns rather than cancels
 	ambFacilityExceptPrograms = "facility-except-programs"
+	// the notice's date is the list item before it, which carries only a
+	// date ("<li>Monday, December 21 to Friday, January 1</li><li>The
+	// facility is closed and all programs cancelled.</li>"): the city's
+	// markup puts the two side by side, and the parser reads the first as
+	// the head of the second
+	ambDateFromSibling = "date-from-sibling"
 )
 
 // allMarkers is every ambiguity marker the parser can emit. enrichidx's
@@ -63,7 +69,7 @@ var allMarkers = []string{
 	ambDateOnlyItem, ambNoSubject, ambHoursContext, ambPossibleActivityTime,
 	ambFreeformItem, ambDateOutsideSched, ambActivityTypo, ambActivityNarrowed,
 	ambOtherGroup, ambClassTitlePartial, ambClassVocabulary, ambSkateWidened,
-	ambDogSwim, ambFacilityExceptPrograms,
+	ambDogSwim, ambFacilityExceptPrograms, ambDateFromSibling,
 }
 
 // Markers returns every ambiguity marker the parser can emit.
@@ -322,6 +328,9 @@ type unit struct {
 	// with that head (a bare date among the head's own children)
 	completes, withHead bool
 	stmt                int
+	// a leaf <li> carrying only a date, made the context of the statement
+	// leaves after it in its list (datesSiblings)
+	sibling bool
 }
 
 // statement is the text a completing leaf reads with: a head's line, or
@@ -417,6 +426,8 @@ func (b *blockCtx) flatten(items []liNode) []unit {
 		}
 	}
 
+	b.datesSiblings(units)
+
 	// li/head-dates counts a statement completed by a date-led leaf (the
 	// inverted form, bare date or date and clock), li/head-dated-times and
 	// li/head-times one completed by a date and clock or a bare clock, and
@@ -458,11 +469,47 @@ func (b *blockCtx) flatten(items []liNode) []unit {
 		}
 	}
 	for _, i := range leaves {
-		if !units[i].completes {
+		if !units[i].completes && !units[i].sibling {
 			b.out.Stats["li/leaf"]++
 		}
 	}
 	return units
+}
+
+// datesSiblings makes a leaf <li> carrying only a date the context of the
+// statement leaves after it in its list. The city writes a date head and
+// its statement as two items of one list ("<li>Monday, December 21 to
+// Friday, January 1</li><li>The facility is closed and all programs
+// cancelled.</li>") where it means the second under the first; alone, the
+// date says nothing (date-only-item) and the statement has no date. Only a
+// date completing no statement above it does this, and it takes the leaves
+// up to the first one that is not a plain statement: one with a date of its
+// own, leading or written into the sentence, a bare clock, or an <li> with
+// a list under it. The leaves become its children, so they inherit the date
+// as under any date context, marked date-from-sibling. With no such leaf
+// after it the date stays the item it was. li/date-sibling counts them.
+func (b *blockCtx) datesSiblings(units []unit) {
+	for i := range units {
+		u := &units[i]
+		if u.kind != uLeaf || !u.first || !u.r.dateOnly() || u.completes {
+			continue
+		}
+		for j := i + 1; j < len(units); j++ {
+			v := &units[j]
+			if v.kind != uLeaf || v.parent != u.parent || v.r.spec != nil || v.r.garbled != nil || v.r.stmt == "" {
+				break
+			}
+			if _, _, ok := findEmbeddedDate(v.r.stmt, b.anchor); ok {
+				break
+			}
+			v.parent = i
+			u.sibling = true
+		}
+		if u.sibling {
+			u.kind = uContext
+			b.out.Stats["li/date-sibling"]++
+		}
+	}
 }
 
 // nearestStmt is the statement a leaf at i would complete: the nearest
@@ -510,10 +557,21 @@ func (b *blockCtx) resolve(st *walkState, units []unit) {
 		states[i] = s
 		switch u.kind {
 		case uContext:
-			if u.r.garbled != nil {
+			if u.sibling && (s.closureContext || strings.Contains(foldText(s.section), "closure")) {
+				// a date under a closure intro is a closure of its own, and
+				// the leaves after it are not under it
+				b.processItem(s, u.r, "", u.html, u.off, u.links, nil)
+				continue
+			}
+			switch {
+			case u.r.garbled != nil:
 				// children still get the head text, marked
 				s.head = &dateSpec{Ambig: u.r.garbled}
-			} else {
+			case u.sibling:
+				spec := *u.r.spec
+				spec.Ambig = append(slices.Clone(spec.Ambig), ambDateFromSibling)
+				s.head = &spec
+			default:
 				s.head = u.r.spec
 			}
 			s.headRaw = u.r.text

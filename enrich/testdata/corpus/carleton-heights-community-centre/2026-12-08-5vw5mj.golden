@@ -1,12 +1,12 @@
 == Carleton Heights Community Centre schedule_changes "Drop-in activities"
-- NOTICE "Monday, December 21 to Friday, January 1"
+- IGNORED date-context "Monday, December 21 to Friday, January 1"
+    at: group "Drop-in activities"
+- NOTICE "The facility is closed and all programs cancelled."
     date text: "Monday, December 21 to Friday, January 1"
     dates: 2026-12-21 Mon to 2027-01-01 Fri
-    ambiguities: date-only-item
-    at: facility
-- NOTICE "The facility is closed and all programs cancelled."
     effects: cancelled, closure
     match: SCOPE_PHRASE
+    ambiguities: date-from-sibling
     at: group "Drop-in activities"
 
 == Carleton Heights Community Centre special_hours

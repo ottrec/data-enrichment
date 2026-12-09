@@ -80,3 +80,27 @@ func TestAllProgramsClock(t *testing.T) {
 		`<ul><li>Friday, August 7<ul><li>All evening programs cancelled</li></ul></li></ul>`,
 		[]string{`"All evening programs cancelled": cancelled class 20260807 [Friday, August 7] class-unmatched`})
 }
+
+// TestDateBesideStatement pins the notices of a date written as the list
+// item before its statement (Carleton Heights, December 2026): the
+// statement takes the date, marked. A date with no statement after it is
+// the date-only item it was, and under a closure intro it is a closure of
+// its own and the leaf after it stays undated.
+func TestDateBesideStatement(t *testing.T) {
+	checkNoticeLines(t,
+		`<ul><li><strong>Friday, August 7 to Sunday, August 9</strong></li><li><span>The facility is closed and all programs cancelled.</span></li></ul>`,
+		[]string{`"The facility is closed and all programs cancelled.": cancelled closure facility 20260807-20260809 [Friday, August 7 to Sunday, August 9] date-from-sibling`})
+	checkNoticeLines(t,
+		`<ul><li>Saturday, August 8</li><li>See Civic Holiday schedule.</li><li>Friday, August 7</li></ul>`,
+		[]string{
+			`"See Civic Holiday schedule.": see-schedule facility 20260808 [Saturday, August 8] date-from-sibling`,
+			`"Friday, August 7": facility 20260807 [Friday, August 7] date-only-item`,
+		})
+	checkNoticeLines(t,
+		`<p>The facility is not available on the following dates:</p><ul><li>Friday, August 7</li><li>The sauna is closed.</li></ul>`,
+		[]string{
+			`"The facility is not available on the following dates:": closure facility []`,
+			`"Friday, August 7": closure facility 20260807 [Friday, August 7]`,
+			`"The sauna is closed.": closure amenity []`,
+		})
+}

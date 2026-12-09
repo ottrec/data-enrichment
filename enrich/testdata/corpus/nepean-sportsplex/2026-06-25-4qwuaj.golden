@@ -9,43 +9,43 @@
     at: group "Drop-in schedule - swim and aquafitness"
 
 == Nepean Sportsplex schedule_changes "Drop-in schedule - weight and cardio room"
-- NOTICE "Wednesday, July 1"
+- IGNORED date-context "Wednesday, July 1"
+    at: group "Drop-in schedule - weight and cardio room"
+- NOTICE "See Canada Day schedule."
     date text: "Wednesday, July 1"
     dates: 2026-07-01 Wed
-    ambiguities: date-only-item
-    at: facility
-- NOTICE "See Canada Day schedule."
     effects: see-schedule "Canada Day schedule"
     match: SCOPE_PHRASE
+    ambiguities: date-from-sibling
     at: group "Drop-in schedule - weight and cardio room"
 
 == Nepean Sportsplex schedule_changes "Drop-in schedule - group fitness"
-- NOTICE "Wednesday, July 1"
-    date text: "Wednesday, July 1"
-    dates: 2026-07-01 Wed
-    ambiguities: date-only-item
-    at: facility
-- NOTICE "See Canada Day schedule"
-    effects: see-schedule "Canada Day schedule"
-    match: SCOPE_PHRASE
+- IGNORED date-context "Wednesday, July 1"
     at: group "Drop-in schedule - group fitness"
-- NOTICE "Wednesday, July 1"
+- NOTICE "See Canada Day schedule"
     date text: "Wednesday, July 1"
     dates: 2026-07-01 Wed
-    ambiguities: date-only-item
-    at: facility
-- NOTICE "See Canada Day schedule"
     effects: see-schedule "Canada Day schedule"
     match: SCOPE_PHRASE
+    ambiguities: date-from-sibling
+    at: group "Drop-in schedule - group fitness"
+- IGNORED date-context "Wednesday, July 1"
     at: group "Drop-in schedule - gymnasium sports"
-- NOTICE "Wednesday, July 1"
+- NOTICE "See Canada Day schedule"
     date text: "Wednesday, July 1"
     dates: 2026-07-01 Wed
-    ambiguities: date-only-item
-    at: facility
-- NOTICE "See Canada Day schedule"
     effects: see-schedule "Canada Day schedule"
     match: SCOPE_PHRASE
+    ambiguities: date-from-sibling
+    at: group "Drop-in schedule - gymnasium sports"
+- IGNORED date-context "Wednesday, July 1"
+    at: group "Drop-in schedule - squash"
+- NOTICE "See Canada Day schedule"
+    date text: "Wednesday, July 1"
+    dates: 2026-07-01 Wed
+    effects: see-schedule "Canada Day schedule"
+    match: SCOPE_PHRASE
+    ambiguities: date-from-sibling
     at: group "Drop-in schedule - squash"
 
 == Nepean Sportsplex special_hours

@@ -215,6 +215,14 @@ with a go.mod bump:
   14 alone. The date chip falls back to `DateText` as for the other
   inexact ends. Deborah Anne Kirwan Pool's holiday hours written with no
   space after the comma resolve to their ranges.
+- `date-from-sibling` (likely; no API or schema change). A date written
+  as the list item before its statement dates the statement: Carleton
+  Heights' "The facility is closed and all programs cancelled." applies
+  December 21 to January 1 and answers the group scope at the implied
+  tier, and "See Winter Break schedule." at Eva James and Pat Clark
+  applies on its dates, where each was undated and raised the group's
+  changes warning on every day. Rated stated, the marker would strike
+  those sessions; every instance in the cache reads correctly.
 
 ## Open decisions
 

@@ -21,14 +21,14 @@
     ambiguities: meridiem-inferred
     sources: schedule_changes special_hours
     at: group "Drop-in schedule - swim and aquafitness" activity "Aquafit General - Shallow" sessions 2026-04-02 Thu 09:30-10:25
-- NOTICE "Friday, April 3"
+- IGNORED date-context "Friday, April 3"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "The facility is closed and all programs cancelled."
     date text: "Friday, April 3"
     dates: 2026-04-03 Fri
-    ambiguities: date-only-item
-    at: facility
-- NOTICE "The facility is closed and all programs cancelled."
     effects: cancelled, closure
     match: SCOPE_PHRASE
+    ambiguities: date-from-sibling
     at: group "Drop-in schedule - swim and aquafitness"
 - IGNORED date-context "Thursday, April 4 to Monday, April 6"
     at: group "Drop-in schedule - swim and aquafitness"

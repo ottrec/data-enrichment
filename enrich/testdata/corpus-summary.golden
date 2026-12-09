@@ -4,14 +4,14 @@
 
 ## kind
 
-  11759 ignored
+  11774 ignored
     787 ignored/boilerplate
-   7939 ignored/date-context
+   7954 ignored/date-context
    2214 ignored/duplicate
     783 ignored/heading
      12 ignored/service-desk
      24 ignored/supplementary
-  11362 notice
+  11347 notice
     116 unparsed
     116 unparsed/freeform
 
@@ -58,9 +58,9 @@
       4 class-unmatched
       1 date-end-approximate
       3 date-end-unstated
+     15 date-from-sibling
      12 date-garbled
       3 date-month-only
-     15 date-only-item
      92 date-outside-schedule
      11 dog-swim-session
       8 facility-except-programs
@@ -77,18 +77,19 @@
      25 time-unparsed
     193 weekday-mismatch
 
-## silent-marker: 6
+## silent-marker: 7
 
 A marker the parser can emit (enrich.Markers) that occurs nowhere in the golden corpus.
 
 - class-matched-by-vocabulary
 - closed-part-unmatched
+- date-only-item
 - date-range-invalid
 - date-unparsed
 - date-year-ambiguous
 - date-year-unconfirmed
 
-## undated-effect: 44
+## undated-effect: 41
 
 A notice that cancels, closes or adds with no date, which applies on every day it is posted.
 
@@ -106,8 +107,6 @@ A notice that cancels, closes or adds with no date, which applies on every day i
     cardelrec-recreation-complex-goulbourn/2026-03-17-fk3yd6
 - Canterbury Recreation Complex: "The pool is closed today until 12:30 pm." (closure)
     invented/clock-around-date
-- Carleton Heights Community Centre: "The facility is closed and all programs cancelled." (cancelled closure)
-    carleton-heights-community-centre/2026-12-08-5vw5mj
 - Cumberland Heritage Village Museum: "The museum is closed to daily visitors for the winter season, except for programs and special events. The museum will reopen to visitors in May 2026." (closure)
     cumberland-heritage-village-museum/2025-12-22-hwq7hx and 1 more
 - Cumberland Heritage Village Museum: "The museum is closed to daily visitors from mid-October through mid-May except for programs and special events, which are offered year-round." (closure)
@@ -120,8 +119,6 @@ A notice that cancels, closes or adds with no date, which applies on every day i
     fairfields-heritage-house/2025-12-11-ryinoz and 2 more
 - Fairfields Heritage House: "The summer operating season has now ended at Fairfields Heritage House. The museum is closed to daily visitors, but programs and special events are offered year-round." (closure)
     fairfields-heritage-house/2026-09-24-yjyy75
-- François Dupuis Recreation Centre: "The facility is closed and all programs cancelled." (cancelled closure)
-    francois-dupuis-recreation-centre/2026-04-01-f5oxp4
 - François Dupuis Recreation Centre: "The pool is closed until noon." (closure)
     francois-dupuis-recreation-centre/2026-07-02-5fevp5
 - Heron Road Community Centre: "The cardio and weight room is closed." (closure)
@@ -154,8 +151,6 @@ A notice that cancels, closes or adds with no date, which applies on every day i
     pinhey-s-point-historic-site/2026-05-08-4gmfub
 - Pinhey's Point Historic Site: "The museum at Pinhey's Point Historic Site is closed. It will reopen to visitors in late July 2026." (closure)
     pinhey-s-point-historic-site/2026-06-04-pkyzvi
-- Plant Recreation Centre: "The facility is closed and all programs cancelled." (cancelled closure)
-    plant-recreation-centre/2026-06-25-4qwuaj
 - Ray Friel Recreation Complex: "The sauna is temporarily closed for repairs." (closure)
     ray-friel-recreation-complex/2026-11-08-qsjrkb
 - Ron Kolbus Lakeside Centre: "Outdoor washrooms are closed for the season." (closure)

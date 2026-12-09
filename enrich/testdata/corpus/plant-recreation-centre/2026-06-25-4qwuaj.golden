@@ -1,12 +1,12 @@
 == Plant Recreation Centre schedule_changes "Drop-in schedule - swim and aquafitness"
-- NOTICE "Wednesday, July 1"
+- IGNORED date-context "Wednesday, July 1"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "The facility is closed and all programs cancelled."
     date text: "Wednesday, July 1"
     dates: 2026-07-01 Wed
-    ambiguities: date-only-item
-    at: facility
-- NOTICE "The facility is closed and all programs cancelled."
     effects: cancelled, closure
     match: SCOPE_PHRASE
+    ambiguities: date-from-sibling
     at: group "Drop-in schedule - swim and aquafitness"
 
 == Plant Recreation Centre schedule_changes "Drop-in schedule - weight and cardio room"

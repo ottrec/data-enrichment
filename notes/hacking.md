@@ -375,6 +375,21 @@ October 2, 8:30 to 10 am"); the composed sentence is the notice's
 `Reading`, and `RawHTML` is the head's `<li>`, which contains the child. A
 head's `<br>` lines are leaves under it in every case.
 
+One context is not a parent. A leaf `<li>` carrying only a date, which
+completes no statement above it, is the context of the statement leaves
+after it in its list (`datesSiblings`): the city writes
+"<li>Monday, December 21 to Friday, January 1</li><li>The facility is
+closed and all programs cancelled.</li>" where it means the second under
+the first. It takes the leaves up to the first one that is not a plain
+statement (a date of its own, leading or written into the sentence, a bare
+clock, an `<li>` with a list under it), they become its children in the
+unit list, and their notices carry `date-from-sibling`. Under a closure
+intro or a closure section the date is the closure it always was and dates
+nothing. Every date-only leaf in the cache's history was followed by its
+statement (9 texts at 6 facilities, "See Canada Day schedule" and "The
+facility is closed and all programs cancelled."), so `date-only-item` now
+occurs only where no statement follows.
+
 The census of top-level `<li>` shapes over the golden corpus's 2,042
 unique blocks (head class from the walk-level parsers, children as a set;
 b.md of the structural review) and what the rule does with each:
@@ -387,7 +402,7 @@ b.md of the structural review) and what the rule does with each:
 | date{supp} | 280 | context; the cross-references are items under it |
 | stmt (leaf) | 168 | item |
 | date{clock} | 23 | context; the clocks are items (`possible-activity-time`), no statement above |
-| date (leaf) | 12 | item (`date-only-item`) |
+| date (leaf) | 12 | context of the statement leaves after it (`date-from-sibling`); an item (`date-only-item`) with none |
 | date+clock{supp} | 7 | item that dates its children; its rest is a clock, so it offers no statement |
 | stmt{date} | 4 | completed: the statement once per range and once for the singles ("The facility is closed, and all programs cancelled:") |
 | stmt{date+rest} | 4 | `head-unparsed`; the child is an item with its own date ("Civic Holiday" over "Monday, August 3, 8 am to 4 pm, facility hours") |
@@ -427,7 +442,8 @@ naming a session by its start time, beside one with a range).
 The `li/*` stats count what `flatten` found: `li/leaf` (a leaf `<li>` that
 is an item of its own), `li/leaf-date-line`, `li/date-head`,
 `li/dated-head-item`, `li/garbled-head`, `li/headless` (an `<li>` with no
-text of its own); per completed statement `li/head-dates` (a date-led
+text of its own), `li/date-sibling` (a date leaf made the context of the
+leaves after it, not counted in `li/leaf`); per completed statement `li/head-dates` (a date-led
 completion, bare date or date and clock: the inverted form),
 `li/head-dated-times`, `li/head-times` and `li/head-nested` (completed
 through a date context); `li/head-supplementary` and `li/head-unparsed`
@@ -502,6 +518,7 @@ markers applies):
 | `date-garbled` | a range repaired from its ends, both weekdays agreeing | likely |
 | `weekday-mismatch` | the written weekday fits no year: a typo'd weekday or a stale year | likely |
 | `date-year-unconfirmed` | more than 183 days from the anchor with only the weekday for the year (210 with no weekday) | likely |
+| `date-from-sibling` | the date is the list item before the notice, which carries only a date; the markup does not put one under the other | likely |
 | `date-unparsed`, `date-year-ambiguous`, `date-range-invalid`, `date-only-item` | no usable date | warn |
 | `activity-time-disambiguated` | one of several candidates, the only one with the exact slot (invariant 2) | stated |
 | `class-title-partial` | the class names part of the title of the group it was posted under | stated |
