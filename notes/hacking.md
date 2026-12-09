@@ -912,6 +912,15 @@ the parser saw; `cmd/report` renders one version as HTML.
   the website runs the parser with no such check. The cache has neither
   markup.
 
+- "between <date> and <date>" in a sentence is read as two dates, each
+  resolved to the year nearest the anchor, and then called a range. Read
+  in June, "closed between November 3 and February 1" is November of this
+  year to February of this year: a range that ends before it starts, with
+  no marker, which `applies` finds on no day, so the closure warned
+  nowhere. `findEmbeddedDate` now returns such a range as no dates and
+  `date-range-invalid`. The cache's ranges of the kind carry their years
+  (Brewer's pool) or lie within a week (Canterbury).
+
 ## Next steps
 
 The implementation queue from the structural review (approaches.md
@@ -1004,6 +1013,7 @@ fixed. Same form; "corpus" is the 631-version full run.
 | a facility closure and its group copies | `coveredBy` wants a copy in every group for a closure or cancellation naming none; `invented/facility-closure-one-group-copy` | 50 objects, 25 versions, 2 texts (Jack Purcell, Heron Road); 25 special hours notices survive | bump |
 | a range and a day in one date | `parseLeadingDate` reads "A to B and C" and "A and B to C" as garbled; `invented/range-and-day` | empty | |
 | a list not under its item | `listItems` finds a nested list at any depth, and one written beside its `<li>`; `TestNestedLists`, `invented/list-not-under-its-item` | empty | |
+| a range that ends before it starts | `findEmbeddedDate` returns it with no dates, `date-range-invalid`; `TestEmbeddedRangeInverted` | empty | |
 
 Done since the first corpus run (verified against the full corpus, not
 fixtures): single-ended times ("closed until noon" OpenStart, "will end at

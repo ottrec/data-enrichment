@@ -227,3 +227,21 @@ func TestSingleEndedNoReading(t *testing.T) {
 			`"The arena is closed until Monday, August 10 at 4 pm.": closure facility 20260810 "at 4 pm" 0-960 [until Monday, August 10 at 4 pm]`,
 		})
 }
+
+// TestEmbeddedRangeInverted pins a range written into a sentence whose
+// ends resolve the wrong way round. "between November 3 and February 1"
+// is read as two dates, each taking the year nearest the anchor: on August
+// 1 both are 2026, a range from November back to February, which applies
+// on no day, so the closure warned nowhere. It has no dates now and is
+// marked date-range-invalid. A range in order is unchanged.
+func TestEmbeddedRangeInverted(t *testing.T) {
+	checkNoticeLines(t,
+		`<p>The arena is closed between November 3 and February 1.</p>`,
+		[]string{`"The arena is closed between November 3 and February 1.": closure facility [between November 3 and February 1] date-range-invalid`})
+	checkNoticeLines(t,
+		`<p>The arena is closed between December 20 and January 5.</p>`,
+		[]string{`"The arena is closed between December 20 and January 5.": closure facility 20261220-20270105 [between December 20 and January 5]`})
+	checkNoticeLines(t,
+		`<p>The arena is closed between August 3 and August 20.</p>`,
+		[]string{`"The arena is closed between August 3 and August 20.": closure facility 20260803-20260820 [between August 3 and August 20]`})
+}

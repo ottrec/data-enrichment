@@ -1013,6 +1013,16 @@ func findEmbeddedDate(s string, anchor time.Time) (dateSpec, span, bool) {
 				spec.Ambig = append(spec.Ambig, ambDateEndUnstated)
 			}
 		}
+		if !spec.From.IsZero() && !spec.To.IsZero() && spec.To.Before(spec.From) {
+			// the two ends were resolved one by one, each to the year nearest
+			// the anchor, and came out the wrong way round ("between November
+			// 3 and February 1" read in June): no range, and a notice dated by
+			// it would apply on no day at all
+			return dateSpec{
+				Raw:   strings.TrimSpace(s[cut:end]),
+				Ambig: append(spec.Ambig, ambDateRangeInvalid),
+			}, span{start: cut, end: end, kind: spanDate}, true
+		}
 		if spec.empty() {
 			continue
 		}
