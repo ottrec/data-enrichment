@@ -404,7 +404,11 @@ two lines for a clock completion ("Pickleball cancelled:\n11:45 am to
 12:45 pm", "PD Day Public Swim - training and whale pools only\nFriday,
 October 2, 8:30 to 10 am"); the composed sentence is the notice's
 `Reading`, and `RawHTML` is the head's `<li>`, which contains the child. A
-head's `<br>` lines are leaves under it in every case.
+head's `<br>` lines are leaves under it in every case, and an `<li>` with
+no list under it is a head too when its first line is a statement and
+every other line a clock, with or without a date (`clocksUnderStmt`:
+"Lane Swim cancelled:<br>8:30 to 9:30 am<br>9 to 10 pm"). Any other
+`<br>` lines of a leaf `<li>` are items beside its first.
 
 One context is not a parent. A leaf `<li>` carrying only a date, which
 completes no statement above it, is the context of the statement leaves
@@ -788,6 +792,9 @@ the parser saw; `cmd/report` renders one version as HTML.
   statement head was never emitted beside its completions; the dated one
   was. No list in the cache has the layout (the census's one
   `date+rest{stmt}` row reads as a date and clock); found reading the walk.
+  The same statement with its clocks on `<br>` lines of one `<li>` was the
+  whole-day cancellation again, beside clocks with no subject: the lines
+  of a leaf `<li>` were siblings whatever they said.
 
 ## Next steps
 
@@ -872,6 +879,7 @@ fixed. Same form; "corpus" is the 631-version full run.
 | entry | contains | effect | website |
 | --- | --- | --- | --- |
 | a dated statement over clocks | a dated statement head completed by a clock right under it is not an item of its own; `invented/dated-stmt-over-times` | empty | |
+| clocks on `<br>` lines | `clocksUnderStmt`: a leaf `<li>` of a statement and clock lines is a head over them | empty | |
 
 Done since the first corpus run (verified against the full corpus, not
 fixtures): single-ended times ("closed until noon" OpenStart, "will end at

@@ -250,6 +250,25 @@ head stmt "The rink is closed from noon to 4 pm" unparsed
 			stats: "date-head=1 head-times=1 leaf=1",
 		},
 		{
+			name: "a leaf's <br> clocks are under its statement",
+			html: `<ul><li>Wednesday, September 30<ul><li>Pickleball cancelled:<br>11:45 am to 12:45 pm<br>3 to 4 pm</li></ul></li><li>Friday, October 2, Badminton cancelled<br>6 to 7 pm</li></ul>`,
+			want: `context date "Wednesday, September 30"
+  head stmt "Pickleball cancelled:" completed
+    leaf clock "11:45 am to 12:45 pm" br completes 1
+    leaf clock "3 to 4 pm" br completes 1
+item date+stmt "Friday, October 2, Badminton cancelled" completed
+  leaf clock "6 to 7 pm" br completes 4`,
+			stats: "date-head=1 dated-head-item=1 head-times=2",
+		},
+		{
+			name: "a leaf's <br> lines that are not all clocks stay items beside its statement",
+			html: `<ul><li>Pickleball cancelled:<br>11:45 am to 12:45 pm<br>Badminton cancelled.</li></ul>`,
+			want: `leaf stmt "Pickleball cancelled:"
+leaf clock "11:45 am to 12:45 pm" br
+leaf stmt "Badminton cancelled." br`,
+			stats: "leaf=1",
+		},
+		{
 			name: "invented: statement over dates over clocks",
 			html: `<ul><li>Pickleball cancelled:<ul><li>Wednesday, September 30<ul><li>11:45 am to 12:45 pm</li></ul></li><li>Thursday, October 1<ul><li>3 to 4 pm</li></ul></li></ul></li></ul>`,
 			want: `head stmt "Pickleball cancelled:" completed

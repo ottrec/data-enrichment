@@ -19,3 +19,35 @@
     phrase: "Lane Swim"
     ambiguities: meridiem-inferred
     at: group "Drop-in schedule - swim and aquafitness" activity "Lane Swim" sessions 2026-10-08 Thu 20:30-22:00
+- NOTICE "Friday, October 9, Lane Swim cancelled\n7:30 to 9 am"
+    reading: "Lane Swim cancelled, 7:30 to 9 am"
+    date text: "Friday, October 9"
+    dates: 2026-10-09 Fri
+    time: "7:30 to 9 am" 07:30-09:00 exact [Friday 7:30 - 9:00am]
+    effects: cancelled
+    match: EXACT
+    phrase: "Lane Swim"
+    ambiguities: meridiem-inferred
+    at: group "Drop-in schedule - swim and aquafitness" activity "Lane Swim" sessions 2026-10-09 Fri 07:30-09:00
+- IGNORED date-context "Tuesday, October 13"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Lane Swim cancelled:\n8:30 to 9:30 am"
+    reading: "Lane Swim cancelled, 8:30 to 9:30 am"
+    date text: "Tuesday, October 13"
+    dates: 2026-10-13 Tue
+    time: "8:30 to 9:30 am" 08:30-09:30 exact [Tuesday 8:30 - 9:30am]
+    effects: cancelled
+    match: EXACT
+    phrase: "Lane Swim"
+    ambiguities: meridiem-inferred
+    at: group "Drop-in schedule - swim and aquafitness" activity "Lane Swim" sessions 2026-10-13 Tue 08:30-09:30
+- NOTICE "Lane Swim cancelled:\n9 to 10 pm"
+    reading: "Lane Swim cancelled, 9 to 10 pm"
+    date text: "Tuesday, October 13"
+    dates: 2026-10-13 Tue
+    time: "9 to 10 pm" 21:00-22:00 exact [Tuesday 9:00 - 10:00pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Lane Swim"
+    ambiguities: meridiem-inferred
+    at: group "Drop-in schedule - swim and aquafitness" activity "Lane Swim" sessions 2026-10-13 Tue 21:00-22:00

@@ -381,9 +381,11 @@ func (b *blockCtx) flatten(items []liNode) []unit {
 			idx := len(units)
 			r := b.read(lines[0])
 			u := unit{r: r, html: li.HeadHTML, off: li.Off, links: li.Links, parent: parent, first: true, stmt: -1}
-			if len(li.Items) == 0 {
+			if len(li.Items) == 0 && !b.clocksUnderStmt(r, lines[1:]) {
 				// a leaf: its lines are items, under the first when that is
-				// only a date ("date<br>item<br>item")
+				// only a date ("date<br>item<br>item"). A statement whose
+				// other lines are all clocks is not a leaf: it takes the
+				// path of an <li> with a list under it
 				p, rest, first := parent, lines, true
 				if r.dateOnly() && len(lines) > 1 {
 					b.out.Stats["li/leaf-date-line"]++
@@ -496,6 +498,23 @@ func (b *blockCtx) flatten(items []liNode) []unit {
 		}
 	}
 	return units
+}
+
+// clocksUnderStmt reports whether the first line of an <li> with no list
+// under it is a statement and every line after it a clock, with or without
+// a date ("Pickleball cancelled:<br>11:45 am to 12:45 pm"). The <br> lines
+// then complete the statement as the items of a nested list would; read as
+// its siblings they leave it an item of its own, with no clock.
+func (b *blockCtx) clocksUnderStmt(first reading, rest []string) bool {
+	if first.stmt == "" || len(rest) == 0 {
+		return false
+	}
+	for _, line := range rest {
+		if b.read(line).clock == "" {
+			return false
+		}
+	}
+	return true
 }
 
 // datesSiblings makes a leaf <li> carrying only a date the context of the
