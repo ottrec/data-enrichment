@@ -100,11 +100,27 @@ func countLis(nodes []*html.Node) int {
 }
 
 // listItems extracts the li children of a ul/ol node, consuming li offsets
-// (pre-order) when available.
+// (pre-order) when available. A list under an li is its nested list at any
+// depth ("<li>date<div><ul>...</ul></div></li>": the head text leaves out
+// lists at any depth, so one found only as a direct child would be lost),
+// and a list written directly in a list, which is not valid HTML and is
+// drawn as nested, goes under the li before it.
 func listItems(ul *html.Node, liOffs [][2]int, nthLi *int) []liNode {
 	var items []liNode
 	for c := ul.FirstChild; c != nil; c = c.NextSibling {
-		if c.Type != html.ElementNode || c.Data != "li" {
+		if c.Type != html.ElementNode {
+			continue
+		}
+		if c.Data == "ul" || c.Data == "ol" {
+			sub := listItems(c, liOffs, nthLi)
+			if n := len(items); n > 0 {
+				items[n-1].Items = append(items[n-1].Items, sub...)
+			} else {
+				items = append(items, sub...)
+			}
+			continue
+		}
+		if c.Data != "li" {
 			continue
 		}
 		li := liNode{
@@ -116,11 +132,19 @@ func listItems(ul *html.Node, liOffs [][2]int, nthLi *int) []liNode {
 			li.Off = liOffs[*nthLi]
 		}
 		*nthLi++
-		for cc := c.FirstChild; cc != nil; cc = cc.NextSibling {
-			if cc.Type == html.ElementNode && (cc.Data == "ul" || cc.Data == "ol") {
-				li.Items = append(li.Items, listItems(cc, liOffs, nthLi)...)
+		var nested func(n *html.Node)
+		nested = func(n *html.Node) {
+			for cc := n.FirstChild; cc != nil; cc = cc.NextSibling {
+				switch {
+				case cc.Type != html.ElementNode:
+				case cc.Data == "ul" || cc.Data == "ol":
+					li.Items = append(li.Items, listItems(cc, liOffs, nthLi)...)
+				default:
+					nested(cc)
+				}
 			}
 		}
+		nested(c)
 		items = append(items, li)
 	}
 	return items

@@ -31,7 +31,10 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   `liNode`s. `nodeText` concatenates text nodes with no separator (the city
   splits bold mid-word: `<strong>T</strong>hursday`), `<br>` → `\n`. A
   liNode's Head excludes nested lists; Links collected per node (see-schedule
-  URLs).
+  URLs). `listItems` takes a list under an `<li>` at any depth as its
+  nested list, and a list written directly in a list as the nested list of
+  the `<li>` before it; a list that was not the `<li>`'s own child was in
+  neither the head nor the items.
 - `sentence.go` — `sentence{src, spans}`: one sentence of an item and the
   byte spans its finders claimed over it (the embedded date with the clocks
   on its ends, the clock ranges, the single-ended mentions). The text is
@@ -353,7 +356,7 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   without it; `TestVocabularyCovered` fails on an entry with no row.
 - `enrichidx/golden_test.go` — `TestConsumerGolden`, the consumer golden:
   `golden.Consumer` per fixture against `enrichidx/testdata/consumer`, a
-  file only for fixtures with an answer (2,574 of 2,798). The one golden a
+  file only for fixtures with an answer (2,575 of 2,799). The one golden a
   trust-rule change in enrichidx shows up in.
 - `enrichidx/` — the consumer API and trust rules: `Join` indexes an output
   by facility, group and session; `Session`, `ScopeCancelled` /
@@ -496,7 +499,8 @@ not its closure (an opening on a date, the facility open with its sauna
 closed) beside a late opening. `clock-no-reading` is a closing at 12 and
 a closure until 12:00. `facility-closure-one-group-copy` is a facility
 closure in the special hours and under one group of three. `range-and-day`
-is two date heads written as a range and a day. Two more are not layouts but sentences, on
+is two date heads written as a range and a day. `list-not-under-its-item`
+is a nested list inside a `<div>` and one written beside its `<li>`. Two more are not layouts but sentences, on
 Canterbury's schedule: `clock-around-date` (a closure until a clock and a
 closing at a clock written around a single date, the same after a range,
 and "closed today until 12:30 pm") and `start-time-only` (cancellations
@@ -896,6 +900,18 @@ the parser saw; `cmd/report` renders one version as HTML.
   the notices under them warn on every day. No date in the cache is
   written either way.
 
+- A nested list that was not its `<li>`'s own child was dropped. The head
+  text of an `<li>` leaves out the lists under it at any depth, and
+  `listItems` read only the lists that were direct children, so
+  "<li>Thursday, October 8<div><ul>...</ul></div></li>" and a list
+  written beside its `<li>` ("<li>date</li><ul>...</ul>") lost their
+  items: the date was a `date-only-item` and the cancellations under it
+  were in no object, which is the one thing total accounting forbids, and
+  the offsets of the `<li>`s after them were another `<li>`'s.
+  `check-coverage` would have reported the block, on the next corpus run;
+  the website runs the parser with no such check. The cache has neither
+  markup.
+
 ## Next steps
 
 The implementation queue from the structural review (approaches.md
@@ -987,6 +1003,7 @@ fixed. Same form; "corpus" is the 631-version full run.
 | the days of a range | `allDates` steps by calendar day; `TestDaysAcrossDST` | empty | |
 | a facility closure and its group copies | `coveredBy` wants a copy in every group for a closure or cancellation naming none; `invented/facility-closure-one-group-copy` | 50 objects, 25 versions, 2 texts (Jack Purcell, Heron Road); 25 special hours notices survive | bump |
 | a range and a day in one date | `parseLeadingDate` reads "A to B and C" and "A and B to C" as garbled; `invented/range-and-day` | empty | |
+| a list not under its item | `listItems` finds a nested list at any depth, and one written beside its `<li>`; `TestNestedLists`, `invented/list-not-under-its-item` | empty | |
 
 Done since the first corpus run (verified against the full corpus, not
 fixtures): single-ended times ("closed until noon" OpenStart, "will end at
