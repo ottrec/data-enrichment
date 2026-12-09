@@ -208,7 +208,8 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   and rejected them.
 - `item.go` — `processItem` is the heart; **the order of checks is load-
   bearing**: boilerplate → item's own leading date (beats head context) →
-  see-schedule → facilityRe (whole-facility sentences; sets
+  see-schedule ("See Winter Break schedule.", and "Please see the Winter
+  Break hours.") → facilityRe (whole-facility sentences; sets
   st.closureContext; also "closing at X" and the late opening "will open
   at X", which `findSingleEnded` reads as closed until X) → "closed for the
   season" → "Regular/Pre/Post season, <range>". Before all of that, a bare
@@ -654,7 +655,7 @@ the parser saw; `cmd/report` renders one version as HTML.
   was not. The finders now run per unclaimed segment (`segments()`), and a
   clock on an end of a range belongs to the date grammar (`pieces()`).
 - The effect keyword can carry a reason after it ("cancelled due to annual
-  maintenance", "closed for maintenance"), and `keywordRe`/`trailingKwRe` are
+  maintenance", "closed for maintenance", "closed during the event"), and `keywordRe`/`trailingKwRe` are
   end-anchored, so without `kwReason` the effect is lost entirely and the item
   resolves scope with no effect at all. Stripping the reason also takes the
   closure word off the phrase, which is why the `allClassRe` amenity branch
@@ -798,8 +799,24 @@ stays on hold.
 After the queue, from the first run over versions later than the golden
 corpus (October to December 2026, 134 versions):
 
-- The residue of those versions: Kanata's "All aquafit classes
-  cancelled.".
+- The residue of those versions, each read and left: Kanata's "All
+  aquafit classes cancelled." is `class-unmatched`, which is right (the
+  table had no aquafit row while the pool was closed). Reading "classes"
+  as "drop-ins" sends it through the partial-title rule, and "aquafit"
+  is half of the swim group's title, so the whole swim group was
+  cancelled, rated stated. The same would happen today to "All aquafit
+  drop-ins cancelled" at a facility with no aquafit row; no text in the
+  cache does it. Nepean's "Lane swim - 50m short course, 8:30 am to 1 pm,
+  added (long course cancelled)" has no effect: two effects for two
+  activities in one clause, and with "added" read alone the subject is
+  three candidates. Walter Baker's PD Day head written as a paragraph
+  over the list of dates (24 versions): a paragraph heads the list after
+  it only as a closure intro, and making it a head would also change
+  Terry Fox's "The facility is not available on the following dates:",
+  whose intro is the undated closure in the summary's undated-effect
+  list. Sawmill Creek's "All swims at reduced capacity" (a restriction
+  with no comma, and "swims" is no stem). The heritage sites' "the
+  museum" stays unmatched by decision (matching.md).
 
 Done since the first corpus run (verified against the full corpus, not
 fixtures): single-ended times ("closed until noon" OpenStart, "will end at

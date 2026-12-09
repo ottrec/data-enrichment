@@ -120,3 +120,15 @@ func TestEffectFromHeading(t *testing.T) {
 			`"Family Skate, 5 to 5:50 pm": none 20260807 "5 to 5:50 pm" 1020-1070 [Friday, August 7] freeform-item meridiem-inferred`,
 		})
 }
+
+// TestSeeHours pins the cross-reference written with "hours" (Kanata
+// Leisure's weight and cardio room): a see-schedule like "See Winter Break
+// schedule." beside it.
+func TestSeeHours(t *testing.T) {
+	checkNoticeLines(t,
+		`<ul><li>Friday, August 7 to Sunday, August 9<ul><li>Please see the Civic Holiday hours.</li><li>See Civic Holiday schedule.</li></ul></li></ul>`,
+		[]string{
+			`"Please see the Civic Holiday hours.": see-schedule facility 20260807-20260809 [Friday, August 7 to Sunday, August 9]`,
+			`"See Civic Holiday schedule.": see-schedule facility 20260807-20260809 [Friday, August 7 to Sunday, August 9]`,
+		})
+}

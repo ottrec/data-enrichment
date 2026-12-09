@@ -21,8 +21,10 @@ var (
 	// (contact-for-hours blurbs, "pickleball moved to the gym schedule");
 	// they become ignored/boilerplate objects.
 	boilerplateRe = regexp.MustCompile(`^(please contact .*(opening hours|washroom)|public skating is not available at this location|the park is open year ?round|.*can now be found in the .*schedule.*|gymnasium sports will resume in the fall)`)
-	// "See Winter Break schedule." cross-references (capture: the schedule name)
-	seeRe = regexp.MustCompile(`(?i)\bsee\s+(?:the\s+)?(.{0,80}?schedule)s?\b`)
+	// "See Winter Break schedule." cross-references, and the hours a weight
+	// room's notice points to instead ("Please see the Winter Break hours.")
+	// (capture: the schedule name)
+	seeRe = regexp.MustCompile(`(?i)\bsee\s+(?:the\s+)?(.{0,80}?(?:schedule|hours))s?\b`)
 	// whole-facility closure sentences ("The facility is closed and all
 	// programs cancelled."); also sets the closure context for following items
 	facilityRe = regexp.MustCompile(`^(?:(?:the )?facility\b.*\b(closed|close|closing|not available|unavailable|will open|opens|opening)\b|closing\b)`)
@@ -48,7 +50,7 @@ var (
 	// a reason the city sometimes appends after the effect word ("cancelled
 	// due to annual maintenance"), which otherwise hides the keyword from the
 	// end-anchored patterns below and loses the effect entirely
-	kwReason = `(?:\s+(?:due to|because of|owing to|for)\s+[^.,;]+)?`
+	kwReason = `(?:\s+(?:due to|because of|owing to|for|during)\s+[^.,;]+)?`
 	// a comma clause that is only an effect keyword ("..., cancelled"), with
 	// the "daily" a clock beside it can carry ("Closed 6 am to 4 pm daily due
 	// to maintenance")

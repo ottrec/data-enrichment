@@ -229,6 +229,7 @@ func TestKeywordReason(t *testing.T) {
 		{"All drop-in skating and ice sports cancelled", "cancelled"},
 		{"Public skating", ""},
 		{"The pool is closed for the season", "closed"},
+		{"All other areas of the facility and drop-in programs will be closed during the event", "closed"},
 	} {
 		m := trailingKwRe.FindStringSubmatch(tt.in)
 		got := ""

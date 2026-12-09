@@ -19,11 +19,11 @@
 
     288 added
    3713 cancelled
-   3372 closure
+   3374 closure
    1298 modified-hours
     236 restriction
     204 seasonal-hours
-   2877 see-schedule
+   2878 see-schedule
      31 time-change
 
 ## match
@@ -31,10 +31,10 @@
    2981 exact
     832 fuzzy
     145 multiple
-    773 none
+    772 none
     122 normalized
      63 novel
-   5974 scope_phrase
+   5975 scope_phrase
 
 ## relation
 
@@ -65,7 +65,7 @@
      11 dog-swim-session
       4 effect-from-heading
       8 facility-except-programs
-     82 freeform-item
+     81 freeform-item
      13 head-unparsed
      41 hours-context-unknown
      47 matched-other-group
@@ -178,7 +178,7 @@ A notice that cancels, closes or adds with no date, which applies on every day i
 - Walter Baker Sports Centre: "The whirlpool is temporarily closed." (closure)
     walter-baker-sports-centre/2026-01-11-w5zhys
 
-## no-effect: 23
+## no-effect: 21
 
 A notice or unparsed item that reads as an effect (claude-qc's enrich-no-effect word list) and has none, nor does any other sentence of the item.
 
@@ -206,10 +206,6 @@ A notice or unparsed item that reads as an effect (claude-qc's enrich-no-effect 
     pinhey-s-point-historic-site/2026-08-20-v4rnus
 - Plant Recreation Centre: "Emergency cooling centre will be open from 10 am to 5 pm." (open)
     plant-recreation-centre/2026-06-30-mqukqb
-- Richcraft Recreation Complex-Kanata: "All other areas of the facility and drop-in programs will be closed during the event." (closed)
-    richcraft-recreation-complex-kanata/2026-08-12-6hnosn
-- Richcraft Recreation Complex-Kanata: "All other areas of the facility will be closed during the event." (closed)
-    richcraft-recreation-complex-kanata/2026-08-10-bph7yw
 - Richcraft Recreation Complex-Kanata: "The weight and cardio room will remain open." (open)
     richcraft-recreation-complex-kanata/2026-08-10-bph7yw and 1 more
 - Ron Kolbus Lakeside Centre: "Main patio washrooms are open 9 am to 7 pm." (open)

@@ -80,8 +80,9 @@
 - NOTICE "All other areas of the facility and drop-in programs will be closed during the event."
     date text: "Saturday, August 15"
     dates: 2026-08-15 Sat
+    effects: closure
     match: NONE
-    phrase: "All other areas of the facility and drop-in programs will be closed during the event"
+    phrase: "All other areas of the facility and drop-in programs"
     ambiguities: class-unmatched
     at: facility
 - IGNORED supplementary "Details about the event"
