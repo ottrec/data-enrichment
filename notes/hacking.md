@@ -215,8 +215,12 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   bearing**: boilerplate → item's own leading date (beats head context) →
   see-schedule ("See Winter Break schedule.", and "Please see the Winter
   Break hours.") → facilityRe (whole-facility sentences; sets
-  st.closureContext; also "closing at X" and the late opening "will open
-  at X", which `findSingleEnded` reads as closed until X) → "closed for the
+  st.closureContext; also "closing at X". The closure word comes right
+  after "the facility" and its verb, so "The facility is open but the
+  sauna is closed" goes on to `subjectClosedRe`. `facilityOpensRe` is the
+  late opening "will open at X", which `claimSingleEnded` reads as closed
+  until X, and counts only with a clock in the sentence: "The facility
+  will open on Saturday, October 10" is no closure) → "closed for the
   season" → "Regular/Pre/Post season, <range>". Before all of that, a bare
   cross-reference with a link ("See Outdoor Pools for more information.",
   "Details: Outdoor pools") is ignored/supplementary; "See X schedule" is
@@ -341,7 +345,7 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   without it; `TestVocabularyCovered` fails on an entry with no row.
 - `enrichidx/golden_test.go` — `TestConsumerGolden`, the consumer golden:
   `golden.Consumer` per fixture against `enrichidx/testdata/consumer`, a
-  file only for fixtures with an answer (2,570 of 2,794). The one golden a
+  file only for fixtures with an answer (2,571 of 2,795). The one golden a
   trust-rule change in enrichidx shows up in.
 - `enrichidx/` — the consumer API and trust rules: `Join` indexes an output
   by facility, group and session; `Session`, `ScopeCancelled` /
@@ -479,7 +483,9 @@ clock, an item of its own), and a dated statement over clocks
 (`dated-stmt-over-times`). `garbled-date-line` is a date that does not
 parse, leading two lines and written into a sentence. `meridiem-tie` is a
 time with no meridiem beside a morning and an evening slot of the same
-hours. Two more are not layouts but sentences, on
+hours. `facility-sentences` is two sentences about the facility that are
+not its closure (an opening on a date, the facility open with its sauna
+closed) beside a late opening. Two more are not layouts but sentences, on
 Canterbury's schedule: `clock-around-date` (a closure until a clock and a
 closing at a clock written around a single date, the same after a range,
 and "closed today until 12:30 pm") and `start-time-only` (cancellations
@@ -828,6 +834,15 @@ the parser saw; `cmd/report` renders one version as HTML.
   matching.md had the rule right ("if exactly one ..."). No activity in
   the cache has both slots on a day a notice with no meridiem names.
 
+- `facilityRe` was "facility", anything, then a closure or an opening word.
+  "The facility will open on Saturday, October 10." was a facility closure
+  on the 10th, and "The facility is open but the sauna is closed." a
+  facility closure: with an empty phrase both answer the implied scope
+  tier, a likely-cancelled warning on every session of the day. Every
+  sentence the pattern matched in the cache has the closure word right
+  after the facility and its verb ("is", "will be", "will", none), and
+  every opening is "will open at <clock>", so the pattern now says that.
+
 ## Next steps
 
 The implementation queue from the structural review (approaches.md
@@ -914,6 +929,7 @@ fixed. Same form; "corpus" is the 631-version full run.
 | clocks on `<br>` lines | `clocksUnderStmt`: a leaf `<li>` of a statement and clock lines is a head over them | empty | |
 | a garbled date beside a statement | the line is `unparsed/date-garbled`; a garbled date in a sentence is found, with no dates; `invented/garbled-date-line` | empty | |
 | a meridiem two slots fit | a reading the slots confirm no better than another is `meridiem-ambiguous`; `invented/meridiem-tie` | empty | |
+| the facility sentence | `facilityRe` takes the closure word right after the facility and its verb; `facilityOpensRe` needs a clock; `invented/facility-sentences` | empty | |
 
 Done since the first corpus run (verified against the full corpus, not
 fixtures): single-ended times ("closed until noon" OpenStart, "will end at

@@ -1,0 +1,27 @@
+== Canterbury Recreation Complex special_hours
+- NOTICE "The facility will open on Saturday, October 10."
+    date text: "on Saturday, October 10"
+    dates: 2026-10-10 Sat
+    match: NONE
+    phrase: "The facility will open"
+    ambiguities: freeform-item
+    at: facility
+- IGNORED date-context "Thursday, October 8"
+    at: facility
+- NOTICE "The facility is open but the sauna is closed."
+    date text: "Thursday, October 8"
+    dates: 2026-10-08 Thu
+    effects: closure
+    match: NONE
+    phrase: "facility is open but the sauna"
+    amenity: "facility is open but sauna"
+    at: facility
+- IGNORED date-context "Friday, October 9"
+    at: facility
+- NOTICE "The facility will open at 8 am."
+    date text: "Friday, October 9"
+    dates: 2026-10-09 Fri
+    time: "will open at 8 am." 00:00-08:00 open-start unchecked
+    effects: closure
+    match: SCOPE_PHRASE
+    at: facility

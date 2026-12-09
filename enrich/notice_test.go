@@ -163,3 +163,35 @@ func TestGarbledDateLine(t *testing.T) {
 		`<p>The arena is closed from Tuesday, August 3 to 7 Thursday, August 6.</p>`,
 		[]string{`"The arena is closed from Tuesday, August 3 to 7 Thursday, August 6.": closure facility [Tuesday, August 3 to 7] date-garbled`})
 }
+
+// TestFacilitySentence pins which sentences are the facility's closure.
+// The closure word comes right after the facility and its verb, and an
+// opening is a closure only up to a clock: the pattern took any closure or
+// opening word later in the sentence, so a facility opening on a date was
+// closed that day, and a facility open with its sauna closed was closed.
+func TestFacilitySentence(t *testing.T) {
+	checkNoticeLines(t,
+		`<ul><li>The facility will open on Saturday, August 8.</li></ul>`,
+		[]string{`"The facility will open on Saturday, August 8.": none 20260808 [on Saturday, August 8] freeform-item`})
+	checkNoticeLines(t,
+		`<ul><li>Saturday, August 8<ul>`+
+			`<li>The facility will open for the season.</li>`+
+			`<li>The facility is open but the sauna is closed.</li>`+
+			`<li>The facility parking lot is closed.</li>`+
+			`<li>The facility will open at 8 am.</li>`+
+			`<li>The facility opens at noon</li>`+
+			`<li>The facility is closed.</li>`+
+			`<li>The facility will be temporarily closed until 10 am.</li>`+
+			`<li>Facility closing at 2 pm and all programs cancelled</li>`+
+			`</ul></li></ul>`,
+		[]string{
+			`"The facility will open for the season.": none 20260808 [Saturday, August 8] freeform-item`,
+			`"The facility is open but the sauna is closed.": closure amenity 20260808 [Saturday, August 8]`,
+			`"The facility parking lot is closed.": closure none 20260808 [Saturday, August 8] activity-unmatched`,
+			`"The facility will open at 8 am.": closure facility 20260808 "will open at 8 am." 0-480 [Saturday, August 8]`,
+			`"The facility opens at noon": closure facility 20260808 "opens at noon" 0-720 [Saturday, August 8]`,
+			`"The facility is closed.": closure facility 20260808 [Saturday, August 8]`,
+			`"The facility will be temporarily closed until 10 am.": closure facility 20260808 "closed until 10 am." 0-600 [Saturday, August 8]`,
+			`"Facility closing at 2 pm and all programs cancelled": cancelled closure facility 20260808 "closing at 2 pm" 840-1440 [Saturday, August 8]`,
+		})
+}

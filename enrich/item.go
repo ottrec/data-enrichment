@@ -25,8 +25,16 @@ var (
 	// (capture: the schedule name)
 	seeRe = regexp.MustCompile(`(?i)\bsee\s+(?:the\s+)?(.{0,80}?(?:schedule|hours))s?\b`)
 	// whole-facility closure sentences ("The facility is closed and all
-	// programs cancelled."); also sets the closure context for following items
-	facilityRe = regexp.MustCompile(`^(?:(?:the )?facility\b.*\b(closed|close|closing|not available|unavailable|will open|opens|opening)\b|closing\b)`)
+	// programs cancelled.", "Facility closing at 2 pm"); also sets the
+	// closure context for following items. The closure word comes right
+	// after the facility and its verb: in "The facility is open but the
+	// sauna is closed" the closed thing is the sauna, which subjectClosedRe
+	// reads.
+	facilityRe = regexp.MustCompile(`^(?:(?:the )?facility(?: is| are| was| were| will be| will remain| remains?| will)?(?: temporarily| now| also| currently| still)? (?:closed|close|closes|closing|not available|unavailable)\b|closing\b)`)
+	// a late opening ("The facility will open at 8 am"), which is a closure
+	// until then. Only with a clock in the sentence: "The facility will open
+	// on Saturday, October 10" closes nothing on the 10th.
+	facilityOpensRe = regexp.MustCompile(`^(?:the )?facility (?:will open|opens|opening)\b`)
 	// "All drop-ins cancelled" (whole posted scope)
 	allDropinsRe = regexp.MustCompile(`^(?:all|both) (?:drop ?ins?|programs)(?: are)?(?: cancelled)?$`)
 	// "All <classes> drop-ins" (capture: the class phrase, e.g. "skating and
@@ -340,7 +348,7 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 	fworking := foldText(working)
 
 	// whole-facility closure sentences
-	if facilityRe.MatchString(fworking) {
+	if facilityRe.MatchString(fworking) || (facilityOpensRe.MatchString(fworking) && (len(clocks) > 0 || len(starts) > 0 || unread)) {
 		n.Effects.Closure = true
 		n.Effects.Cancelled = strings.Contains(fworking, "cancelled") || strings.Contains(fworking, "canceled")
 		n.Scope = scope{Level: "facility", MatchQuality: matchScopePhrase}
