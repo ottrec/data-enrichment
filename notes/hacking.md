@@ -1041,6 +1041,33 @@ fixed. Same form; "corpus" is the 631-version full run.
 | a month-only end far off | `date-year-unconfirmed` past 210 days for "until <Month>" with no year | empty | |
 | a statement before a closure | `subjectEffectRe`: an effect word in a closure's subject leaves the sentence unparsed; `invented/statement-before-closure` | empty | |
 
+- Read in the same review and left, none of them in the cache:
+  - One `<li>` with several date lines ("Saturday, August 8<br>Public
+    skating cancelled<br>Sunday, August 9<br>Family skating cancelled"):
+    only its first line is a date context, so the second date is a
+    `date-only-item` and the statement after it is dated by the first, a
+    cancellation on the wrong day. A paragraph written the same way is
+    read line by line and comes out right.
+  - "The facility will open from 9 am to 5 pm." is a facility closure
+    with the clock range: the opening words stand for a late opening, and
+    with a range they state hours. The implied tier lands on the sessions
+    inside the hours.
+  - "between <date> and <date>" could be resolved as a range
+    (`resolveRange`, both ends in one candidate year) and would then read
+    "between November 3 and February 1" where it is now
+    `date-range-invalid`.
+  - "Lane Swim cancelled, see the holiday schedule" is a see-schedule
+    notice and nothing else: `seeRe` is tried first and takes the
+    sentence. It warns at the changes tier, and the cancellation is not
+    recorded.
+  - A child of a list that is neither an `<li>` nor a list (a `<div>`,
+    bare text) is in no object.
+  - An object's id hashes the facility, the group, the block and the
+    sequence, not the source, so special hours and notifications with the
+    same HTML give each id twice. The two parse alike, so a consumer
+    indexing by id loses nothing but the second source; putting the
+    source in the hash renumbers every id.
+
 Done since the first corpus run (verified against the full corpus, not
 fixtures): single-ended times ("closed until noon" OpenStart, "will end at
 6 pm" OpenEnd + TimeChange), per-sentence parsing of multi-sentence items
