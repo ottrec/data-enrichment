@@ -1,17 +1,17 @@
 # golden corpus summary
 
-2800 fixtures, 23279 objects
+2801 fixtures, 23285 objects
 
 ## kind
 
-  11787 ignored
+  11790 ignored
     787 ignored/boilerplate
-   7971 ignored/date-context
+   7974 ignored/date-context
    2210 ignored/duplicate
     783 ignored/heading
      12 ignored/service-desk
      24 ignored/supplementary
-  11373 notice
+  11376 notice
     119 unparsed
       2 unparsed/date-garbled
     117 unparsed/freeform
@@ -19,7 +19,7 @@
 ## effect
 
     288 added
-   3728 cancelled
+   3731 cancelled
    3383 closure
    1298 modified-hours
     236 restriction
@@ -29,7 +29,7 @@
 
 ## match
 
-   2993 exact
+   2996 exact
     833 fuzzy
     145 multiple
     774 none
@@ -39,8 +39,8 @@
 
 ## relation
 
-   1641 covers
-   2631 exact
+   1643 covers
+   2632 exact
     157 none
     377 novel
      93 overlaps
@@ -71,7 +71,7 @@
      41 hours-context-unknown
      47 matched-other-group
       6 meridiem-ambiguous
-   2943 meridiem-inferred
+   2944 meridiem-inferred
     111 no-slot-overlap
      10 no-subject
     118 possible-activity-time

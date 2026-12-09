@@ -250,6 +250,49 @@ head stmt "The rink is closed from noon to 4 pm" unparsed
 			stats: "date-head=1 head-times=1 leaf=1",
 		},
 		{
+			name: "leaf with a date line for each of its items",
+			html: `<ul><li>Wednesday, September 30<br>Pickleball cancelled<br>Thursday, October 1<br>Badminton cancelled.<br>Volleyball cancelled.</li></ul>`,
+			want: `context date "Wednesday, September 30"
+  leaf stmt "Pickleball cancelled" br
+context date "Thursday, October 1" br
+  leaf stmt "Badminton cancelled." br
+  leaf stmt "Volleyball cancelled." br`,
+			stats: "leaf-date-line=2 leaf=1",
+		},
+		{
+			name: "leaf whose date line comes after an item",
+			html: `<ul><li>Pickleball cancelled<br>Thursday, October 1<br>Badminton cancelled.</li></ul>`,
+			want: `leaf stmt "Pickleball cancelled"
+context date "Thursday, October 1" br
+  leaf stmt "Badminton cancelled." br`,
+			stats: "leaf-date-line=1 leaf=1",
+		},
+		{
+			name: "date lines in a row date the lines after them together",
+			html: `<ul><li>Wednesday, September 30<br>Thursday, October 1<br>Pickleball cancelled</li></ul>`,
+			want: `context date "Wednesday, September 30\nThursday, October 1"
+  leaf stmt "Pickleball cancelled" br`,
+			stats: "leaf-date-line=1 leaf=1",
+		},
+		{
+			name: "a range and a date in a row do not merge: the last dates the lines",
+			html: `<ul><li>September 28 to 30<br>Thursday, October 1<br>Pickleball cancelled</li></ul>`,
+			want: `leaf date "September 28 to 30"
+context date "Thursday, October 1" br
+  leaf stmt "Pickleball cancelled" br`,
+			stats: "leaf-date-line=1 leaf=1",
+		},
+		{
+			name: "date lines with nothing after them are items",
+			html: `<ul><li>Pickleball cancelled<br>Wednesday, September 30<br>Thursday, October 1</li><li>Friday, October 2<br>Saturday, October 3</li></ul>`,
+			want: `leaf stmt "Pickleball cancelled"
+leaf date "Wednesday, September 30" br
+leaf date "Thursday, October 1" br
+leaf date "Friday, October 2"
+leaf date "Saturday, October 3" br`,
+			stats: "leaf=2",
+		},
+		{
 			name: "a leaf's <br> clocks are under its statement",
 			html: `<ul><li>Wednesday, September 30<ul><li>Pickleball cancelled:<br>11:45 am to 12:45 pm<br>3 to 4 pm</li></ul></li><li>Friday, October 2, Badminton cancelled<br>6 to 7 pm</li></ul>`,
 			want: `context date "Wednesday, September 30"

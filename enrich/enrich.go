@@ -345,6 +345,9 @@ type unit struct {
 	// a leaf <li> carrying only a date, made the context of the statement
 	// leaves after it in its list (datesSiblings)
 	sibling bool
+	// a context made of several date lines (mergeDateLines): the date text
+	// its lines inherit, where a context of one line gives its text
+	dateText string
 }
 
 // statement is the text a completing leaf reads with: a head's line, or
@@ -382,21 +385,56 @@ func (b *blockCtx) flatten(items []liNode) []unit {
 			r := b.read(lines[0])
 			u := unit{r: r, html: li.HeadHTML, off: li.Off, links: li.Links, parent: parent, first: true, stmt: -1}
 			if len(li.Items) == 0 && !b.clocksUnderStmt(r, lines[1:]) {
-				// a leaf: its lines are items, under the first when that is
-				// only a date ("date<br>item<br>item"). A statement whose
-				// other lines are all clocks is not a leaf: it takes the
-				// path of an <li> with a list under it
-				p, rest, first := parent, lines, true
-				if r.dateOnly() && len(lines) > 1 {
-					b.out.Stats["li/leaf-date-line"]++
-					u.kind = uContext
-					units = append(units, u)
-					p, rest, first = idx, lines[1:], false
+				// a leaf: its lines are items. A line that is only a date
+				// dates the lines after it, up to the next such line
+				// ("date<br>item<br>item", "date<br>item<br>date<br>item"),
+				// and date lines in a row date them together. Date lines
+				// with no other line after them are items. A statement
+				// whose other lines are all clocks is not a leaf: it takes
+				// the path of an <li> with a list under it
+				rs := make([]reading, len(lines))
+				rs[0] = r
+				for k := 1; k < len(lines); k++ {
+					rs[k] = b.read(lines[k])
 				}
-				leaves = append(leaves, len(units))
-				for _, line := range rest {
-					units = append(units, unit{kind: uLeaf, r: b.read(line), html: li.HeadHTML, off: li.Off, links: li.Links, parent: p, first: first, stmt: -1})
+				p, first, leaf := parent, true, false
+				add := func(kind unitKind, r reading, parent int, dateText string) int {
+					units = append(units, unit{kind: kind, r: r, html: li.HeadHTML, off: li.Off, links: li.Links, parent: parent, first: first, stmt: -1, dateText: dateText})
 					first = false
+					return len(units) - 1
+				}
+				item := func(r reading) {
+					if i := add(uLeaf, r, p, ""); !leaf {
+						leaves, leaf = append(leaves, i), true
+					}
+				}
+				for k := 0; k < len(rs); {
+					m := k
+					for m < len(rs) && rs[m].dateOnly() {
+						m++
+					}
+					if m == k || m == len(rs) {
+						// not a date, or dates to the end of the <li>
+						for m = max(m, k+1); k < m; k++ {
+							item(rs[k])
+						}
+						continue
+					}
+					run := rs[k:m]
+					ctx, dateText := run[len(run)-1], ""
+					if merged, ok := mergeDateLines(run); ok {
+						ctx, dateText = merged, merged.spec.Raw
+					} else {
+						// a range among them: a spec holds one form, so
+						// the last line dates what follows and the others
+						// are dates with nothing said about them
+						for _, r := range run[:len(run)-1] {
+							item(r)
+						}
+					}
+					b.out.Stats["li/leaf-date-line"]++
+					p = add(uContext, ctx, parent, dateText)
+					k = m
 				}
 				continue
 			}
@@ -498,6 +536,29 @@ func (b *blockCtx) flatten(items []liNode) []unit {
 		}
 	}
 	return units
+}
+
+// mergeDateLines makes one reading of date lines written in a row
+// ("Saturday, August 8<br>Sunday, August 9"), which date the lines after
+// them together: the lines as posted, and one spec with every date. Only
+// enumerated dates merge; ok is false for a single line and when a line is
+// a range, a weekday set or an open end.
+func mergeDateLines(run []reading) (reading, bool) {
+	if len(run) < 2 {
+		return reading{}, false
+	}
+	var texts, raws []string
+	var spec dateSpec
+	for _, r := range run {
+		if !r.spec.wholeDays() {
+			return reading{}, false
+		}
+		texts, raws = append(texts, r.text), append(raws, r.spec.Raw)
+		spec.Dates = append(spec.Dates, r.spec.Dates...)
+		spec.Ambig = append(spec.Ambig, r.spec.Ambig...)
+	}
+	spec.Raw = strings.Join(raws, " ")
+	return reading{text: strings.Join(texts, "\n"), spec: &spec}, true
 }
 
 // clocksUnderStmt reports whether the first line of an <li> with no list
@@ -616,6 +677,9 @@ func (b *blockCtx) resolve(st *walkState, units []unit) {
 				s.head = u.r.spec
 			}
 			s.headRaw = u.r.text
+			if u.dateText != "" {
+				s.headRaw = u.dateText
+			}
 			b.addIgnored("date-context", u.r.text, u.html, u.off, s, u.r.garbled)
 		case uItem:
 			if !u.completed {

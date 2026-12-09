@@ -277,3 +277,34 @@ func TestStatementBeforeClosure(t *testing.T) {
 		`<ul><li>Saturday, August 8<ul><li>The arena is closed and all programs are cancelled.</li></ul></li></ul>`,
 		[]string{`"The arena is closed and all programs are cancelled.": cancelled closure facility 20260808 [Saturday, August 8]`})
 }
+
+// TestDateLinesInOneItem pins the dates of an <li> written as several date
+// lines, each over its items. Only the first line of an <li> was a date
+// context: "Sunday, August 9" was a date with nothing said about it, and
+// the cancellation after it was dated Saturday. Date lines in a row date
+// the lines after them together, and date lines with nothing after them
+// are dates of their own, the first one included.
+func TestDateLinesInOneItem(t *testing.T) {
+	checkNoticeLines(t,
+		`<ul><li>Saturday, August 8<br>Public skating cancelled<br>Sunday, August 9<br>Family skating cancelled</li></ul>`,
+		[]string{
+			`"Public skating cancelled": cancelled none 20260808 [Saturday, August 8] activity-unmatched`,
+			`"Family skating cancelled": cancelled none 20260809 [Sunday, August 9] activity-unmatched`,
+		})
+	checkNoticeLines(t,
+		`<ul><li>Saturday, August 8<br>Sunday, August 9<br>The arena is closed</li></ul>`,
+		[]string{`"The arena is closed": closure facility 20260808 20260809 [Saturday, August 8 Sunday, August 9]`})
+	checkNoticeLines(t,
+		`<ul><li>The arena is closed:<ul><li>Friday, August 7<br>9 am to noon<br>Saturday, August 8<br>1 to 3 pm</li></ul></li></ul>`,
+		[]string{
+			`"The arena is closed:\n9 am to noon": closure facility 20260807 "9 am to noon" 540-720 [Friday, August 7]`,
+			`"The arena is closed:\n1 to 3 pm": closure facility 20260808 "1 to 3 pm" 780-900 [Saturday, August 8] meridiem-inferred`,
+		})
+	checkNoticeLines(t,
+		`<p>The facility is not available on the following dates:</p><ul><li>Friday, August 7<br>Saturday, August 8</li></ul>`,
+		[]string{
+			`"The facility is not available on the following dates:": closure facility []`,
+			`"Friday, August 7": closure facility 20260807 [Friday, August 7]`,
+			`"Saturday, August 8": closure facility 20260808 [Saturday, August 8]`,
+		})
+}

@@ -359,7 +359,7 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   without it; `TestVocabularyCovered` fails on an entry with no row.
 - `enrichidx/golden_test.go` — `TestConsumerGolden`, the consumer golden:
   `golden.Consumer` per fixture against `enrichidx/testdata/consumer`, a
-  file only for fixtures with an answer (2,576 of 2,800). The one golden a
+  file only for fixtures with an answer (2,577 of 2,801). The one golden a
   trust-rule change in enrichidx shows up in.
 - `enrichidx/` — the consumer API and trust rules: `Join` indexes an output
   by facility, group and session; `Session`, `ScopeCancelled` /
@@ -433,7 +433,14 @@ head's `<br>` lines are leaves under it in every case, and an `<li>` with
 no list under it is a head too when its first line is a statement and
 every other line a clock, with or without a date (`clocksUnderStmt`:
 "Lane Swim cancelled:<br>8:30 to 9:30 am<br>9 to 10 pm"). Any other
-`<br>` lines of a leaf `<li>` are items beside its first.
+`<br>` lines of a leaf `<li>` are items beside each other, each under
+the date line before it: a line that is only a date dates the lines after
+it up to the next such line ("date<br>item<br>date<br>item"), date lines
+in a row date them together when each is enumerated dates
+(`mergeDateLines`; with a range among them the last one dates the lines
+and the others are dates of their own), and date lines with nothing after
+them are items, the first included ("Friday, August 7<br>Saturday, August
+8" under a closure intro is two closures).
 
 One context is not a parent. A leaf `<li>` carrying only a date, which
 completes no statement above it, is the context of the statement leaves
@@ -505,7 +512,8 @@ closure in the special hours and under one group of three. `range-and-day`
 is two date heads written as a range and a day. `list-not-under-its-item`
 is a nested list inside a `<div>` and one written beside its `<li>`.
 `statement-before-closure` is a cancellation and a closure in one
-sentence. Two more are not layouts but sentences, on
+sentence. `date-lines-in-one-item` is an `<li>` with a date line over each
+of its items, and one with two date lines over an item. Two more are not layouts but sentences, on
 Canterbury's schedule: `clock-around-date` (a closure until a clock and a
 closing at a clock written around a single date, the same after a range,
 and "closed today until 12:30 pm") and `start-time-only` (cancellations
@@ -945,6 +953,17 @@ the parser saw; `cmd/report` renders one version as HTML.
   always warns and shows in the residue. No sentence in the cache has
   one.
 
+- Only the first line of an `<li>` was a date context. "Saturday, August
+  8<br>Public skating cancelled<br>Sunday, August 9<br>Family skating
+  cancelled" in one `<li>` dated both cancellations Saturday and left
+  "Sunday, August 9" a date with nothing said about it: a cancellation on
+  the wrong day, struck there and not warned of on its own. A paragraph
+  written the same way was read line by line and came out right. The
+  first line was also a context whenever a line followed it, so a second
+  date line was under it and "Friday, August 7<br>Saturday, August 8"
+  under a closure intro closed the 8th alone. A date line in the first
+  position of a leaf `<li>` occurs once in the cache, and none later.
+
 ## Next steps
 
 The implementation queue from the structural review (approaches.md
@@ -1040,14 +1059,9 @@ fixed. Same form; "corpus" is the 631-version full run.
 | a range that ends before it starts | `findEmbeddedDate` returns it with no dates, `date-range-invalid`; `TestEmbeddedRangeInverted` | empty | |
 | a month-only end far off | `date-year-unconfirmed` past 210 days for "until <Month>" with no year | empty | |
 | a statement before a closure | `subjectEffectRe`: an effect word in a closure's subject leaves the sentence unparsed; `invented/statement-before-closure` | empty | |
+| date lines in one item | every date line of a leaf `<li>` dates the lines after it; `mergeDateLines`; `invented/date-lines-in-one-item` | empty | |
 
 - Read in the same review and left, none of them in the cache:
-  - One `<li>` with several date lines ("Saturday, August 8<br>Public
-    skating cancelled<br>Sunday, August 9<br>Family skating cancelled"):
-    only its first line is a date context, so the second date is a
-    `date-only-item` and the statement after it is dated by the first, a
-    cancellation on the wrong day. A paragraph written the same way is
-    read line by line and comes out right.
   - "The facility will open from 9 am to 5 pm." is a facility closure
     with the clock range: the opening words stand for a late opening, and
     with a range they state hours. The implied tier lands on the sessions
