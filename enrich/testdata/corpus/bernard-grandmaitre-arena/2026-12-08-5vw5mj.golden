@@ -24,21 +24,23 @@
     date text: "Tuesday, December 22 and Monday, December 28"
     dates: 2026-12-22 Tue 2026-12-28 Mon
     time: "1 to 1:50 pm" 13:00-13:50 unchecked
-    match: NONE
+    effects: added
+    match: NOVEL
     phrase: "Family Skate"
-    ambiguities: freeform-item meridiem-inferred
+    ambiguities: effect-from-heading meridiem-inferred
     sources: schedule_changes special_hours
-    at: facility
+    at: group "Drop-in schedule - skating" activity "Family Skate" novel sessions 2026-12-22 Tue 13:00-13:50 added, 2026-12-28 Mon 13:00-13:50 added
 - NOTICE "Public Skate, 2 to 2:50 pm"
     section: "Holiday Skates added"
     date text: "Tuesday, December 22 and Monday, December 28"
     dates: 2026-12-22 Tue 2026-12-28 Mon
-    time: "2 to 2:50 pm" 14:00-14:50 none
+    time: "2 to 2:50 pm" 14:00-14:50 novel
+    effects: added
     match: EXACT
     phrase: "Public Skate"
-    ambiguities: meridiem-inferred
+    ambiguities: effect-from-heading meridiem-inferred
     sources: schedule_changes special_hours
-    at: group "Drop-in schedule - skating" activity "Public skating"
+    at: group "Drop-in schedule - skating" activity "Public skating" sessions 2026-12-22 Tue 14:00-14:50 added, 2026-12-28 Mon 14:00-14:50 added
 
 == Bernard Grandmaître Arena special_hours
 - NOTICE "Thursday, December 24 to Saturday, December 26, closed"
@@ -62,18 +64,18 @@
     date text: "Tuesday, December 22 and Monday, December 28"
     dates: 2026-12-22 Tue 2026-12-28 Mon
     time: "1 to 1:50 pm" 13:00-13:50 unchecked
-    match: NONE
+    match: NOVEL
     phrase: "Family Skate"
-    ambiguities: freeform-item meridiem-inferred
+    ambiguities: effect-from-heading meridiem-inferred
     duplicate of: schedule_changes "Drop-in schedule - skating" "Family Skate, 1 to 1:50 pm"
     at: facility
 - IGNORED duplicate "Public Skate, 2 to 2:50 pm"
     section: "Holiday skates added"
     date text: "Tuesday, December 22 and Monday, December 28"
     dates: 2026-12-22 Tue 2026-12-28 Mon
-    time: "2 to 2:50 pm" 14:00-14:50 none
+    time: "2 to 2:50 pm" 14:00-14:50 novel
     match: EXACT
     phrase: "Public Skate"
-    ambiguities: meridiem-inferred
+    ambiguities: effect-from-heading meridiem-inferred
     duplicate of: schedule_changes "Drop-in schedule - skating" "Public Skate, 2 to 2:50 pm"
     at: facility

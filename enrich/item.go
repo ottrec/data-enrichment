@@ -61,6 +61,9 @@ var (
 	// skating and ice sports cancelled")
 	trailingKwRe  = regexp.MustCompile(`(?i)[ ,]+(?:and |are |is |will be )*(cancelled|canceled|added|closed)` + kwReason + `[. ]*$`)
 	untilNoticeRe = regexp.MustCompile(`(?i)\buntil further notice\b`)
+	// a heading that ends with what happened to the items under it ("Holiday
+	// skates added"); a closure heading is the closure section's rule
+	headingKwRe = regexp.MustCompile(`(?i)\s(added|cancelled|canceled)[.: ]*$`)
 	// the end-of-season dog swim the city adds at outdoor pools, which is
 	// never a row in any published table
 	dogSwimRe = regexp.MustCompile(`(?i)\bdogs?\s+swim`)
@@ -597,6 +600,15 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 		b.out.Stats["ignored/service-desk"]++
 		b.add("ignored", "service-desk", n, off, nil, false)
 		return
+	}
+
+	// "Family Skate, 1 to 1:50 pm" under the heading "Holiday skates added":
+	// the heading says what happened to each item of its section. Only an
+	// item with a subject, a date and a clock that states no effect of its
+	// own takes it, and it is marked: the word is not in the item's text.
+	if st.sectionKw != "" && !n.Effects.any() && spec != nil && len(clocks) > 0 {
+		setKeyword(&n.Effects, st.sectionKw)
+		n.Ambiguities = append(n.Ambiguities, ambEffectFromHeading)
 	}
 
 	// activity subject

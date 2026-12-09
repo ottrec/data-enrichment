@@ -55,6 +55,9 @@ const (
 	// markup puts the two side by side, and the parser reads the first as
 	// the head of the second
 	ambDateFromSibling = "date-from-sibling"
+	// the notice's effect word is in the heading it is under ("Holiday
+	// skates added" over "Family Skate, 1 to 1:50 pm"), not in its own text
+	ambEffectFromHeading = "effect-from-heading"
 )
 
 // allMarkers is every ambiguity marker the parser can emit. enrichidx's
@@ -69,7 +72,7 @@ var allMarkers = []string{
 	ambDateOnlyItem, ambNoSubject, ambHoursContext, ambPossibleActivityTime,
 	ambFreeformItem, ambDateOutsideSched, ambActivityTypo, ambActivityNarrowed,
 	ambOtherGroup, ambClassTitlePartial, ambClassVocabulary, ambSkateWidened,
-	ambDogSwim, ambFacilityExceptPrograms, ambDateFromSibling,
+	ambDogSwim, ambFacilityExceptPrograms, ambDateFromSibling, ambEffectFromHeading,
 }
 
 // Markers returns every ambiguity marker the parser can emit.
@@ -202,8 +205,12 @@ func (b *blockCtx) addIgnored(reason, text, html string, off [2]int, st *walkSta
 // walkState is the running context while walking a block's parts.
 type walkState struct {
 	section string
-	head    *dateSpec
-	headRaw string
+	// sectionKw is the effect keyword the section's heading ends with
+	// ("Holiday skates added"), which the dated, timed items under it that
+	// state no effect of their own take
+	sectionKw string
+	head      *dateSpec
+	headRaw   string
 	// closureContext is set by an intro line like "The facility is not
 	// available on the following dates ...:" so bare date items that follow
 	// inherit the closure instead of looking like hours.
@@ -228,6 +235,10 @@ func (fc *facCtx) processBlock(blockHTML, source string, grp *groupMatcher) {
 			st.section = part.Text
 			st.head, st.headRaw = nil, ""
 			st.closureContext = false
+			st.sectionKw = ""
+			if m := headingKwRe.FindStringSubmatch(part.Text); m != nil {
+				st.sectionKw = strings.ToLower(m[1])
+			}
 			// a heading can itself be the date context ("Wednesday, July 1",
 			// "Notice: December 5")
 			ht := strings.TrimSpace(strings.TrimPrefix(strings.TrimPrefix(part.Text, "Notice:"), "Notice"))

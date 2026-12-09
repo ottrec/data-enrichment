@@ -236,6 +236,12 @@ with a go.mod bump:
   adds a Public Swim session from 8:30 to 10 am on each date, where the
   head was an undated notice and each date an added time with no subject.
   `Item.Text` is the two lines, as for the other completions.
+- `effect-from-heading` (likely; no API or schema change). An item under
+  a heading that ends in "added" or "cancelled" takes the heading's
+  effect: Bernard Grandmaître's "Holiday skates added" over "Family
+  Skate, 1 to 1:50 pm" and "Public Skate, 2 to 2:50 pm" adds both
+  sessions on December 22 and 28 as `Uncertain` adds ("Family Skate" is a
+  novel activity there), where they were effectless notices.
 
 ## Open decisions
 

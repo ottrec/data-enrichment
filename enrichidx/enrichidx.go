@@ -128,6 +128,7 @@ var markerPolicy = map[string]trust{
 	"dog-swim-session":             trustStated, // a classification, not a doubt
 	"facility-except-programs":     trustLikely, // a facility closure with an exception: closed to visitors, maybe not to its programs
 	// structure
+	"effect-from-heading":          trustLikely, // the effect word is in the heading over the item, not in the item
 	"head-unparsed":                trustLikely, // the item's head was not understood
 	"no-subject":                   trustWarn,   // (cannot)
 	"hours-context-unknown":        trustWarn,   // (cannot)

@@ -104,3 +104,19 @@ func TestDateBesideStatement(t *testing.T) {
 			`"The sauna is closed.": closure amenity []`,
 		})
 }
+
+// TestEffectFromHeading pins the effect a section heading carries
+// (Bernard Grandmaître, "Holiday skates added"): a dated, timed item with
+// a subject and no effect of its own takes it, marked; an item without a
+// clock, an item with its own effect, and the next section do not.
+func TestEffectFromHeading(t *testing.T) {
+	checkNoticeLines(t,
+		`<h3>Holiday skates added</h3><ul><li>Friday, August 7 and Saturday, August 8<ul><li>Family Skate, 1 to 1:50 pm</li><li>The lobby is open.</li><li>Shinny, 3 to 4 pm, cancelled</li></ul></li></ul>`+
+			`<h3>Notice</h3><ul><li>Friday, August 7<ul><li>Family Skate, 5 to 5:50 pm</li></ul></li></ul>`,
+		[]string{
+			`"Family Skate, 1 to 1:50 pm": added activity 20260807 20260808 "1 to 1:50 pm" 780-830 [Friday, August 7 and Saturday, August 8] effect-from-heading meridiem-inferred`,
+			`"The lobby is open.": none 20260807 20260808 [Friday, August 7 and Saturday, August 8] freeform-item`,
+			`"Shinny, 3 to 4 pm, cancelled": cancelled none 20260807 20260808 "3 to 4 pm" 900-960 [Friday, August 7 and Saturday, August 8] activity-unmatched meridiem-inferred`,
+			`"Family Skate, 5 to 5:50 pm": none 20260807 "5 to 5:50 pm" 1020-1070 [Friday, August 7] freeform-item meridiem-inferred`,
+		})
+}

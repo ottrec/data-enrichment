@@ -277,7 +277,9 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
 - `enrich.go` — version loop, per-fragment `rec` collection (`blockCtx.add`
   assigns block seq + id and every heading/date-context/boilerplate fragment
   becomes an ignored object), walkState lifetimes (head reset by headings;
-  closureContext reset by headings and after each list), the list walk as
+  closureContext reset by headings and after each list; `sectionKw`, the
+  effect keyword a heading ends with, `headingKwRe`, set and reset by
+  headings), the list walk as
   flatten then resolve (the completion rule, next section),
   `collapse` (special_hours
   notices matching a schedule_changes notice on dates, effect kinds and
@@ -475,6 +477,10 @@ above, `TestNearestStmt` the chain, `TestCompleteHead` the notices.
 ## Invariants (the no-false-positive contract)
 
 1. An Effects boolean is set only when its trigger word is in the raw text.
+   The one exception is marked: a section heading ending in "added" or
+   "cancelled" ("Holiday skates added") gives its word to the items under
+   it that have a subject, a date and a clock and no effect of their own
+   (`effect-from-heading`; the heading is the object's `section`).
 2. Never pick among multiple candidates; the one exception is
    `maybeDisambiguate`, which is deterministic (unique exact slot) and
    leaves `activity-time-disambiguated`.
@@ -554,6 +560,7 @@ markers applies):
 | `class-matched-by-vocabulary` | a class from the ice taxonomy, never spelled on the page | likely |
 | `skating-widened-to-window` | skate siblings the notice does not name | likely |
 | `head-unparsed` | the item's list head was not understood | likely |
+| `effect-from-heading` | the effect word is in the heading over the item ("Holiday skates added" over "Family Skate, 1 to 1:50 pm"), not in its text | likely |
 | `activity-unmatched`, `activity-multiple-candidates`, `class-unmatched`, `closed-part-unmatched`, `no-subject` | no single subject | warn |
 | `no-slot-overlap` | a cancellation whose time meets no slot | warn |
 | `added-time-already-scheduled` | an added time the schedule already has | warn |
