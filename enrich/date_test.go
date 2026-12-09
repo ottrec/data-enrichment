@@ -419,3 +419,43 @@ func TestPieces(t *testing.T) {
 		}
 	}
 }
+
+// TestDateOfTwoForms pins a date written as a range and a day, in either
+// order: the spec holds dates or a range, and reading one of them left the
+// other out with no marker ("October 6 to 8 and 10" was October 6 to 8). It
+// is garbled, with no dates. A clock after the joiner is not a day.
+func TestDateOfTwoForms(t *testing.T) {
+	anchor := anchorAt(2026, 10, 1)
+	for _, in := range []string{
+		"October 6 to 8 and 10",
+		"October 6 to 8 and 10, 9 am to noon",
+		"Tuesday, October 6 to Thursday, October 8 and Saturday, October 10",
+		"October 6 and 8 to 10",
+		"October 6, 7 and 9 to 11",
+	} {
+		spec, rest, ok := parseLeadingDate(in, anchor)
+		if ok || !slices.Equal(spec.Ambig, []string{ambDateGarbled}) || !spec.empty() || rest != in {
+			t.Errorf("%q: ok=%v ambig=%v empty=%v rest=%q, want garbled", in, ok, spec.Ambig, spec.empty(), rest)
+		}
+	}
+	for in, want := range map[string]string{
+		"October 6 to 8 and all weekend":   "2026-10-06..2026-10-08 [] and all weekend",
+		"October 6 to 8 and 10 am to noon": "2026-10-06..2026-10-08 [] and 10 am to noon",
+		"October 6 and 8 to 10 pm":         ".. [2026-10-06] and 8 to 10 pm",
+		"October 6, 10 to 4":               ".. [2026-10-06] 10 to 4",
+		"October 6 and 8 - 10 am to noon":  ".. [2026-10-06 2026-10-08] - 10 am to noon",
+	} {
+		spec, rest, ok := parseLeadingDate(in, anchor)
+		var dates []string
+		for _, d := range spec.Dates {
+			dates = append(dates, iso(d))
+		}
+		from, to := "", ""
+		if !spec.From.IsZero() {
+			from, to = iso(spec.From), iso(spec.To)
+		}
+		if got := fmt.Sprintf("%s..%s %v %s", from, to, dates, rest); !ok || got != want || len(spec.Ambig) != 0 {
+			t.Errorf("%q: ok=%v ambig=%v got %q, want %q", in, ok, spec.Ambig, got, want)
+		}
+	}
+}

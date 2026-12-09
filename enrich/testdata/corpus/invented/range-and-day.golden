@@ -1,0 +1,23 @@
+== Canterbury Recreation Complex schedule_changes "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "October 6 to 8 and 10"
+    ambiguities: date-garbled
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Lane Swim cancelled"
+    date text: "October 6 to 8 and 10"
+    time: "" covers [Friday 12:00 - 1:30pm; Friday 7:30 - 9:00am; Monday 12:00 - 1:30pm; Monday 6:30 - 9:00am; Monday 7:30 - 10:00pm; Saturday 3:00 - 4:00pm; Sunday 1:30 - 2:30pm; Thursday 12:00 - 1:30pm; Thursday 3:30 - 4:30pm; Thursday 6:30 - 7:30am; Thursday 8:30 - 10:00pm; Tuesday 12:00 - 1:30pm; Tuesday 8:30 - 9:30am; Tuesday 9:00 - 10:00pm; Wednesday 12:00 - 1:00pm; Wednesday 7:30 - 9:00am; Wednesday 9:00 - 10:00pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Lane Swim"
+    ambiguities: date-garbled
+    at: group "Drop-in schedule - swim and aquafitness" activity "Lane Swim"
+- IGNORED date-context "October 13 and 15 to 17"
+    ambiguities: date-garbled
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Leisure Swim cancelled"
+    date text: "October 13 and 15 to 17"
+    time: "" covers [Friday 10:00 - 11:00am; Monday 10:00 - 11:00am; Saturday 12:00 - 3:00pm; Sunday 12:00 - 1:30pm; Thursday 9:30 - 11:00am; Tuesday 7:30 - 9:00pm; Tuesday 9:30 - 11:00am; Wednesday 10:00 - 11:00am; Wednesday 7:30 - 9:00pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Leisure Swim"
+    ambiguities: date-garbled
+    at: group "Drop-in schedule - swim and aquafitness" activity "Leisure Swim"

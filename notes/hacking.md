@@ -96,7 +96,11 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   to Wednesday, December 23rd") is `date-garbled` like any date-like
   leftover: the date read so far is one end of a range, not a day of its
   own. A month alone after the joiner is not ("May 1 until September
-  2026" is `findEmbeddedDate`'s month-only end). `findEmbeddedDate` finds a date written
+  2026" is `findEmbeddedDate`'s month-only end). A spec holds dates or a
+  range, so a date written as both is garbled too: a day after a range
+  ("October 6 to 8 and 10") and a range after days ("October 6 and 8 to
+  10"), unless a clock word ends it ("October 6 and 8 to 10 pm" is a day
+  and hours). `findEmbeddedDate` finds a date written
   into a sentence ("The pool is closed from Monday, March 23 to Sunday,
   April 12.", "closed between November 3, 2025 and February 1, 2026",
   "closed until December 1", "starting May 1 until September 2026", which
@@ -349,7 +353,7 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   without it; `TestVocabularyCovered` fails on an entry with no row.
 - `enrichidx/golden_test.go` — `TestConsumerGolden`, the consumer golden:
   `golden.Consumer` per fixture against `enrichidx/testdata/consumer`, a
-  file only for fixtures with an answer (2,573 of 2,797). The one golden a
+  file only for fixtures with an answer (2,574 of 2,798). The one golden a
   trust-rule change in enrichidx shows up in.
 - `enrichidx/` — the consumer API and trust rules: `Join` indexes an output
   by facility, group and session; `Session`, `ScopeCancelled` /
@@ -491,7 +495,8 @@ hours. `facility-sentences` is two sentences about the facility that are
 not its closure (an opening on a date, the facility open with its sauna
 closed) beside a late opening. `clock-no-reading` is a closing at 12 and
 a closure until 12:00. `facility-closure-one-group-copy` is a facility
-closure in the special hours and under one group of three. Two more are not layouts but sentences, on
+closure in the special hours and under one group of three. `range-and-day`
+is two date heads written as a range and a day. Two more are not layouts but sentences, on
 Canterbury's schedule: `clock-around-date` (a closure until a clock and a
 closing at a clock written around a single date, the same after a range,
 and "closed today until 12:30 pm") and `start-time-only` (cancellations
@@ -882,6 +887,15 @@ the parser saw; `cmd/report` renders one version as HTML.
   cancellation naming no group now needs a copy in every group that may
   run on its dates, and survives beside the copies otherwise.
 
+- A date written as a range and a day lost the day. "October 6 to 8 and
+  10" read the "and 10" as a third date of a range, which resolves from
+  its first two, so the head was October 6 to 8 and its cancellation did
+  not apply on the 10th; "October 6 and 8 to 10" stopped at the "and"
+  (the 8 could be an hour) and was October 6 with "and 8 to 10" for a
+  statement. Neither had a marker. Both are garbled now: no dates, and
+  the notices under them warn on every day. No date in the cache is
+  written either way.
+
 ## Next steps
 
 The implementation queue from the structural review (approaches.md
@@ -972,6 +986,7 @@ fixed. Same form; "corpus" is the 631-version full run.
 | a single-ended time with no reading | `claimSingleEnded` reports it and `edgeClock`'s caller marks the spec: `time-unparsed`; `invented/clock-no-reading` | empty | |
 | the days of a range | `allDates` steps by calendar day; `TestDaysAcrossDST` | empty | |
 | a facility closure and its group copies | `coveredBy` wants a copy in every group for a closure or cancellation naming none; `invented/facility-closure-one-group-copy` | 50 objects, 25 versions, 2 texts (Jack Purcell, Heron Road); 25 special hours notices survive | bump |
+| a range and a day in one date | `parseLeadingDate` reads "A to B and C" and "A and B to C" as garbled; `invented/range-and-day` | empty | |
 
 Done since the first corpus run (verified against the full corpus, not
 fixtures): single-ended times ("closed until noon" OpenStart, "will end at

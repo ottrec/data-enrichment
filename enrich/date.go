@@ -443,6 +443,9 @@ func parseLeadingDate(s string, anchor time.Time) (dateSpec, string, bool) {
 			continue
 		}
 		if w == "and" {
+			if isRange {
+				break // a range holds two dates; see the leftover check below
+			}
 			next, k, ok := p.parseSingle(j+1, true)
 			if !ok || p.clockAhead(k) {
 				break
@@ -543,6 +546,38 @@ func parseLeadingDate(s string, anchor time.Time) (dateSpec, string, bool) {
 				if rep, ok := p.repairGarbledRange(first, anchor); ok {
 					return rep, "", true
 				}
+				return dateSpec{Raw: spec.Raw, Ambig: []string{ambDateGarbled}}, s, false
+			}
+		}
+		// a spec holds one form, dates or a range. A day after a range
+		// ("October 6 to 8 and 10") and a range after days ("October 6 and
+		// 8 to 10", which stops at the "and": "8 to" could be an hour) are
+		// more of the date, and the spec read so far would leave them out.
+		// The days end with no clock word, or they are hours ("October 6
+		// and 8 to 10 pm").
+		more := -1
+		if isRange {
+			if p.words[j] == "and" {
+				more = j + 1
+			}
+		} else {
+			// past the days of the list, to the joiner of a range
+			t, sawAnd := j, false
+			for t < len(p.words) {
+				if p.words[t] == "and" {
+					t, sawAnd = t+1, true
+				} else if _, e, ok := p.parseSingle(t, true); ok {
+					t = e
+				} else {
+					break
+				}
+			}
+			if t < len(p.words) && isDateJoiner(p.words[t]) && (sawAnd || (t == j && len(parts) > 1)) {
+				more = t + 1
+			}
+		}
+		if more >= 0 {
+			if _, e, ok := p.parseSingle(more, true); ok && !p.clockAhead(e) {
 				return dateSpec{Raw: spec.Raw, Ambig: []string{ambDateGarbled}}, s, false
 			}
 		}
