@@ -80,6 +80,10 @@ var (
 	// "X will remain closed", "X is currently unavailable" (capture: the
 	// subject, without the verb and the adverb)
 	subjectClosedRe = regexp.MustCompile(`^(.+?)(?: is| are| was| were| will be| will remain| remains?)?(?: temporarily| now| also| currently| still)? (?:closed|closes|closing|will close|not available|unavailable)\b`)
+	// an effect word before the closure word of "<subject> is closed": the
+	// words are a statement of their own, not a subject ("Lane swim is
+	// cancelled while the pool is closed")
+	subjectEffectRe = regexp.MustCompile(`\b(?:cancelled|canceled|added)\b`)
 	// "... and all programs cancelled" riding on a subject closure, which
 	// upgrades it to a cancellation (capture: the class it names, if any,
 	// "group fitness " in "all group fitness drop ins are cancelled"). The
@@ -392,6 +396,14 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 	// two does not cancel the skating in the other)
 	fremainder := foldText(sent.remainder())
 	if m := subjectClosedRe.FindStringSubmatch(fremainder); m != nil && !strings.HasPrefix(fremainder, "all ") {
+		if subjectEffectRe.MatchString(m[1]) {
+			// two statements in one sentence. Read as a closure, the first
+			// is its subject: the cancellation is lost, and the subject ends
+			// with the closed place, so the notice is an amenity closure and
+			// warns as one
+			unparsed("freeform")
+			return
+		}
 		n.Effects.Closure = true
 		n.Effects.Cancelled = allProgramsRe.MatchString(fremainder)
 		subject := strings.TrimPrefix(strings.TrimSpace(m[1]), "the ")

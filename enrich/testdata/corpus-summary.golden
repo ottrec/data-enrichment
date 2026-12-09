@@ -1,20 +1,20 @@
 # golden corpus summary
 
-2799 fixtures, 23277 objects
+2800 fixtures, 23279 objects
 
 ## kind
 
-  11786 ignored
+  11787 ignored
     787 ignored/boilerplate
-   7970 ignored/date-context
+   7971 ignored/date-context
    2210 ignored/duplicate
     783 ignored/heading
      12 ignored/service-desk
      24 ignored/supplementary
   11373 notice
-    118 unparsed
+    119 unparsed
       2 unparsed/date-garbled
-    116 unparsed/freeform
+    117 unparsed/freeform
 
 ## effect
 
@@ -183,7 +183,7 @@ A notice that cancels, closes or adds with no date, which applies on every day i
 - Walter Baker Sports Centre: "The whirlpool is temporarily closed." (closure)
     walter-baker-sports-centre/2026-01-11-w5zhys
 
-## no-effect: 25
+## no-effect: 26
 
 A notice or unparsed item that reads as an effect (claude-qc's enrich-no-effect word list) and has none, nor does any other sentence of the item.
 
@@ -193,6 +193,8 @@ A notice or unparsed item that reads as an effect (claude-qc's enrich-no-effect 
     bob-macquarrie-recreation-complex-orleans/2026-09-26-cxz4x7 and 25 more
 - Canterbury Recreation Complex: "Aquafit is cancelled from Tuesday, October 5 to 9 Thursday, October 8." (cancelled)
     invented/garbled-date-line
+- Canterbury Recreation Complex: "Lane Swim is cancelled while the pool is closed." (cancelled)
+    invented/statement-before-closure
 - Canterbury Recreation Complex: "Monday, October 5 to 9 Thursday, October 8, Leisure Swim cancelled" (cancelled)
     invented/garbled-date-line
 - Canterbury Recreation Complex: "The facility will open on Saturday, October 10." (open)
@@ -287,7 +289,7 @@ A list head left unparsed although it carries an effect word, so its children lo
 - Jim Tubman Chevrolet Rink: "The rink is closed from noon to 4 pm" (closed)
     jim-tubman-chevrolet-rink/2026-01-23-t5lrwi
 
-## unparsed: 34
+## unparsed: 35
 
 Objects of kind UNPARSED: the residue.
 
@@ -301,6 +303,8 @@ Objects of kind UNPARSED: the residue.
     canterbury-recreation-complex/2025-11-05-zvld2d and 25 more
 - Canterbury Recreation Complex: "Construction will be taking place along the east and north access to the parking lot." (freeform)
     canterbury-recreation-complex/2025-10-06-tk7ech and 6 more
+- Canterbury Recreation Complex: "Lane Swim is cancelled while the pool is closed." (freeform)
+    invented/statement-before-closure
 - Canterbury Recreation Complex: "Monday, October 5 to 9 Thursday, October 8, Leisure Swim cancelled" (date-garbled)
     invented/garbled-date-line
 - Canterbury Recreation Complex: "Pedestrian access between buildings is limited until further notice due to ongoing construction." (freeform)

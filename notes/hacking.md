@@ -244,7 +244,9 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   pm, cancelled"),
   after which the sentence-level patterns read the sentence with the date
   blanked and the subject and clause rules read `remainder()` → subjectClosedRe ("X is closed", skipped for "all "
-  prefixes; the subject resolved by `resolveClosureSubject` in the closure
+  prefixes, and unparsed when the words before the closure hold an effect
+  word of their own, `subjectEffectRe`: "Lane swim is cancelled while the
+  pool is closed" is two statements; the subject resolved by `resolveClosureSubject` in the closure
   order, subject.go, and the kind mapped to a scope) →
   the typed clause fold: `sentence.clauses()` types each comma segment
   (see sentence.go) and the loop folds them, a keyword into its effect, a
@@ -357,7 +359,7 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   without it; `TestVocabularyCovered` fails on an entry with no row.
 - `enrichidx/golden_test.go` — `TestConsumerGolden`, the consumer golden:
   `golden.Consumer` per fixture against `enrichidx/testdata/consumer`, a
-  file only for fixtures with an answer (2,575 of 2,799). The one golden a
+  file only for fixtures with an answer (2,576 of 2,800). The one golden a
   trust-rule change in enrichidx shows up in.
 - `enrichidx/` — the consumer API and trust rules: `Join` indexes an output
   by facility, group and session; `Session`, `ScopeCancelled` /
@@ -501,7 +503,9 @@ closed) beside a late opening. `clock-no-reading` is a closing at 12 and
 a closure until 12:00. `facility-closure-one-group-copy` is a facility
 closure in the special hours and under one group of three. `range-and-day`
 is two date heads written as a range and a day. `list-not-under-its-item`
-is a nested list inside a `<div>` and one written beside its `<li>`. Two more are not layouts but sentences, on
+is a nested list inside a `<div>` and one written beside its `<li>`.
+`statement-before-closure` is a cancellation and a closure in one
+sentence. Two more are not layouts but sentences, on
 Canterbury's schedule: `clock-around-date` (a closure until a clock and a
 closing at a clock written around a single date, the same after a range,
 and "closed today until 12:30 pm") and `start-time-only` (cancellations
@@ -931,6 +935,16 @@ the parser saw; `cmd/report` renders one version as HTML.
   `date-year-unconfirmed` past 210 days from the anchor; the month-only
   end was not. It is now.
 
+- "<subject> is closed" took everything before the closure word as the
+  subject. "Lane swim is cancelled while the pool is closed." had the
+  subject "lane swim is cancelled while the pool", which ends in an
+  amenity noun: an amenity closure placed at the facility, the
+  cancellation gone, and the notice tier for the day, with no warning on
+  the group it was posted under. A sentence whose words before the
+  closure hold an effect word is two statements and is unparsed, which
+  always warns and shows in the residue. No sentence in the cache has
+  one.
+
 ## Next steps
 
 The implementation queue from the structural review (approaches.md
@@ -1025,6 +1039,7 @@ fixed. Same form; "corpus" is the 631-version full run.
 | a list not under its item | `listItems` finds a nested list at any depth, and one written beside its `<li>`; `TestNestedLists`, `invented/list-not-under-its-item` | empty | |
 | a range that ends before it starts | `findEmbeddedDate` returns it with no dates, `date-range-invalid`; `TestEmbeddedRangeInverted` | empty | |
 | a month-only end far off | `date-year-unconfirmed` past 210 days for "until <Month>" with no year | empty | |
+| a statement before a closure | `subjectEffectRe`: an effect word in a closure's subject leaves the sentence unparsed; `invented/statement-before-closure` | empty | |
 
 Done since the first corpus run (verified against the full corpus, not
 fixtures): single-ended times ("closed until noon" OpenStart, "will end at

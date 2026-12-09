@@ -1,0 +1,6 @@
+== Canterbury Recreation Complex schedule_changes "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "Thursday, October 8"
+    at: group "Drop-in schedule - swim and aquafitness"
+- UNPARSED freeform "Lane Swim is cancelled while the pool is closed."
+    date text: "Thursday, October 8"
+    at: group "Drop-in schedule - swim and aquafitness"

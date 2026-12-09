@@ -245,3 +245,35 @@ func TestEmbeddedRangeInverted(t *testing.T) {
 		`<p>The arena is closed between August 3 and August 20.</p>`,
 		[]string{`"The arena is closed between August 3 and August 20.": closure facility 20260803-20260820 [between August 3 and August 20]`})
 }
+
+// TestStatementBeforeClosure pins a sentence with an effect word before its
+// closure word: two statements, which the closure rule read as a subject
+// and "is closed". "Public skating is cancelled while the arena is closed."
+// was the closure of an amenity named for the whole first statement, with
+// no cancellation: the notice tier, for a cancellation. It is unparsed,
+// which always warns. A closure followed by a cancellation is the closure
+// rule's own form and is unchanged.
+func TestStatementBeforeClosure(t *testing.T) {
+	for _, s := range []string{
+		"Public skating is cancelled while the arena is closed.",
+		"Public skating cancelled, arena closed",
+		"A skate was added while the arena is closed.",
+	} {
+		html := `<ul><li>Saturday, August 8<ul><li>` + s + `</li></ul></li></ul>`
+		fac := testFacility(t, html)
+		fc := &facCtx{out: &builder{Stats: map[string]int{}}, fac: fac, anchor: fac.GetSourceDate()}
+		fc.processBlock(html, "special_hours", nil)
+		var got []string
+		for _, r := range fc.recs {
+			if r.n.RawText == s {
+				got = append(got, r.kind+" "+r.reason)
+			}
+		}
+		if want := []string{"unparsed freeform"}; !slices.Equal(got, want) {
+			t.Errorf("%q: got %q, want %q", s, got, want)
+		}
+	}
+	checkNoticeLines(t,
+		`<ul><li>Saturday, August 8<ul><li>The arena is closed and all programs are cancelled.</li></ul></li></ul>`,
+		[]string{`"The arena is closed and all programs are cancelled.": cancelled closure facility 20260808 [Saturday, August 8]`})
+}
