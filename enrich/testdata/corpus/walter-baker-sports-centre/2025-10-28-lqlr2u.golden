@@ -4,6 +4,7 @@
     match: NONE
     phrase: "main pool"
     amenity: "main pool"
+    ambiguities: time-unparsed
     at: facility
 - NOTICE "Lane swim, 12:30 to 1 pm, and 8 to 9 pm."
     time: "12:30 to 1 pm" 12:30-13:00 within [Friday 11:45am - 1:00pm; Monday 11:45am - 1:00pm; Saturday 12:00 - 1:00pm; Sunday 12:00 - 1:00pm; Thursday 11:30am - 1:00pm; Tuesday 11:30am - 1:00pm; Wednesday 11:45am - 1:00pm]

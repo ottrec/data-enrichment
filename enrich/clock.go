@@ -12,6 +12,7 @@ import (
 const (
 	ambMeridiemInferred  = "meridiem-inferred"  // missing am/pm resolved by context
 	ambMeridiemAmbiguous = "meridiem-ambiguous" // missing am/pm, several readings fit
+	ambTimeUnparsed      = "time-unparsed"      // a clock time no finder read
 )
 
 const clockTokenPat = `(?:\d{1,2}(?::\d{2})?(?:\s*(?:a\.?m\.?|p\.?m\.?))?|noon|midnight)`
@@ -107,7 +108,7 @@ func findClockRanges(s string) []clockMention {
 		}
 		out = append(out, clockMention{
 			Text:     strings.Join(strings.Fields(s[clockStart:end]), " "),
-			Span:     span{start, end, spanClock},
+			Span:     span{start: start, end: end, kind: spanClock},
 			Cands:    cands,
 			Inferred: inferred,
 		})
@@ -220,18 +221,25 @@ var singleEndedPats = []struct {
 // claimSingleEnded finds the single-ended time mentions in the unclaimed
 // segments of the sentence ("The pool is closed until noon", "closed at
 // 7:30 pm", "Public swim will end at 6 pm") and claims them. Each pattern
-// is tried in every segment before the next pattern, the first match is
-// claimed, and the search starts over on what is left, so a mention is
-// found once and no pattern reads across a span. A mention whose time has
-// no plausible reading is claimed and yields nothing.
+// is tried in every segment, then around each span of whole days, before
+// the next pattern; the first match is claimed, and the search starts over
+// on what is left, so a mention is found once and no pattern reads across
+// any other span. A mention whose time has no plausible reading is claimed
+// and yields nothing.
 func (s *sentence) claimSingleEnded() []clockMention {
 	var out []clockMention
 	for {
-		cm, sp, ok := s.firstSingleEnded()
-		if !ok || sp.start >= sp.end {
+		cm, sps, ok := s.firstSingleEnded()
+		if !ok {
 			break
 		}
-		s.claim(sp)
+		claimed := len(s.spans)
+		for _, sp := range sps {
+			s.claim(sp)
+		}
+		if len(s.spans) == claimed {
+			break
+		}
 		if len(cm.Cands) > 0 {
 			out = append(out, cm)
 		}
@@ -240,8 +248,8 @@ func (s *sentence) claimSingleEnded() []clockMention {
 }
 
 // firstSingleEnded returns the first single-ended mention in the unclaimed
-// segments, pattern by pattern, with the span to claim for it.
-func (s *sentence) firstSingleEnded() (clockMention, span, bool) {
+// segments, pattern by pattern, with the spans to claim for it.
+func (s *sentence) firstSingleEnded() (clockMention, []span, bool) {
 	for _, p := range singleEndedPats {
 		for _, seg := range s.segments() {
 			m := p.re.FindStringSubmatchIndex(s.src[seg.start:seg.end])
@@ -253,17 +261,77 @@ func (s *sentence) firstSingleEnded() (clockMention, span, bool) {
 					m[i] += seg.start
 				}
 			}
-			sp := span{m[0], m[1], spanSingle}
+			sp := span{start: m[0], end: m[1], kind: spanSingle}
 			if p.keepKeyword {
 				sp.start = m[3]
 			}
 			text := strings.Join(strings.Fields(s.src[m[0]:m[1]]), " ")
 			cm, _ := singleEndedMention(text, s.src[m[len(m)-2]:m[len(m)-1]], p.openStart, p.endEarly)
 			cm.Span = sp
-			return cm, sp, true
+			return cm, []span{sp}, true
+		}
+		if cm, sps, ok := s.bridgedSingleEnded(p.re, p.openStart, p.endEarly, p.keepKeyword); ok {
+			return cm, sps, true
 		}
 	}
-	return clockMention{}, span{}, false
+	return clockMention{}, nil, false
+}
+
+// bridgedSingleEnded finds a single-ended mention written around a span of
+// whole days: "The pool will be closed on Thursday, October 15 until 3 pm"
+// is closed until 3 pm on the 15th, and "will close on Friday, June 12 at 4
+// pm" closes at 4 pm that day. The pattern reads the segment before the span
+// and the segment after it as one text and must start in the first and take
+// its clock from the second. A range, an open end and a date with a clock
+// of its own are not whole days (dateSpec.wholeDays): a clock after one of
+// those is the date grammar's, or stays unread.
+func (s *sentence) bridgedSingleEnded(re *regexp.Regexp, openStart, endEarly, keepKeyword bool) (clockMention, []span, bool) {
+	segs := s.segments()
+	for _, d := range s.spans {
+		if !d.days {
+			continue
+		}
+		li := slices.IndexFunc(segs, func(g span) bool { return g.end == d.start })
+		ri := slices.IndexFunc(segs, func(g span) bool { return g.start == d.end })
+		if li < 0 || ri < 0 {
+			continue
+		}
+		left, right := segs[li], segs[ri]
+		joined := s.src[left.start:left.end] + " " + s.src[right.start:right.end]
+		cut := left.end - left.start // the joining space, in joined
+		m := re.FindStringSubmatchIndex(joined)
+		if m == nil || m[0] >= cut || m[len(m)-2] <= cut {
+			continue
+		}
+		var sps []span
+		if !keepKeyword {
+			sps = append(sps, span{start: left.start + m[0], end: left.end, kind: spanSingle})
+		}
+		after := span{start: right.start, end: right.start + m[1] - cut - 1, kind: spanSingle}
+		sps = append(sps, after)
+		text := strings.Join(strings.Fields(joined[m[0]:m[1]]), " ")
+		cm, _ := singleEndedMention(text, joined[m[len(m)-2]:m[len(m)-1]], openStart, endEarly)
+		cm.Span = after
+		return cm, sps, true
+	}
+	return clockMention{}, nil, false
+}
+
+// unreadClockRe matches a clock time by what makes it one: minutes, a
+// meridiem, noon or midnight.
+var unreadClockRe = regexp.MustCompile(`(?i)\b(?:\d{1,2}:\d{2}(?:\s*[ap]\.?m\b)?|\d{1,2}\s*[ap]\.?m\b|noon\b|midnight\b)`)
+
+// unreadClock reports whether a clock time is left in an unclaimed segment
+// of the sentence, after the finders: a time written in a form none of them
+// reads ("Lane swim, 3:30 pm, cancelled", "Roller skating, 6:15 and 7:20
+// pm, cancelled", "closed from Monday to Friday until 3 pm").
+func (s *sentence) unreadClock() bool {
+	for _, seg := range s.segments() {
+		if unreadClockRe.MatchString(s.src[seg.start:seg.end]) {
+			return true
+		}
+	}
+	return false
 }
 
 // singleEndedMention builds the mention for a single-ended time: the part

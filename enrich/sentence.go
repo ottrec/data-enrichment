@@ -22,6 +22,10 @@ type sentence struct {
 type span struct {
 	start, end int
 	kind       spanKind
+	// days marks a date span naming whole days and nothing else ("on
+	// Thursday, October 15"): a single-ended mention reads across it
+	// (claimSingleEnded).
+	days bool
 }
 
 type spanKind uint8
@@ -45,7 +49,8 @@ func (s *sentence) claim(sp span) {
 // segments returns the unclaimed ranges of the sentence, in order. A finder
 // scans each on its own, so a pattern with \s+ in it cannot match across a
 // claimed span: "closed [between May 21 and May 22] at 5:30 pm" is not
-// "closed at 5:30 pm".
+// "closed at 5:30 pm". The one exception is a single-ended mention around a
+// span of whole days (bridgedSingleEnded).
 func (s *sentence) segments() []span {
 	var out []span
 	pos := 0

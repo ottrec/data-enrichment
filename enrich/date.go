@@ -37,6 +37,14 @@ type dateSpec struct {
 	Ambig                []string
 }
 
+// wholeDays reports whether the spec is enumerated dates and nothing else:
+// no range, no open end, no clock on an end. A clock written beside such a
+// date bounds each of its days ("closed on Thursday, October 15 until 3 pm").
+func (d *dateSpec) wholeDays() bool {
+	return len(d.Dates) > 0 && d.From.IsZero() && d.To.IsZero() && !d.OpenEnded &&
+		len(d.Weekdays) == 0 && d.StartClock == nil && d.EndClock == nil
+}
+
 // piece is one notice a range with a clock on an end makes: its dates and
 // the clock that bounds them, nil for the days between.
 type piece struct {
@@ -935,7 +943,7 @@ func findEmbeddedDate(s string, anchor time.Time) (dateSpec, span, bool) {
 			end += n
 		}
 		spec.Raw = strings.TrimSpace(s[cut:end])
-		return spec, span{cut, end, spanDate}, true
+		return spec, span{start: cut, end: end, kind: spanDate}, true
 	}
 	return dateSpec{}, span{}, false
 }

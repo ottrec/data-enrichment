@@ -144,8 +144,8 @@ so avoid re-parsing.
   blocks beside objects, hover-paired).
 - `go run ./cmd/check-coverage`: total-accounting invariant over all
   versions.
-- `go run ./cmd/dump-residue > notes/residue.txt`: what the parser still
-  can't resolve; diff against the checked-in snapshot.
+- `go run ./cmd/dump-residue`: what the parser still can't resolve, to
+  stdout; `-since` keeps it to recent versions.
 - Aggregate stats (`cmd/enrich -versions 0 -o ""`) are the regression
   signal; see hacking.md.
 
@@ -197,6 +197,15 @@ with a go.mod bump:
   instead of a closure of Figure skating, so the skating group's changes
   warning for those dates goes and the skating pages stop listing it. No
   session's answer changes.
+- `time-unparsed` (warn; no API or schema change, the bump alone). A notice
+  with a clock time the parser did not read no longer takes the day or the
+  activity's every session: "Roller skating, 6:15 and 7:20 pm, cancelled"
+  and "Strength and balance - older adult, 11:30 am, cancelled" stop
+  striking and show the group's changes warning, and Pinecrest's "The
+  facility will close at 4:30 pm, Thursday, June 11, and reopen at noon,
+  Friday, June 12." loses its implied tier (the reopening time is unread).
+  "closed on <date> until <clock>" and "will close on <date> at <clock>"
+  bound the closure to their side of the clock again.
 
 ## Open decisions
 

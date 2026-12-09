@@ -5,6 +5,7 @@
     time: "will close at 4:30 pm" 16:30-24:00 open-end unchecked
     effects: closure
     match: SCOPE_PHRASE
+    ambiguities: time-unparsed
     at: facility
 - IGNORED heading "Closure"
     section: "Closure"

@@ -4,12 +4,11 @@
 - NOTICE "Stretch and Strength, 9 am, cancelled"
     date text: "Monday, October 20"
     dates: 2025-10-20 Mon
-    time: "" covers [Monday 9:00 - 10:00am]
     effects: cancelled
     match: MULTIPLE
     phrase: "Stretch and Strength, 9 am"
     candidates: "Strength" "Stretch and strength"
-    ambiguities: activity-multiple-candidates
+    ambiguities: activity-multiple-candidates time-unparsed
     at: group "Drop-in schedule - Group fitness"
 - IGNORED date-context "Saturday, October 25"
     at: group "Drop-in schedule - Group fitness"

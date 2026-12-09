@@ -278,6 +278,7 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 				em.Weekdays = spec.Weekdays
 				em.Raw = spec.Raw + ", " + em.Raw
 			}
+			sp.days = em.wholeDays()
 			spec = &em
 			n.DateText = em.Raw
 			n.Ambiguities = append(n.Ambiguities, em.Ambig...)
@@ -286,13 +287,21 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 	}
 
 	// time extraction first, so closure sentences keep their times; the
-	// finders run per unclaimed segment, so neither reads across the date
+	// finders run per unclaimed segment, so neither reads across the date,
+	// except a single-ended mention around whole days ("closed on Thursday,
+	// October 15 until 3 pm")
 	clocks := sent.claimClockRanges()
 	clocks = append(clocks, sent.claimSingleEnded()...)
 	for _, cm := range clocks {
 		if cm.EndEarly {
 			n.Effects.TimeChange = true
 		}
+	}
+	// a clock time left over bounds the notice and was not read ("Lane swim,
+	// 3:30 pm, cancelled" names one session of the day's four), so the
+	// notice is marked and does not take the activity's whole day
+	if sent.unreadClock() {
+		n.Ambiguities = append(n.Ambiguities, ambTimeUnparsed)
 	}
 
 	// the sentence-level patterns read the sentence with only the date
@@ -1558,8 +1567,10 @@ func (b *blockCtx) emitTimesWithSlots(n *notice, spec *dateSpec, clocks []clockM
 	}
 	if len(clocks) == 0 {
 		*sessOut = nil
-		if len(acts) > 0 && (n.Effects.Cancelled || n.Effects.Closure) {
-			// whole-activity cancellation: all its slots on those dates
+		if len(acts) > 0 && (n.Effects.Cancelled || n.Effects.Closure) && !slices.Contains(n.Ambiguities, ambTimeUnparsed) {
+			// whole-activity cancellation: all its slots on those dates. Not
+			// when the notice gave a time that was not read: it names some
+			// of them
 			if slots := gatherSlots(acts, spec); len(slots) > 0 {
 				n.Time = &TimeAssoc{Relation: relCovers, Slots: slotLabels(slots)}
 				*sessOut = explode(spec, slots)

@@ -187,13 +187,106 @@ func TestFindSingleEnded(t *testing.T) {
 	}
 	// a time with no plausible reading yields no mention but is still claimed
 	sent := &sentence{src: "The pool is closed until midnight."}
-	if ms := sent.claimSingleEnded(); len(ms) != 0 || len(sent.spans) != 1 || sent.spans[0] != (span{18, 33, spanSingle}) {
+	if ms := sent.claimSingleEnded(); len(ms) != 0 || len(sent.spans) != 1 || sent.spans[0] != (span{start: 18, end: 33, kind: spanSingle}) {
 		t.Errorf("midnight: mentions %v, spans %v", ms, sent.spans)
 	}
 	// two mentions: each claimed before the next is looked for
 	sent = &sentence{src: "The pool is closed until noon and will close at 8 pm."}
 	if ms := sent.claimSingleEnded(); len(ms) != 2 || !ms[0].OpenStart || !ms[1].OpenEnd || len(sent.spans) != 2 {
 		t.Errorf("two mentions: %+v, spans %v", ms, sent.spans)
+	}
+}
+
+// TestSingleEndedAroundDays pins the one reading across a span: a
+// single-ended mention written around a date span of whole days. Around any
+// other date span nothing is read, and the clock stays unread.
+func TestSingleEndedAroundDays(t *testing.T) {
+	const date = "on Thursday, October 15"
+	for _, tc := range []struct {
+		in        string
+		days      bool
+		text      string // the mention's text; "" for no mention
+		first     schema.ClockRange
+		openStart bool
+		endEarly  bool
+		remainder string
+		unread    bool
+	}{
+		{in: "The pool will be closed " + date + " until 3 pm.", days: true,
+			text: "will be closed until 3 pm.", first: schema.ClockRange{Start: 0, End: 15 * 60}, openStart: true,
+			remainder: "The pool will be closed"},
+		{in: "The facility will close " + date + " at 4 pm.", days: true,
+			text: "will close at 4 pm.", first: schema.ClockRange{Start: 16 * 60, End: 1440},
+			remainder: "The facility will close"},
+		{in: "The pool will open " + date + " at 10 am.", days: true,
+			text: "will open at 10 am.", first: schema.ClockRange{Start: 0, End: 10 * 60}, openStart: true,
+			remainder: "The pool will open"},
+		{in: "Public swim will end " + date + " at 6 pm.", days: true,
+			text: "will end at 6 pm.", first: schema.ClockRange{Start: 18 * 60, End: 1440}, endEarly: true,
+			remainder: "Public swim"},
+		// the mention in one segment is read there, not around the date
+		{in: "The pool is closed until 3 pm " + date + ".", days: true,
+			text: "closed until 3 pm", first: schema.ClockRange{Start: 0, End: 15 * 60}, openStart: true,
+			remainder: "The pool is closed."},
+		// not whole days: a range, an open end, a date with a clock of its own
+		{in: "The pool will be closed " + date + " until 3 pm.", remainder: "The pool will be closed until 3 pm.", unread: true},
+		// the keyword has to end at the date
+		{in: "The pool is closed for maintenance " + date + " until 3 pm.", days: true,
+			remainder: "The pool is closed for maintenance until 3 pm.", unread: true},
+	} {
+		t.Run(tc.in, func(t *testing.T) {
+			sent := &sentence{src: tc.in}
+			at := strings.Index(tc.in, date)
+			sent.claim(span{start: at, end: at + len(date), kind: spanDate, days: tc.days})
+			ms := sent.claimSingleEnded()
+			switch {
+			case tc.text == "" && len(ms) != 0:
+				t.Fatalf("mentions = %+v, want none", ms)
+			case tc.text != "" && len(ms) != 1:
+				t.Fatalf("mentions = %+v, want %q", ms, tc.text)
+			case tc.text != "":
+				m := ms[0]
+				if m.Text != tc.text || m.Cands[0] != tc.first || m.OpenStart != tc.openStart || m.OpenEnd != !tc.openStart || m.EndEarly != tc.endEarly {
+					t.Errorf("got %+v, want text=%q first=%v openStart=%v endEarly=%v", m, tc.text, tc.first, tc.openStart, tc.endEarly)
+				}
+			}
+			if got := sent.remainder(); got != tc.remainder {
+				t.Errorf("remainder = %q, want %q", got, tc.remainder)
+			}
+			if got := sent.unreadClock(); got != tc.unread {
+				t.Errorf("unreadClock = %v, want %v", got, tc.unread)
+			}
+		})
+	}
+}
+
+// TestUnreadClock pins what counts as a clock time the finders left: it
+// needs minutes, a meridiem, noon or midnight, outside every span.
+func TestUnreadClock(t *testing.T) {
+	for in, want := range map[string]bool{
+		"Lane swim, 3:30 pm, cancelled":                                true,
+		"Roller skating, 6:15 and 7:20 pm, cancelled":                  true,
+		"Lane swim at 7 and 8 pm, cancelled":                           true,
+		"Aquafit, noon, cancelled":                                     true,
+		"The main pool is closed today until 12:30 pm":                 true,
+		"The facility will close at 4:30 pm and reopen at noon":        true,
+		"Public Swim now 12:30":                                        true,
+		"Lane swim, 3:30 to 4:30 pm, cancelled":                        false,
+		"Public swim, 1 to 3 pm, 25m pool only":                        false,
+		"The pool is closed until noon.":                               false,
+		"The hot tub and steam room will close at 7:30 pm.":            false,
+		"Pick-up hockey 50+, cancelled":                                false,
+		"Squash courts 3 and 4 are closed until further notice.":       false,
+		"Volleyball family - (8 to 14 years old with guardian), added": false,
+		"All afternoon programs are cancelled.":                        false,
+		"December 13 and 14":                                           false,
+	} {
+		sent := &sentence{src: in}
+		sent.claimClockRanges()
+		sent.claimSingleEnded()
+		if got := sent.unreadClock(); got != want {
+			t.Errorf("unreadClock(%q) = %v, want %v (remainder %q)", in, got, want, sent.remainder())
+		}
 	}
 }
 

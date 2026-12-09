@@ -153,10 +153,10 @@ func TestBareOnlyClaimsNoActivity(t *testing.T) {
 // segment.
 func TestSegments(t *testing.T) {
 	sent := &sentence{src: "abcdefghij"}
-	sent.claim(span{6, 8, spanClock})
-	sent.claim(span{3, 6, spanDate})
-	sent.claim(span{9, 9, spanSingle}) // empty: nothing
-	if want := []span{{3, 6, spanDate}, {6, 8, spanClock}}; !slices.Equal(sent.spans, want) {
+	sent.claim(span{start: 6, end: 8, kind: spanClock})
+	sent.claim(span{start: 3, end: 6, kind: spanDate})
+	sent.claim(span{start: 9, end: 9, kind: spanSingle}) // empty: nothing
+	if want := []span{{start: 3, end: 6, kind: spanDate}, {start: 6, end: 8, kind: spanClock}}; !slices.Equal(sent.spans, want) {
 		t.Errorf("spans = %v, want %v", sent.spans, want)
 	}
 	if want := []span{{start: 0, end: 3}, {start: 8, end: 10}}; !slices.Equal(sent.segments(), want) {

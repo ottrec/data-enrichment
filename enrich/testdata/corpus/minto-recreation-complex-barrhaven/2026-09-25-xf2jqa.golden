@@ -33,7 +33,7 @@
     dates: 2026-09-30 Wed
     match: NONE
     phrase: "Noon 1 pm"
-    ambiguities: freeform-item
+    ambiguities: freeform-item time-unparsed
     at: facility
 - IGNORED date-context "October 1, 2, 3, 4, 16, and 26"
     at: group "Drop-in schedule - gymnasium sports"

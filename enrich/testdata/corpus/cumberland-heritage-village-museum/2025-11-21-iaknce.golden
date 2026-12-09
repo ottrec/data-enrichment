@@ -21,5 +21,5 @@
     time: "4 pm to 9 pm" 16:00-21:00 unchecked
     match: NONE
     phrase: "(final entry by 8 pm)"
-    ambiguities: freeform-item
+    ambiguities: freeform-item time-unparsed
     at: facility

@@ -40,10 +40,10 @@ Tooling (from the module root, needs `/tmp/ottrec-data.db`):
   paired by hover, stats at the top.
 - `go run ./cmd/check-coverage`: verifies every word of source text is
   accounted for by an output object (the total-accounting guarantee).
-- `go run ./cmd/dump-residue > notes/residue.txt`: the unique items the
-  parser couldn't fully resolve (the LLM/manual second-pass candidate set),
-  deduplicated and grouped by failure category. [residue.txt](residue.txt)
-  is a checked-in snapshot over the full history.
+- `go run ./cmd/dump-residue`: the unique items the parser couldn't fully
+  resolve (the LLM/manual second-pass candidate set), deduplicated and
+  grouped by failure category, to stdout; `-since 2026-10-01` keeps it to
+  the versions from that date on.
 - `go run ./cmd/dump-special` (existing): raw line dump for `sort | uniq -c`.
 - `go run ./cmd/dump-context [-versions n] [-blocks]`: whole blocks
   (newline-escaped) with facility/group/schedule/activity/time context;

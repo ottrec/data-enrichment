@@ -1,25 +1,25 @@
 # golden corpus summary
 
-2515 fixtures, 20448 objects
+2517 fixtures, 20456 objects
 
 ## kind
 
-  10158 ignored
+  10159 ignored
     784 ignored/boilerplate
-   6927 ignored/date-context
+   6928 ignored/date-context
    1688 ignored/duplicate
     723 ignored/heading
      12 ignored/service-desk
      24 ignored/supplementary
-  10174 notice
+  10181 notice
     116 unparsed
     116 unparsed/freeform
 
 ## effect
 
     250 added
-   3162 cancelled
-   3103 closure
+   3166 cancelled
+   3107 closure
    1227 modified-hours
     190 restriction
     204 seasonal-hours
@@ -28,22 +28,22 @@
 
 ## match
 
-   2338 exact
-    681 fuzzy
+   2339 exact
+    683 fuzzy
     133 multiple
     628 none
     116 normalized
      61 novel
-   5434 scope_phrase
+   5438 scope_phrase
 
 ## relation
 
-   1323 covers
-   2008 exact
+   1322 covers
+   2009 exact
     136 none
     327 novel
      84 overlaps
-   1649 unchecked
+   1651 unchecked
     323 within
 
 ## marker
@@ -68,10 +68,11 @@
      35 hours-context-unknown
      41 matched-other-group
       3 meridiem-ambiguous
-   2338 meridiem-inferred
+   2339 meridiem-inferred
      92 no-slot-overlap
     106 possible-activity-time
       8 skating-widened-to-window
+     10 time-unparsed
     178 weekday-mismatch
 
 ## silent-marker: 7
@@ -86,7 +87,7 @@ A marker the parser can emit (enrich.Markers) that occurs nowhere in the golden 
 - date-year-unconfirmed
 - no-subject
 
-## undated-effect: 36
+## undated-effect: 37
 
 A notice that cancels, closes or adds with no date, which applies on every day it is posted.
 
@@ -102,6 +103,8 @@ A notice that cancels, closes or adds with no date, which applies on every day i
     brewer-pool-and-arena/2026-05-20-bg7cbg
 - CARDELREC Recreation Complex Goulbourn: "The therapuetic pool is closed." (closure)
     cardelrec-recreation-complex-goulbourn/2026-03-17-fk3yd6
+- Canterbury Recreation Complex: "The pool is closed today until 12:30 pm." (closure)
+    invented/clock-around-date
 - Cumberland Heritage Village Museum: "The museum is closed to daily visitors for the winter season, except for programs and special events. The museum will reopen to visitors in May 2026." (closure)
     cumberland-heritage-village-museum/2025-12-22-hwq7hx and 1 more
 - Cumberland Heritage Village Museum: "The museum is closed to daily visitors from mid-October through mid-May except for programs and special events, which are offered year-round." (closure)

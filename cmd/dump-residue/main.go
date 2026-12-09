@@ -3,7 +3,7 @@
 // candidate set for an LLM (or manual) residue pass. Items are deduplicated
 // by text and grouped by failure category.
 //
-//	go run ./cmd/dump-residue [-versions 0] [-since 2026-08-01] > notes/residue.txt
+//	go run ./cmd/dump-residue [-versions 0] [-since 2026-08-01] > residue.txt
 package main
 
 import (

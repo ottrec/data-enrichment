@@ -38,7 +38,9 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   never rewritten; a finder runs over each unclaimed segment on its own
   (`segments()`), so a pattern with `\s+` in it cannot match across a
   claimed span, and `claim` only records the span and keeps the list
-  sorted (an empty span is dropped; nothing can overlap). `masked()` is
+  sorted (an empty span is dropped; nothing can overlap). The one reading
+  across a span is a single-ended mention around a date span of whole
+  days (`span.days`, clock.go). `masked()` is
   the source with the claimed spans blanked to spaces, offsets kept, which
   the sentence-level patterns read. `remainder()` is the masked text with its blanks closed up
   (`clauseText`: runs of spaces become one, a space before a period or a
@@ -110,6 +112,16 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   over the unclaimed segments, the first match claimed, then again on what
   is left, so a mention is found once and no pattern reads across a span; a
   mention with no plausible reading is claimed and yields nothing).
+  `bridgedSingleEnded` is the exception: after a pattern's segments, the
+  pattern reads the segment before and the segment after a date span of
+  whole days as one text, starting in the first and taking its clock from
+  the second ("The pool will be closed on Thursday, October 15 until 3
+  pm" is closed until 3 pm on the 15th; "will close on Friday, June 12 at
+  4 pm"). Whole days are enumerated dates and nothing else
+  (`dateSpec.wholeDays`): around a range, an open end or a date with a
+  clock of its own nothing is read. `unreadClock` reports a clock time
+  (minutes, a meridiem, noon or midnight) left in an unclaimed segment
+  after the finders, which `processSentence` marks `time-unparsed`.
   `singleEndedMention` builds the mention for a clock on one side of the
   day, and the date grammar uses it for the clocks on a range's ends.
   A match needs a meridiem/noon/midnight/colon on at least one
@@ -119,7 +131,8 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   "between" that introduced it, so the preposition goes with its object;
   the mention's text is the range alone. "and" joins a range only after
   "between" ("between 7:30 and 10:30 am"; "Lane swim at 7 and 8 pm" is two
-  times, not a range). `onlyClocks` is the walk's test for a line that is
+  times, not a range, and no finder reads a start time alone, so it is
+  `time-unparsed`). `onlyClocks` is the walk's test for a line that is
   nothing but clock ranges, prepositions included ("from 8 to 9 am").
 - `match.go` — `groupMatcher` (one per schedule group; actEntry per
   normalized activity name with folded spellings + token sets from label and
@@ -190,6 +203,8 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   head date context is never overridden ("...and return to regular hours
   Friday, June 12" under "Thursday, June 11" is about the 11th)
   → `claimClockRanges` and `claimSingleEnded` over the unclaimed segments,
+  then `time-unparsed` when a clock time is left in one ("Lane swim, 3:30
+  pm, cancelled"),
   after which the sentence-level patterns read the sentence with the date
   blanked and the subject and clause rules read `remainder()` → subjectClosedRe ("X is closed", skipped for "all "
   prefixes; the subject resolved by `resolveClosureSubject` in the closure
@@ -224,7 +239,9 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   notice per clock mention; picks the best-relating meridiem candidate;
   `emit` takes the spec the notice is dated by, and a range with a clock on
   an end is emitted in its `pieces()`, each end day with its own clock and
-  the days between with the sentence's clocks).
+  the days between with the sentence's clocks; with no clock a cancellation
+  or closure takes every slot of the activity on the dates, except under
+  `time-unparsed`, where the notice gave a time that was not read).
   The word lists here (`genericFacility`, `amenityCore`,
   `amenityQualifier`, `partGenericTokens`) follow text.go's rule: an entry
   needs a row in `vocabRows`.
@@ -387,7 +404,11 @@ clocks (completed through the date contexts, four exact cancellations), a
 statement over date heads over items of their own (the head stays
 `head-unparsed`, the items resolve on their own), a date over a statement
 over clocks, and a statement over mixed children (a bare date, a date and
-clock, an item of its own).
+clock, an item of its own). Two more are not layouts but sentences, on
+Canterbury's schedule: `clock-around-date` (a closure until a clock and a
+closing at a clock written around a single date, the same after a range,
+and "closed today until 12:30 pm") and `start-time-only` (cancellations
+naming a session by its start time, beside one with a range).
 
 The `li/*` stats count what `flatten` found: `li/leaf` (a leaf `<li>` that
 is an item of its own), `li/leaf-date-line`, `li/date-head`,
@@ -427,7 +448,11 @@ above, `TestNearestStmt` the chain, `TestCompleteHead` the notices.
    year more than 183 days from the anchor does not confirm it:
    `date-year-unconfirmed` (a typo'd weekday or a notice left up reads the
    same). Undated years get the marker past 210 days.
-7. The consumer's side: a marker costs what its `markerPolicy` row says,
+7. A clock time in a sentence is read or the notice is marked
+   `time-unparsed`: a time the parser did not read still bounds what the
+   city said, so the notice never takes the whole day or the activity's
+   every session in its place.
+8. The consumer's side: a marker costs what its `markerPolicy` row says,
    and a marker with no row is warn, so a marker from a newer parser can
    never strike or add.
 
@@ -455,6 +480,7 @@ markers applies):
 | --- | --- | --- |
 | `meridiem-inferred` | missing am/pm, the only reading or the one a slot confirms | stated |
 | `meridiem-ambiguous` | several readings fit, no slot decides | warn |
+| `time-unparsed` | a clock time no finder read: a start time alone ("Lane swim, 3:30 pm, cancelled", "6:15 and 7:20 pm"), a clock after a date range, a reopening time | warn; the notice is placed on no session |
 | `date-month-only` | an end given as a month, taken as its last day | stated; `monthOnlyEnd` keeps a scope cancellation from striking inside that month; `Item.EndInexact` |
 | `date-end-unstated` | a start with no end found; the open end is the parser's, not the city's | likely; `Item.EndInexact` |
 | `date-outside-schedule` | no schedule listing the activity covers the date | stated (never reaches a strike; an add is expected there) |
@@ -481,7 +507,7 @@ markers applies):
 every corpus instance reads correctly and both are deterministic; rated
 likely they would move 356 more session-days off the strike (c.md's replay).
 `weekday-mismatch` stays likely because it cannot tell a typo from a stale
-year. The warn rows other than `meridiem-ambiguous` and
+year. The warn rows other than `meridiem-ambiguous`, `time-unparsed` and
 `added-time-already-scheduled` never reach a strike or an add; they record
 what the marker means.
 
@@ -631,6 +657,27 @@ the parser saw; `cmd/report` renders one version as HTML.
   over three clocks and "Noon 1 pm") matched no rung at all. The completion
   rule under "The list walk" replaced it.
 
+- A time the finders did not read was dropped, and the notice applied
+  without it. "Lane Swim, 3:30 pm, cancelled" left "3:30 pm" in the
+  subject, the subject still matched the row by its tokens, and with no
+  clock the cancellation took every Lane Swim session of the day, struck
+  by /today with no marker. The parser before the rework did the same; the
+  city wrote almost none until October 2026 (Sawmill Creek's "Strength
+  and balance - older adult, 11:30 am, cancelled", Lansdowne's "Roller
+  skating, 6:15 and 7:20 pm, cancelled", both right only because the row
+  had no other session that day). 7f29965 moved "X and Y pm" into the same
+  hole by no longer reading it as a range. `time-unparsed` closes it: the
+  sentence is marked and takes no session.
+- The per-segment finders lost a clock written after a date. "The women's
+  changeroom will be closed on Thursday, October 15 until 3 pm." has the
+  date between "closed" and "until 3 pm", so `closedUntilRe` matched in
+  neither segment and the closure was the whole day; the string rewrites
+  before 0ca588a read it by cutting the date out, which is also what read
+  Canterbury's range wrongly. A single-ended pattern now reads around a
+  span of whole days and no other (`bridgedSingleEnded`), and a clock left
+  after any other date is `time-unparsed`. The corpus had no instance on
+  September 30; the first came two weeks later.
+
 ## Next steps
 
 The implementation queue from the structural review (approaches.md
@@ -668,6 +715,29 @@ listing is wanted gone); C2 (if a second consumer appears); the
 `weekday-mismatch` split into typo and stale year (when drift appears in
 O3's far-date list). The LLM residue pass (approach C in approaches.md)
 stays on hold.
+
+After the queue, from the first run over versions later than the golden
+corpus (October to December 2026, 134 versions):
+
+- A reader for start times. `time-unparsed` turns "Strength and balance -
+  older adult, 11:30 am, cancelled" and "Roller skating, 6:15 and 7:20 pm,
+  cancelled" from strikes into warnings. A start time equal to the start
+  of exactly one slot of the matched activity on the date names that
+  session; the open points are the meridiem a time shares with the next
+  one, "8:30 and 9:30 am" against a slot of 8:30 to 9:30 (Pinecrest wrote
+  "and" for "to"), and what the object's time says when the end comes
+  from the schedule.
+- `cmd/mkcorpus` and `-update` for those versions, then the vocabulary
+  rows: b63449c deleted `washrooms` from `amenityCore` with no phrase in
+  the corpus, and Ron Kolbus posted "Outdoor washrooms are closed for the
+  season." in October (`activity-unmatched` where it was an amenity).
+- The residue of those versions: Walter Baker's PD Day head over "Friday,
+  November 27, 8:30 to 10 am, added" (`no-subject`: the child has a
+  keyword, so it does not complete the head), Tom Brown's "Closed 6 am to
+  4 pm daily due to maintenance, all daytime programs cancelled" under
+  "December 14 until approximately February 1", Kanata's "All aquafit
+  classes cancelled.", and a date with no space before its clock
+  ("December 23,1:30 to 8:15 pm").
 
 Done since the first corpus run (verified against the full corpus, not
 fixtures): single-ended times ("closed until noon" OpenStart, "will end at

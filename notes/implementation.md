@@ -97,7 +97,10 @@ since they are deterministic; anything ambiguous stays higher up.
    the affected part of the day (TimeAssoc OpenStart/OpenEnd; "will end at"
    also sets TimeChange). The finders return spans over the sentence and
    never rewrite it, and each runs over the unclaimed segments of the
-   sentence, so no pattern reads across a claimed span.
+   sentence, so no pattern reads across a claimed span; the exception is a
+   single-ended mention around a date of whole days ("closed on Thursday,
+   October 15 until 3 pm"). A clock time left unread after the finders
+   marks the notice `time-unparsed`, and it takes no session.
 5. **Items** (`item.go`): multi-sentence items split at sentence boundaries
    and parse per sentence (sibling freeform sentences don't add redundant
    unparsed records). A sentence is a `sentence` (`sentence.go`): the

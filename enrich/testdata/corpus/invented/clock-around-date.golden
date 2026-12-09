@@ -1,0 +1,31 @@
+== Canterbury Recreation Complex special_hours
+- NOTICE "The pool will be closed on Thursday, October 1 until 3 pm and all programs are cancelled."
+    date text: "on Thursday, October 1"
+    dates: 2026-10-01 Thu
+    time: "will be closed until 3 pm" 00:00-15:00 open-start unchecked
+    effects: cancelled, closure
+    match: SCOPE_PHRASE
+    phrase: "pool"
+    amenity: "pool"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "The facility will close on Friday, October 2 at 4 pm."
+    date text: "on Friday, October 2"
+    dates: 2026-10-02 Fri
+    time: "will close at 4 pm." 16:00-24:00 open-end unchecked
+    effects: closure
+    match: SCOPE_PHRASE
+    at: facility
+- NOTICE "The pool is closed from Monday, October 5 to Wednesday, October 7 until 3 pm."
+    date text: "from Monday, October 5 to Wednesday, October 7"
+    dates: 2026-10-05 Mon to 2026-10-07 Wed
+    effects: closure
+    match: SCOPE_PHRASE
+    phrase: "pool"
+    ambiguities: time-unparsed
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "The pool is closed today until 12:30 pm."
+    effects: closure
+    match: SCOPE_PHRASE
+    phrase: "pool"
+    ambiguities: time-unparsed
+    at: group "Drop-in schedule - swim and aquafitness"
