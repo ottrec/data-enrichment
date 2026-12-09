@@ -101,13 +101,15 @@ func (d dateSpec) allDates(max int) []time.Time {
 		return d.Dates
 	}
 	if !d.From.IsZero() && !d.To.IsZero() {
-		n := int(d.To.Sub(d.From)/(24*time.Hour)) + 1
-		if n <= 0 || n > max {
-			return nil
-		}
-		out := make([]time.Time, n)
-		for i := range out {
-			out[i] = d.From.AddDate(0, 0, i)
+		// stepped by calendar day: the days of a range are not 24 hours
+		// each, and a count of hours loses the last day of a range across
+		// the start of daylight saving time
+		var out []time.Time
+		for t := d.From; !t.After(d.To); t = t.AddDate(0, 0, 1) {
+			if len(out) == max {
+				return nil
+			}
+			out = append(out, t)
 		}
 		return out
 	}

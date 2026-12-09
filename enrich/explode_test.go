@@ -60,3 +60,42 @@ func TestExplode(t *testing.T) {
 		t.Errorf("range past maxEnumDays: got %d sessions", len(got))
 	}
 }
+
+// TestDaysAcrossDST pins the days of a range across a clock change. March
+// 8, 2026 is 23 hours long, and the count of days was the hours between the
+// ends over 24: "March 2 to 15" had 13 days and no March 15, so a
+// cancellation over the range left its last day's sessions out.
+func TestDaysAcrossDST(t *testing.T) {
+	d := func(y int, m time.Month, day int) time.Time { return time.Date(y, m, day, 0, 0, 0, 0, ottrecidx.TZ) }
+	for _, tc := range []struct {
+		from, to time.Time
+		n        int
+	}{
+		{d(2026, 3, 2), d(2026, 3, 15), 14},   // across the start of DST
+		{d(2026, 3, 8), d(2026, 3, 9), 2},     // from the short day
+		{d(2026, 3, 7), d(2026, 3, 8), 2},     // to it
+		{d(2026, 10, 26), d(2026, 11, 8), 14}, // across its end
+		{d(2026, 1, 5), d(2026, 3, 13), 68},
+		{d(2026, 3, 8), d(2026, 3, 8), 1},
+		{d(2026, 3, 9), d(2026, 3, 8), 0}, // inverted
+		{d(2026, 1, 1), d(2027, 1, 1), 366},
+		{d(2026, 1, 1), d(2027, 1, 2), 0}, // past maxEnumDays
+	} {
+		spec := dateSpec{From: tc.from, To: tc.to}
+		days := spec.days()
+		if len(days) != tc.n {
+			t.Errorf("%s to %s: %d days, want %d", iso(tc.from), iso(tc.to), len(days), tc.n)
+			continue
+		}
+		if tc.n > 0 && (!days[0].Equal(tc.from) || !days[len(days)-1].Equal(tc.to)) {
+			t.Errorf("%s to %s: got %s to %s", iso(tc.from), iso(tc.to), iso(days[0]), iso(days[len(days)-1]))
+		}
+	}
+
+	// the session on the last day of a range across the short day
+	slots := []slotInfo{{r: schema.ClockRange{Start: 540, End: 600}, wd: time.Sunday, hasWd: true, act: "sun"}}
+	spec := &dateSpec{From: d(2026, 3, 2), To: d(2026, 3, 15)}
+	if got, want := sessDays(explode(spec, slots)), []string{"20260308 sun", "20260315 sun"}; !slices.Equal(got, want) {
+		t.Errorf("explode across DST: got %v, want %v", got, want)
+	}
+}

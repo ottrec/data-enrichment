@@ -856,6 +856,17 @@ the parser saw; `cmd/report` renders one version as HTML.
   same clock on an end of a date range stayed in the date's text and the
   end day was whole. The cache has none.
 
+- The days of a range were counted in hours. `allDates` took the time
+  between the ends over 24 hours, plus one, and the day daylight saving
+  time starts is 23 hours long: "March 2 to 15" was 13 days, without March
+  15, and a range from the short day to the next was one day. `explode`
+  and `gatherSlots` enumerate through it, so a cancellation over such a
+  range left its last day's sessions off the notice; the notice's own
+  range was right, so the day still warned. A range across both clock
+  changes (Kanata's October 31 to March 13) comes out even, and no range
+  in the cache with sessions on it crosses the one in March alone. The
+  days are stepped by calendar day now (`TestDaysAcrossDST`).
+
 ## Next steps
 
 The implementation queue from the structural review (approaches.md
@@ -944,6 +955,7 @@ fixed. Same form; "corpus" is the 631-version full run.
 | a meridiem two slots fit | a reading the slots confirm no better than another is `meridiem-ambiguous`; `invented/meridiem-tie` | empty | |
 | the facility sentence | `facilityRe` takes the closure word right after the facility and its verb; `facilityOpensRe` needs a clock; `invented/facility-sentences` | empty | |
 | a single-ended time with no reading | `claimSingleEnded` reports it and `edgeClock`'s caller marks the spec: `time-unparsed`; `invented/clock-no-reading` | empty | |
+| the days of a range | `allDates` steps by calendar day; `TestDaysAcrossDST` | empty | |
 
 Done since the first corpus run (verified against the full corpus, not
 fixtures): single-ended times ("closed until noon" OpenStart, "will end at
