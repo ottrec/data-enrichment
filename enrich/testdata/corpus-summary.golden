@@ -1,24 +1,24 @@
 # golden corpus summary
 
-2791 fixtures, 23237 objects
+2791 fixtures, 23251 objects
 
 ## kind
 
-  11774 ignored
+  11780 ignored
     787 ignored/boilerplate
-   7954 ignored/date-context
-   2214 ignored/duplicate
+   7956 ignored/date-context
+   2218 ignored/duplicate
     783 ignored/heading
      12 ignored/service-desk
      24 ignored/supplementary
-  11347 notice
+  11355 notice
     116 unparsed
     116 unparsed/freeform
 
 ## effect
 
     286 added
-   3705 cancelled
+   3713 cancelled
    3372 closure
    1298 modified-hours
     236 restriction
@@ -28,10 +28,10 @@
 
 ## match
 
-   2957 exact
-    832 fuzzy
+   2981 exact
+    824 fuzzy
     145 multiple
-    779 none
+    775 none
     122 normalized
      61 novel
    5974 scope_phrase
@@ -39,7 +39,7 @@
 ## relation
 
    1637 covers
-   2597 exact
+   2623 exact
     159 none
     357 novel
      93 overlaps
@@ -50,9 +50,9 @@
 
     145 activity-multiple-candidates
      27 activity-narrowed-to-amenity
-    250 activity-time-disambiguated
+    251 activity-time-disambiguated
      26 activity-typo-match
-      9 activity-unmatched
+      5 activity-unmatched
       9 added-time-already-scheduled
      52 class-title-partial
       4 class-unmatched
@@ -69,12 +69,13 @@
      41 hours-context-unknown
      47 matched-other-group
       5 meridiem-ambiguous
-   2929 meridiem-inferred
+   2936 meridiem-inferred
     111 no-slot-overlap
      28 no-subject
     118 possible-activity-time
       8 skating-widened-to-window
-     25 time-unparsed
+     26 time-start-only
+     11 time-unparsed
     193 weekday-mismatch
 
 ## silent-marker: 7

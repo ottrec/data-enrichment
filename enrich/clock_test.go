@@ -2,6 +2,7 @@ package enrich
 
 import (
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -286,6 +287,51 @@ func TestUnreadClock(t *testing.T) {
 		sent.claimSingleEnded()
 		if got := sent.unreadClock(); got != want {
 			t.Errorf("unreadClock(%q) = %v, want %v (remainder %q)", in, got, want, sent.remainder())
+		}
+	}
+}
+
+// TestStartTimes pins what claimStartTimes takes: a comma clause after the
+// subject that is nothing but clock times, each with its readings, and the
+// clause out of the remainder. A time written any other way is left for
+// unreadClock.
+func TestStartTimes(t *testing.T) {
+	for _, tc := range []struct {
+		in        string
+		want      string // "text=minutes|minutes", space separated; "" for none
+		remainder string
+	}{
+		{"Lane swim, 3:30 pm, cancelled", "3:30 pm=930", "Lane swim,, cancelled"},
+		{"Roller skating, 6:15 and 7:20 pm, cancelled", "6:15=375|1095 7:20 pm=1160", "Roller skating,, cancelled"},
+		{"Aquafit, 8:30 am and 7:30 pm, cancelled", "8:30 am=510 7:30 pm=1170", "Aquafit,, cancelled"},
+		{"Aquafit - Combo, 8:30 and 9:30 am, cancelled", "8:30=510|1230 9:30 am=570", "Aquafit - Combo,, cancelled"},
+		{"Aquafit, noon, cancelled", "noon=720", "Aquafit,, cancelled"},
+		{"Strength, 9 am.", "9 am=540", "Strength,"},
+		// not a clause of its own, or nothing before it
+		{"Lane swim at 7 and 8 pm, cancelled", "", "Lane swim at 7 and 8 pm, cancelled"},
+		{"3:30 pm, Lane swim, cancelled", "", "3:30 pm, Lane swim, cancelled"},
+		// numbers that are not clock times
+		{"Squash courts 1, 2 and 4, closed", "", "Squash courts 1, 2 and 4, closed"},
+		{"Hockey, 50+, cancelled", "", "Hockey, 50+, cancelled"},
+		// a range is the range finder's
+		{"Public swim, 1 to 3 pm, 25m pool only", "", "Public swim,, 25m pool only"},
+	} {
+		sent := &sentence{src: tc.in}
+		sent.claimClockRanges()
+		sent.claimSingleEnded()
+		var got []string
+		for _, m := range sent.claimStartTimes() {
+			var cs []string
+			for _, c := range m.Cands {
+				cs = append(cs, strconv.Itoa(c))
+			}
+			got = append(got, m.Text+"="+strings.Join(cs, "|"))
+		}
+		if g := strings.Join(got, " "); g != tc.want {
+			t.Errorf("claimStartTimes(%q) = %q, want %q", tc.in, g, tc.want)
+		}
+		if r := sent.remainder(); r != tc.remainder {
+			t.Errorf("remainder(%q) = %q, want %q", tc.in, r, tc.remainder)
 		}
 	}
 }

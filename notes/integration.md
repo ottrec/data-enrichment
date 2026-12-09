@@ -223,6 +223,13 @@ with a go.mod bump:
   applies on its dates, where each was undated and raised the group's
   changes warning on every day. Rated stated, the marker would strike
   those sessions; every instance in the cache reads correctly.
+- `time-start-only` (stated; no API or schema change). A cancellation
+  naming a session by its start time strikes that session again: "Roller
+  skating, 6:15 and 7:20 pm, cancelled", "Strength and balance - older
+  adult, 11:30 am, cancelled", "Aquafit - Combo, 8:30 and 9:30 am,
+  cancelled". The object's `time` is the slot's range and `time.text` the
+  time as written, so a consumer showing the text shows "3:30 pm", not a
+  range the city did not write.
 
 ## Open decisions
 

@@ -303,10 +303,15 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 			n.Effects.TimeChange = true
 		}
 	}
-	// a clock time left over bounds the notice and was not read ("Lane swim,
-	// 3:30 pm, cancelled" names one session of the day's four), so the
+	// a clause of start times ("Lane swim, 3:30 pm, cancelled") names
+	// sessions, which only the matched activity's slots can resolve; until
+	// then it is an unread time like any other
+	starts := sent.claimStartTimes()
+	// a clock time left over bounds the notice and was not read ("Lane swim
+	// at 3:30 pm cancelled" names one session of the day's four), so the
 	// notice is marked and does not take the activity's whole day
-	if sent.unreadClock() {
+	unread := sent.unreadClock()
+	if unread || len(starts) > 0 {
 		n.Ambiguities = append(n.Ambiguities, ambTimeUnparsed)
 	}
 
@@ -690,6 +695,23 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 				acts = wide
 				n.Scope.Activities = actNames(acts)
 				n.Ambiguities = append(n.Ambiguities, ambSkateWidened)
+			}
+		}
+		// sessions named by their start times, once the activity is known:
+		// each time is the start of exactly one slot on the dates, or the
+		// times stay unread. After the widening, which is for a window.
+		if len(starts) > 0 && !unread {
+			if named, narrowed, ok := sessionsByStart(starts, acts, spec, n.Scope.MatchQuality == matchMultiple); ok {
+				if narrowed != nil {
+					acts = narrowed
+					n.Scope.Activities = actNames(acts)
+					n.Scope.MatchQuality = matchFuzzy
+					n.Ambiguities = slices.DeleteFunc(n.Ambiguities, func(s string) bool { return s == ambActivityMultiple })
+					n.Ambiguities = append(n.Ambiguities, ambTimeDisambiguated)
+				}
+				clocks = append(clocks, named...)
+				n.Ambiguities = slices.DeleteFunc(n.Ambiguities, func(s string) bool { return s == ambTimeUnparsed })
+				n.Ambiguities = append(n.Ambiguities, ambTimeStartOnly)
 			}
 		}
 	}
@@ -1532,6 +1554,49 @@ func (b *blockCtx) maybeDisambiguate(n *notice, spec *dateSpec, clocks []clockMe
 	return acts
 }
 
+// sessionsByStart resolves start times to the sessions they name: for each
+// time, the one clock range among the activities' slots on the notice's
+// dates that starts at one of its readings, as a mention of that range.
+// ok is false, and nothing is resolved, when the dates cannot be enumerated
+// or a time is the start of no slot or of slots with different ends. With
+// multiple, acts are the candidates of an ambiguous match, and the times
+// resolve only when they do for exactly one of them, which is returned as
+// narrowed (the same deterministic exception as maybeDisambiguate).
+func sessionsByStart(starts []startMention, acts []*actEntry, spec *dateSpec, multiple bool) (named []clockMention, narrowed []*actEntry, ok bool) {
+	if len(acts) == 0 || spec == nil || len(spec.days()) == 0 {
+		return nil, nil, false
+	}
+	if multiple {
+		var hit *actEntry
+		for _, e := range acts {
+			if cms, _, ok := sessionsByStart(starts, []*actEntry{e}, spec, false); ok {
+				if hit != nil {
+					return nil, nil, false
+				}
+				hit, named = e, cms
+			}
+		}
+		if hit == nil {
+			return nil, nil, false
+		}
+		return named, []*actEntry{hit}, true
+	}
+	slots := gatherSlots(acts, spec)
+	for _, sm := range starts {
+		var found []schema.ClockRange
+		for _, s := range slots {
+			if slices.Contains(sm.Cands, int(s.r.Start)) && !slices.Contains(found, s.r) {
+				found = append(found, s.r)
+			}
+		}
+		if len(found) != 1 {
+			return nil, nil, false
+		}
+		named = append(named, clockMention{Text: sm.Text, Cands: found, Inferred: sm.Inferred, StartOnly: true})
+	}
+	return named, nil, true
+}
+
 // emitTimes emits the notice once per clock mention (or once with none),
 // without slot validation (no activity scope).
 func (b *blockCtx) emitTimes(n *notice, spec *dateSpec, clocks []clockMention, sessOut *[]sessKey, emit func(*dateSpec)) {
@@ -1609,6 +1674,10 @@ func (b *blockCtx) emitTimesWithSlots(n *notice, spec *dateSpec, clocks []clockM
 				if r, t := clockRelation(c, slots); relRank(r) > relRank(rel) {
 					best, rel, touched = c, r, t
 				}
+			}
+			if cm.StartOnly {
+				// the named session, not what its range overlaps
+				touched = slices.DeleteFunc(touched, func(s slotInfo) bool { return s.r != best })
 			}
 		}
 		if cm.Inferred {

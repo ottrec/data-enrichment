@@ -4,12 +4,23 @@
 - NOTICE "Roller skating, 6:15 and 7:20 pm, cancelled"
     date text: "December 8 and 15"
     dates: 2026-12-08 Tue 2026-12-15 Tue
+    time: "6:15" 18:15-19:15 exact [Tuesday 6:15 - 7:15pm]
     effects: cancelled
-    match: FUZZY
-    phrase: "Roller skating, 6:15 and 7:20 pm"
-    ambiguities: time-unparsed
+    match: EXACT
+    phrase: "Roller skating"
+    ambiguities: meridiem-inferred time-start-only
     sources: schedule_changes special_hours
-    at: group "Lansdowne Park Skating Court" activity "Roller skating"
+    at: group "Lansdowne Park Skating Court" activity "Roller skating" sessions 2026-12-08 Tue 18:15-19:15, 2026-12-15 Tue 18:15-19:15
+- NOTICE "Roller skating, 6:15 and 7:20 pm, cancelled"
+    date text: "December 8 and 15"
+    dates: 2026-12-08 Tue 2026-12-15 Tue
+    time: "7:20 pm" 19:20-20:20 exact [Tuesday 7:20 - 8:20pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Roller skating"
+    ambiguities: time-start-only
+    sources: schedule_changes special_hours
+    at: group "Lansdowne Park Skating Court" activity "Roller skating" sessions 2026-12-08 Tue 19:20-20:20, 2026-12-15 Tue 19:20-20:20
 
 == Lansdowne Park special_hours
 - NOTICE "Thursdays: The basketball court closes at 9 pm."
@@ -31,9 +42,20 @@
     section: "Schedule change"
     date text: "December 8 and 15"
     dates: 2026-12-08 Tue 2026-12-15 Tue
-    match: FUZZY
-    phrase: "Roller skating, 6:15 and 7:20 pm"
-    ambiguities: time-unparsed
+    time: "6:15" 18:15-19:15 exact [Tuesday 6:15 - 7:15pm]
+    match: EXACT
+    phrase: "Roller skating"
+    ambiguities: meridiem-inferred time-start-only
+    duplicate of: schedule_changes "Lansdowne Park Skating Court" "Roller skating, 6:15 and 7:20 pm, cancelled"
+    at: facility
+- IGNORED duplicate "Roller skating, 6:15 and 7:20 pm, cancelled"
+    section: "Schedule change"
+    date text: "December 8 and 15"
+    dates: 2026-12-08 Tue 2026-12-15 Tue
+    time: "7:20 pm" 19:20-20:20 exact [Tuesday 7:20 - 8:20pm]
+    match: EXACT
+    phrase: "Roller skating"
+    ambiguities: time-start-only
     duplicate of: schedule_changes "Lansdowne Park Skating Court" "Roller skating, 6:15 and 7:20 pm, cancelled"
     at: facility
 

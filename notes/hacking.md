@@ -140,9 +140,15 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   "between" that introduced it, so the preposition goes with its object;
   the mention's text is the range alone. "and" joins a range only after
   "between" ("between 7:30 and 10:30 am"; "Lane swim at 7 and 8 pm" is two
-  times, not a range, and no finder reads a start time alone, so it is
-  `time-unparsed`). `onlyClocks` is the walk's test for a line that is
-  nothing but clock ranges, prepositions included ("from 8 to 9 am").
+  times, not a range). `claimStartTimes` takes a comma clause after the
+  subject that is nothing but clock times ("Lane swim, 3:30 pm,
+  cancelled", "Roller skating, 6:15 and 7:20 pm, cancelled"; "8:30 and
+  9:30 am" is two starts) as `startMention`s, each with its readings in
+  minutes, both meridiems when it has none; at least one time of the
+  clause is a clock by itself. A start time written any other way ("at 7
+  and 8 pm") is left for `unreadClock`. `onlyClocks` is the walk's test
+  for a line that is nothing but clock ranges, prepositions included
+  ("from 8 to 9 am").
 - `match.go` — `groupMatcher` (one per schedule group; actEntry per
   normalized activity name with folded spellings + token sets from label and
   name). `match`: exact folded string → equal token sets → subset either
@@ -255,7 +261,15 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   an end is emitted in its `pieces()`, each end day with its own clock and
   the days between with the sentence's clocks; with no clock a cancellation
   or closure takes every slot of the activity on the dates, except under
-  `time-unparsed`, where the notice gave a time that was not read).
+  `time-unparsed`, where the notice gave a time that was not read),
+  `sessionsByStart` (start times resolved once the activity is matched:
+  each time is the start of exactly one clock range among the activity's
+  slots on the notice's dates, which becomes a `StartOnly` mention of that
+  range, exact, placed on that slot alone and marked `time-start-only`;
+  one time naming no slot, or slots with different ends, and all of them
+  stay `time-unparsed`; with a multiple match the times resolve only when
+  they do for exactly one candidate, as in `maybeDisambiguate`; it runs
+  after the skate widening, which is for a window).
   The word lists here (`genericFacility`, `amenityCore`,
   `amenityQualifier`, `partGenericTokens`) follow text.go's rule: an entry
   needs a row in `vocabRows`.
@@ -437,7 +451,9 @@ clock, an item of its own). Two more are not layouts but sentences, on
 Canterbury's schedule: `clock-around-date` (a closure until a clock and a
 closing at a clock written around a single date, the same after a range,
 and "closed today until 12:30 pm") and `start-time-only` (cancellations
-naming a session by its start time, beside one with a range).
+naming sessions by their start times, beside one with a range: one time,
+two, a time with no meridiem, a time no slot starts at, a subject with two
+candidates that the time narrows, and one it does not).
 
 The `li/*` stats count what `flatten` found: `li/leaf` (a leaf `<li>` that
 is an item of its own), `li/leaf-date-line`, `li/date-head`,
@@ -481,7 +497,8 @@ above, `TestNearestStmt` the chain, `TestCompleteHead` the notices.
 7. A clock time in a sentence is read or the notice is marked
    `time-unparsed`: a time the parser did not read still bounds what the
    city said, so the notice never takes the whole day or the activity's
-   every session in its place.
+   every session in its place. A start time is read only as the start of
+   exactly one slot of the matched activity on the notice's dates.
 8. The consumer's side: a marker costs what its `markerPolicy` row says,
    and a marker with no row is warn, so a marker from a newer parser can
    never strike or add.
@@ -510,7 +527,8 @@ markers applies):
 | --- | --- | --- |
 | `meridiem-inferred` | missing am/pm, the only reading or the one a slot confirms | stated |
 | `meridiem-ambiguous` | several readings fit, no slot decides | warn |
-| `time-unparsed` | a clock time no finder read: a start time alone ("Lane swim, 3:30 pm, cancelled", "6:15 and 7:20 pm"), a clock after a date range, a reopening time | warn; the notice is placed on no session |
+| `time-unparsed` | a clock time not read: a start time that is the start of no slot, or of no matched activity ("Lane swim, 5 pm, cancelled"), one not in a clause of its own ("at 7 and 8 pm"), a clock after a date range, a reopening time | warn; the notice is placed on no session |
+| `time-start-only` | a session named by its start time ("Lane swim, 3:30 pm, cancelled"): the one slot of the activity starting then on the dates; the object's time is the slot's, its text the time as written | stated |
 | `date-month-only` | an end given as a month, taken as its last day | stated; `monthOnlyEnd` keeps a scope cancellation from striking inside that month; `Item.EndInexact` |
 | `date-end-unstated` | a start with no end found; the open end is the parser's, not the city's | likely; `Item.EndInexact` |
 | `date-end-approximate` | an end the city gave as an estimate ("until approximately February 1"), taken as written | likely; `Item.EndInexact` |
@@ -767,14 +785,6 @@ stays on hold.
 After the queue, from the first run over versions later than the golden
 corpus (October to December 2026, 134 versions):
 
-- A reader for start times. `time-unparsed` turns "Strength and balance -
-  older adult, 11:30 am, cancelled" and "Roller skating, 6:15 and 7:20 pm,
-  cancelled" from strikes into warnings. A start time equal to the start
-  of exactly one slot of the matched activity on the date names that
-  session; the open points are the meridiem a time shares with the next
-  one, "8:30 and 9:30 am" against a slot of 8:30 to 9:30 (Pinecrest wrote
-  "and" for "to"), and what the object's time says when the end comes
-  from the schedule.
 - The residue of those versions: Walter Baker's PD Day head over "Friday,
   November 27, 8:30 to 10 am, added" (`no-subject`: the child has a
   keyword, so it does not complete the head) and Kanata's "All aquafit

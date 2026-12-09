@@ -4,12 +4,13 @@
 - NOTICE "Aquafit, 12:45 pm, cancelled"
     date text: "Thursday, October 15"
     dates: 2026-10-15 Thu
+    time: "12:45 pm" 12:45-13:45 exact [Thursday 12:45 - 1:45pm]
     effects: cancelled
-    match: NONE
-    phrase: "Aquafit, 12:45 pm"
-    ambiguities: activity-unmatched time-unparsed
+    match: FUZZY
+    phrase: "Aquafit"
+    ambiguities: time-start-only
     sources: schedule_changes special_hours
-    at: facility
+    at: group "Drop-in schedule - swim and aquafitness" activity "Aquafit - Combo" sessions 2026-10-15 Thu 12:45-13:45
 
 == Pinecrest Recreation Complex schedule_changes "Drop-in schedule - group fitness"
 - IGNORED date-context "Friday, October 16"
@@ -41,9 +42,10 @@
 - IGNORED duplicate "Aquafit, 12:45 pm, cancelled"
     date text: "Thursday, October 15"
     dates: 2026-10-15 Thu
-    match: NONE
-    phrase: "Aquafit, 12:45 pm"
-    ambiguities: activity-unmatched time-unparsed
+    time: "12:45 pm" 12:45-13:45 exact [Thursday 12:45 - 1:45pm]
+    match: FUZZY
+    phrase: "Aquafit"
+    ambiguities: time-start-only
     duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Aquafit, 12:45 pm, cancelled"
     at: facility
 - IGNORED date-context "Friday, October 16"

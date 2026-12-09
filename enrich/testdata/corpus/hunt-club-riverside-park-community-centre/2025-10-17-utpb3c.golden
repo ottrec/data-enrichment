@@ -4,12 +4,13 @@
 - NOTICE "Stretch and Strength, 9 am, cancelled"
     date text: "Monday, October 20"
     dates: 2025-10-20 Mon
+    time: "9 am" 09:00-10:00 exact [Monday 9:00 - 10:00am]
     effects: cancelled
-    match: MULTIPLE
-    phrase: "Stretch and Strength, 9 am"
-    candidates: "Strength" "Stretch and strength"
-    ambiguities: activity-multiple-candidates time-unparsed
-    at: group "Drop-in schedule - Group fitness"
+    match: EXACT
+    phrase: "Stretch and Strength"
+    ambiguities: time-start-only
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - Group fitness" activity "Stretch and strength" sessions 2025-10-20 Mon 09:00-10:00
 - IGNORED date-context "Saturday, October 25"
     at: group "Drop-in schedule - Group fitness"
 - NOTICE "Cardio and strength, 9 to 10 am, cancelled"
@@ -39,15 +40,15 @@
 == Hunt Club-Riverside Park Community Centre special_hours
 - IGNORED date-context "Monday, October 20"
     at: facility
-- NOTICE "Stretch and Strength, 9 to 10 am, cancelled"
+- IGNORED duplicate "Stretch and Strength, 9 to 10 am, cancelled"
     date text: "Monday, October 20"
     dates: 2025-10-20 Mon
     time: "9 to 10 am" 09:00-10:00 exact [Monday 9:00 - 10:00am]
-    effects: cancelled
     match: EXACT
     phrase: "Stretch and Strength"
     ambiguities: meridiem-inferred
-    at: group "Drop-in schedule - Group fitness" activity "Stretch and strength" sessions 2025-10-20 Mon 09:00-10:00
+    duplicate of: schedule_changes "Drop-in schedule - Group fitness" "Stretch and Strength, 9 am, cancelled"
+    at: facility
 - IGNORED date-context "Saturday, October 25"
     at: facility
 - IGNORED duplicate "All drop-in sports, cancelled"

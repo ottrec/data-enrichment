@@ -13,6 +13,10 @@ const (
 	ambMeridiemInferred  = "meridiem-inferred"  // missing am/pm resolved by context
 	ambMeridiemAmbiguous = "meridiem-ambiguous" // missing am/pm, several readings fit
 	ambTimeUnparsed      = "time-unparsed"      // a clock time no finder read
+	// the notice names a session by its start time alone ("Lane swim, 3:30
+	// pm, cancelled"): the one slot of the activity starting then on the
+	// notice's dates, whose end is the schedule's
+	ambTimeStartOnly = "time-start-only"
 )
 
 const clockTokenPat = `(?:\d{1,2}(?::\d{2})?(?:\s*(?:a\.?m\.?|p\.?m\.?))?|noon|midnight)`
@@ -37,6 +41,9 @@ type clockMention struct {
 	OpenStart bool // "until X": affected from start of day to X
 	OpenEnd   bool // "at/from X on": affected from X to end of day
 	EndEarly  bool // "will end at X": a time change, not a closure
+	// StartOnly marks a session named by its start time: Cands is the one
+	// slot's range and Text the time as written (sessionsByStart)
+	StartOnly bool
 }
 
 // parseClockSide parses one side of a clock range into minutes from midnight
@@ -315,6 +322,72 @@ func (s *sentence) bridgedSingleEnded(re *regexp.Regexp, openStart, endEarly, ke
 		return cm, sps, true
 	}
 	return clockMention{}, nil, false
+}
+
+// startMention is a session named by its start time alone: the time as
+// written and its readings in minutes, both meridiems when it has none.
+type startMention struct {
+	Text     string
+	Cands    []int
+	Inferred bool // no meridiem of its own
+}
+
+var (
+	// startListRe matches a comma clause that is nothing but clock times
+	// ("3:30 pm", "6:15 and 7:20 pm")
+	startListRe  = regexp.MustCompile(`(?i)^\s*` + clockTokenPat + `(?:\s*(?:and|&)\s*` + clockTokenPat + `)*[. ]*$`)
+	clockTokenRe = regexp.MustCompile(`(?i)` + clockTokenPat)
+)
+
+// claimStartTimes finds the comma clauses that are nothing but clock times
+// and claims them: "Lane swim, 3:30 pm, cancelled", "Roller skating, 6:15
+// and 7:20 pm, cancelled". Each time is the start of a session, which the
+// subject's slots resolve (sessionsByStart); "8:30 and 9:30 am" is two
+// starts, not a range. The clause comes after another (the subject), lies
+// in one unclaimed segment, and holds at least one time that is a clock by
+// itself (minutes, a meridiem, noon); a time with no meridiem has both
+// readings. A clause with a time that has no reading is left unclaimed.
+func (s *sentence) claimStartTimes() []startMention {
+	var out []startMention
+	segs := s.segments()
+	for start, first := 0, true; start <= len(s.src); first = false {
+		end := len(s.src)
+		if i := strings.IndexByte(s.src[start:], ','); i >= 0 {
+			end = start + i
+		}
+		a, b := start, end
+		start = end + 1
+		text := s.src[a:b]
+		if first || !startListRe.MatchString(text) || !unreadClockRe.MatchString(text) ||
+			!slices.ContainsFunc(segs, func(g span) bool { return g.start <= a && b <= g.end }) {
+			continue
+		}
+		var ms []startMention
+		for _, loc := range clockTokenRe.FindAllStringIndex(text, -1) {
+			tok := text[loc[0]:loc[1]]
+			v, explicit, ok := parseClockSide(tok)
+			if !ok {
+				ms = nil
+				break
+			}
+			if strings.Count(tok, ".") == 1 {
+				tok = strings.TrimSuffix(tok, ".") // the sentence's period, not "p.m."
+			}
+			m := startMention{Text: strings.Join(strings.Fields(tok), " "), Cands: []int{v}, Inferred: !explicit}
+			if !explicit && v+12*60 < 24*60 {
+				m.Cands = append(m.Cands, v+12*60)
+			}
+			ms = append(ms, m)
+		}
+		if len(ms) == 0 {
+			continue
+		}
+		lead := len(text) - len(strings.TrimLeft(text, " "))
+		trail := len(text) - len(strings.TrimRight(text, " "))
+		s.claim(span{start: a + lead, end: b - trail, kind: spanStart})
+		out = append(out, ms...)
+	}
+	return out
 }
 
 // unreadClockRe matches a clock time by what makes it one: minutes, a

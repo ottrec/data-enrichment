@@ -63,7 +63,7 @@ const (
 var allMarkers = []string{
 	ambDateUnparsed, ambDateGarbled, ambWeekdayMismatch, ambYearUnconfirmed,
 	ambYearAmbiguous, ambDateRangeInvalid, ambDateMonthOnly, ambDateEndUnstated, ambDateEndApprox,
-	ambMeridiemInferred, ambMeridiemAmbiguous, ambTimeUnparsed,
+	ambMeridiemInferred, ambMeridiemAmbiguous, ambTimeUnparsed, ambTimeStartOnly,
 	ambActivityUnmatched, ambActivityMultiple, ambClassUnmatched, ambPartUnmatched,
 	ambNoSlotOverlap, ambAddedScheduled, ambTimeDisambiguated, ambHeadUnparsed,
 	ambDateOnlyItem, ambNoSubject, ambHoursContext, ambPossibleActivityTime,

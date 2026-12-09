@@ -4,19 +4,30 @@
 - NOTICE "Lane Swim, 3:30 pm, cancelled"
     date text: "Thursday, October 1"
     dates: 2026-10-01 Thu
+    time: "3:30 pm" 15:30-16:30 exact [Thursday 3:30 - 4:30pm]
     effects: cancelled
-    match: FUZZY
-    phrase: "Lane Swim, 3:30 pm"
-    ambiguities: time-unparsed
-    at: group "Drop-in schedule - swim and aquafitness" activity "Lane Swim"
+    match: EXACT
+    phrase: "Lane Swim"
+    ambiguities: time-start-only
+    at: group "Drop-in schedule - swim and aquafitness" activity "Lane Swim" sessions 2026-10-01 Thu 15:30-16:30
 - NOTICE "Aquafit, 8:30 am and 7:30 pm, cancelled"
     date text: "Thursday, October 1"
     dates: 2026-10-01 Thu
+    time: "8:30 am" 08:30-09:30 exact [Thursday 8:30 - 9:30am]
     effects: cancelled
-    match: FUZZY
-    phrase: "Aquafit, 8:30 am and 7:30 pm"
-    ambiguities: time-unparsed
-    at: group "Drop-in schedule - swim and aquafitness" activity "Aquafit"
+    match: EXACT
+    phrase: "Aquafit"
+    ambiguities: time-start-only
+    at: group "Drop-in schedule - swim and aquafitness" activity "Aquafit" sessions 2026-10-01 Thu 08:30-09:30
+- NOTICE "Aquafit, 8:30 am and 7:30 pm, cancelled"
+    date text: "Thursday, October 1"
+    dates: 2026-10-01 Thu
+    time: "7:30 pm" 19:30-20:30 exact [Thursday 7:30 - 8:30pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Aquafit"
+    ambiguities: time-start-only
+    at: group "Drop-in schedule - swim and aquafitness" activity "Aquafit" sessions 2026-10-01 Thu 19:30-20:30
 - NOTICE "Leisure Swim, 9:30 to 11 am, cancelled"
     date text: "Thursday, October 1"
     dates: 2026-10-01 Thu
@@ -26,3 +37,51 @@
     phrase: "Leisure Swim"
     ambiguities: meridiem-inferred
     at: group "Drop-in schedule - swim and aquafitness" activity "Leisure Swim" sessions 2026-10-01 Thu 09:30-11:00
+- IGNORED date-context "Thursday, October 8"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Lane Swim, 6:30 and noon, cancelled"
+    date text: "Thursday, October 8"
+    dates: 2026-10-08 Thu
+    time: "6:30" 06:30-07:30 exact [Thursday 6:30 - 7:30am]
+    effects: cancelled
+    match: EXACT
+    phrase: "Lane Swim"
+    ambiguities: meridiem-inferred time-start-only
+    at: group "Drop-in schedule - swim and aquafitness" activity "Lane Swim" sessions 2026-10-08 Thu 06:30-07:30
+- NOTICE "Lane Swim, 6:30 and noon, cancelled"
+    date text: "Thursday, October 8"
+    dates: 2026-10-08 Thu
+    time: "noon" 12:00-13:30 exact [Thursday 12:00 - 1:30pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Lane Swim"
+    ambiguities: time-start-only
+    at: group "Drop-in schedule - swim and aquafitness" activity "Lane Swim" sessions 2026-10-08 Thu 12:00-13:30
+- NOTICE "Lane Swim, 5 pm, cancelled"
+    date text: "Thursday, October 8"
+    dates: 2026-10-08 Thu
+    effects: cancelled
+    match: EXACT
+    phrase: "Lane Swim"
+    ambiguities: time-unparsed
+    at: group "Drop-in schedule - swim and aquafitness" activity "Lane Swim"
+- NOTICE "Swim, 3:30 pm, cancelled"
+    date text: "Thursday, October 8"
+    dates: 2026-10-08 Thu
+    time: "3:30 pm" 15:30-16:30 exact [Thursday 3:30 - 4:30pm]
+    effects: cancelled
+    match: FUZZY
+    phrase: "Swim"
+    ambiguities: activity-time-disambiguated time-start-only
+    at: group "Drop-in schedule - swim and aquafitness" activity "Lane Swim" sessions 2026-10-08 Thu 15:30-16:30
+- IGNORED date-context "October 8 and 10"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Swim, noon, cancelled"
+    date text: "October 8 and 10"
+    dates: 2026-10-08 Thu 2026-10-10 Sat
+    effects: cancelled
+    match: MULTIPLE
+    phrase: "Swim"
+    candidates: "Lane Swim" "Leisure Swim"
+    ambiguities: activity-multiple-candidates time-unparsed
+    at: group "Drop-in schedule - swim and aquafitness"

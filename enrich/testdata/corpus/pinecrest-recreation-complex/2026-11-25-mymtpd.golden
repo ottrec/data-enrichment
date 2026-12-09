@@ -4,19 +4,40 @@
 - NOTICE "Aquafit - Combo, 8:30 and 9:30 am, cancelled"
     date text: "Wednesday, November 25"
     dates: 2026-11-25 Wed
+    time: "8:30" 08:30-09:30 exact [Wednesday 8:30 - 9:30am]
     effects: cancelled
-    match: NONE
-    phrase: "Aquafit - Combo, 8:30 and 9:30 am"
-    ambiguities: activity-unmatched time-unparsed
+    match: EXACT
+    phrase: "Aquafit - Combo"
+    ambiguities: meridiem-inferred time-start-only
     sources: schedule_changes special_hours
-    at: facility
+    at: group "Drop-in schedule - swim and aquafitness" activity "Aquafit - Combo *Reservations required." sessions 2026-11-25 Wed 08:30-09:30
+- NOTICE "Aquafit - Combo, 8:30 and 9:30 am, cancelled"
+    date text: "Wednesday, November 25"
+    dates: 2026-11-25 Wed
+    time: "9:30 am" 09:30-10:30 exact [Wednesday 9:30 - 10:30am]
+    effects: cancelled
+    match: EXACT
+    phrase: "Aquafit - Combo"
+    ambiguities: time-start-only
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Aquafit - Combo *Reservations required." sessions 2026-11-25 Wed 09:30-10:30
 - IGNORED date-context "Wednesday, November 25"
     at: facility
 - IGNORED duplicate "Aquafit - Combo, 8:30 and 9:30 am, cancelled"
     date text: "Wednesday, November 25"
     dates: 2026-11-25 Wed
-    match: NONE
-    phrase: "Aquafit - Combo, 8:30 and 9:30 am"
-    ambiguities: activity-unmatched time-unparsed
+    time: "8:30" 08:30-09:30 exact [Wednesday 8:30 - 9:30am]
+    match: EXACT
+    phrase: "Aquafit - Combo"
+    ambiguities: meridiem-inferred time-start-only
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Aquafit - Combo, 8:30 and 9:30 am, cancelled"
+    at: facility
+- IGNORED duplicate "Aquafit - Combo, 8:30 and 9:30 am, cancelled"
+    date text: "Wednesday, November 25"
+    dates: 2026-11-25 Wed
+    time: "9:30 am" 09:30-10:30 exact [Wednesday 9:30 - 10:30am]
+    match: EXACT
+    phrase: "Aquafit - Combo"
+    ambiguities: time-start-only
     duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Aquafit - Combo, 8:30 and 9:30 am, cancelled"
     at: facility

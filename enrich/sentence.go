@@ -34,6 +34,7 @@ const (
 	spanDate   spanKind = iota + 1 // an embedded date expression, with its preposition and the clocks on its ends
 	spanClock                      // a clock range, with its preposition
 	spanSingle                     // a single-ended clock mention, without its keyword
+	spanStart                      // a comma clause of start times ("6:15 and 7:20 pm")
 )
 
 // claim records the span. A finder matches inside one unclaimed segment, so

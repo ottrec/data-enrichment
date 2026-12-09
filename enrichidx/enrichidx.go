@@ -112,6 +112,7 @@ var markerPolicy = map[string]trust{
 	"meridiem-inferred":  trustStated, // the only reading, or the one a slot confirms
 	"meridiem-ambiguous": trustWarn,   // several readings fit and no slot decides
 	"time-unparsed":      trustWarn,   // an unread clock time: when the notice applies is not known
+	"time-start-only":    trustStated, // a session named by its start time, the one slot starting then; the end is the schedule's
 	// subjects
 	"activity-unmatched":           trustWarn,   // (cannot)
 	"activity-multiple-candidates": trustWarn,   // (cannot)

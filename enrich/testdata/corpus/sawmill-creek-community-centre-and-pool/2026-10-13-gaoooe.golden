@@ -34,11 +34,12 @@
 - NOTICE "Strength and balance - older adult, 11:30 am, cancelled"
     date text: "Friday October 16"
     dates: 2026-10-16 Fri
+    time: "11:30 am" 11:30-12:30 exact [Friday 11:30am - 12:30pm]
     effects: cancelled
-    match: FUZZY
-    phrase: "Strength and balance - older adult, 11:30 am"
-    ambiguities: time-unparsed
-    at: group "Drop-in schedule - group fitness" activity "Strength and balance - older adult"
+    match: EXACT
+    phrase: "Strength and balance - older adult"
+    ambiguities: time-start-only
+    at: group "Drop-in schedule - group fitness" activity "Strength and balance - older adult" sessions 2026-10-16 Fri 11:30-12:30
 
 == Sawmill Creek Community Centre and Pool special_hours
 - IGNORED date-context "Saturday, October 17"
