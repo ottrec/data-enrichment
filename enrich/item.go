@@ -1689,9 +1689,19 @@ func (b *blockCtx) emitTimesWithSlots(n *notice, spec *dateSpec, clocks []clockM
 					best, rel, touched = c, r, t
 				}
 			}
-			if cm.StartOnly {
+			switch {
+			case cm.StartOnly:
 				// the named session, not what its range overlaps
 				touched = slices.DeleteFunc(touched, func(s slotInfo) bool { return s.r != best })
+			case (rel == relExact || rel == relCovers) && (nn.Effects.Cancelled || nn.Effects.Closure):
+				// the relation is the best over the slots, and the consumer
+				// reads exact and covers on a cancellation as "the whole
+				// slot": a slot the time only overlaps is not cancelled by it
+				// ("Pickleball, 6:30 to 7:30 am, cancelled" beside a 7 to 8 am
+				// slot of the same row), so it is not on the notice
+				touched = slices.DeleteFunc(touched, func(s slotInfo) bool {
+					return s.r.Start < best.Start || s.r.End > best.End
+				})
 			}
 		}
 		if cm.Inferred {

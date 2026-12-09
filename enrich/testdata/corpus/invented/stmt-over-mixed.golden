@@ -21,7 +21,7 @@
     ambiguities: meridiem-inferred
     at: group "Drop-in schedule - gymnasium sports" activity "Pickleball" sessions 2026-10-01 Thu 15:00-16:00
 - NOTICE "Badminton, 6:35 to 7:35 pm, cancelled"
-    time: "6:35 to 7:35 pm" 18:35-19:35 exact [Friday 6:35 - 7:35pm; Saturday 6:45 - 7:45pm]
+    time: "6:35 to 7:35 pm" 18:35-19:35 exact [Friday 6:35 - 7:35pm]
     effects: cancelled
     match: EXACT
     phrase: "Badminton"

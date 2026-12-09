@@ -32,13 +32,13 @@
 - NOTICE "Badminton 16+, 7:30 to 9:30 pm, cancelled"
     date text: "Monday, October 26"
     dates: 2026-10-26 Mon
-    time: "7:30 to 9:30 pm" 19:30-21:30 covers [Monday 7:45 - 8:45pm; Monday 8:45 - 9:45pm]
+    time: "7:30 to 9:30 pm" 19:30-21:30 covers [Monday 7:45 - 8:45pm]
     effects: cancelled
     match: EXACT
     phrase: "Badminton 16+"
     ambiguities: meridiem-inferred
     sources: schedule_changes special_hours
-    at: group "Drop-in schedule - gymnasium sports" activity "Badminton - 16+" sessions 2026-10-26 Mon 19:45-20:45, 2026-10-26 Mon 20:45-21:45
+    at: group "Drop-in schedule - gymnasium sports" activity "Badminton - 16+" sessions 2026-10-26 Mon 19:45-20:45
 - NOTICE "Pickleball, 12:45 to 2:45 pm, cancelled"
     date text: "Monday, October 26"
     dates: 2026-10-26 Mon
@@ -76,7 +76,7 @@
 - IGNORED duplicate "Badminton 16+, 7:30 to 9:30 pm, cancelled"
     date text: "Monday, October 26"
     dates: 2026-10-26 Mon
-    time: "7:30 to 9:30 pm" 19:30-21:30 covers [Monday 7:45 - 8:45pm; Monday 8:45 - 9:45pm]
+    time: "7:30 to 9:30 pm" 19:30-21:30 covers [Monday 7:45 - 8:45pm]
     match: EXACT
     phrase: "Badminton 16+"
     ambiguities: meridiem-inferred

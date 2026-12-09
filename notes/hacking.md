@@ -258,7 +258,10 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   `clockRelation` (exact > within > covers >
   overlaps), `maybeDisambiguate` (a `multiple` match narrowed only when
   exactly one candidate has an exact slot), `emitTimesWithSlots` (one
-  notice per clock mention; picks the best-relating meridiem candidate;
+  notice per clock mention; picks the best-relating meridiem candidate; on
+  a cancellation or closure whose relation is exact or covers, only the
+  slots inside the time are on the notice, since the consumer reads those
+  two relations as the whole slot;
   `emit` takes the spec the notice is dated by, and a range with a clock on
   an end is emitted in its `pieces()`, each end day with its own clock and
   the days between with the sentence's clocks; with no clock a cancellation
@@ -737,6 +740,19 @@ the parser saw; `cmd/report` renders one version as HTML.
   of the fix is empty apart from Tom Brown); found reading the branch for
   Tom Brown's sentence.
 
+- The relation of a notice's time is the best over the slots it touches,
+  and every touched slot's sessions hung on the notice. enrichidx strikes a
+  session when its notice's relation is exact or covers, so a slot the
+  time only overlapped was struck with the one it named: Richcraft's
+  "Pickleball - rotations (recreational), 6:30 - 7:30 am, ..., cancelled"
+  struck the 7 to 8 am session of the same row, and Walter Baker's "Hot
+  tub, 1 to 9 pm, closed" the 7:30 am to 2 pm one. 17 session-days over
+  the cache, all but one in October and November 2026, when Richcraft and
+  CARDELREC ran overlapping slots of one activity. Found while writing the
+  start-time reader, which had to keep a named session off its
+  neighbours. A cancelling notice with an exact or covering time now
+  takes only the slots inside the time.
+
 - A time the finders did not read was dropped, and the notice applied
   without it. "Lane Swim, 3:30 pm, cancelled" left "3:30 pm" in the
   subject, the subject still matched the row by its tokens, and with no
@@ -808,8 +824,10 @@ corpus (October to December 2026, 134 versions):
   drop-ins cancelled" at a facility with no aquafit row; no text in the
   cache does it. Nepean's "Lane swim - 50m short course, 8:30 am to 1 pm,
   added (long course cancelled)" has no effect: two effects for two
-  activities in one clause, and with "added" read alone the subject is
-  three candidates. Walter Baker's PD Day head written as a paragraph
+  activities in one clause. The parenthetical's words pull the subject to
+  the long course row, where the notice hangs with no effect; with
+  "added" alone it is an exact add of the short course, so reading it
+  needs the parenthetical as a second notice with the first one's clock. Walter Baker's PD Day head written as a paragraph
   over the list of dates (24 versions): a paragraph heads the list after
   it only as a closure intro, and making it a head would also change
   Terry Fox's "The facility is not available on the following dates:",

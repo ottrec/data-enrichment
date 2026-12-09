@@ -242,6 +242,11 @@ with a go.mod bump:
   Skate, 1 to 1:50 pm" and "Public Skate, 2 to 2:50 pm" adds both
   sessions on December 22 and 28 as `Uncertain` adds ("Family Skate" is a
   novel activity there), where they were effectless notices.
+- A cancellation no longer strikes a session its time only overlaps (no
+  API or schema change). The session was on the notice beside the one
+  the time names, and the notice's relation is exact or covers for the
+  named one. 17 session-days in the cache's history lose the strike and
+  keep the group's changes warning.
 
 ## Open decisions
 

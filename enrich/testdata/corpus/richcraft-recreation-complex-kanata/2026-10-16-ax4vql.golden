@@ -48,12 +48,12 @@
 - NOTICE "Badminton doubles - adult, noon to 1 pm, cancelled"
     date text: "Friday, October 16"
     dates: 2026-10-16 Fri
-    time: "noon to 1 pm" 12:00-13:00 exact [Friday 11:30am - 12:30pm; Friday 12:00 - 1:00pm]
+    time: "noon to 1 pm" 12:00-13:00 exact [Friday 12:00 - 1:00pm]
     effects: cancelled
     match: EXACT
     phrase: "Badminton doubles - adult"
     sources: schedule_changes special_hours
-    at: group "Drop-in schedule - gymnasium sports" activity "Badminton doubles - adult" sessions 2026-10-16 Fri 11:30-12:30, 2026-10-16 Fri 12:00-13:00
+    at: group "Drop-in schedule - gymnasium sports" activity "Badminton doubles - adult" sessions 2026-10-16 Fri 12:00-13:00
 - NOTICE "Open Gym - Youth, 3:45 - 4:45 pm, cancelled"
     date text: "Friday, October 16"
     dates: 2026-10-16 Fri
@@ -77,33 +77,33 @@
 - NOTICE "Pickleball - rotations (recreational), 6:30 - 7:30 am, 8:30 - 9:30 am, 1:30 - 2:30 pm, cancelled"
     date text: "Friday, October 16"
     dates: 2026-10-16 Fri
-    time: "6:30 - 7:30 am" 06:30-07:30 exact [Friday 6:30 - 7:30am; Friday 7:00 - 8:00am]
+    time: "6:30 - 7:30 am" 06:30-07:30 exact [Friday 6:30 - 7:30am]
     effects: cancelled
     match: EXACT
     phrase: "Pickleball - rotations (recreational)"
     ambiguities: meridiem-inferred
     sources: schedule_changes special_hours
-    at: group "Drop-in schedule - gymnasium sports" activity "Pickleball - rotations (recreational)" sessions 2026-10-16 Fri 06:30-07:30, 2026-10-16 Fri 07:00-08:00
+    at: group "Drop-in schedule - gymnasium sports" activity "Pickleball - rotations (recreational)" sessions 2026-10-16 Fri 06:30-07:30
 - NOTICE "Pickleball - rotations (recreational), 6:30 - 7:30 am, 8:30 - 9:30 am, 1:30 - 2:30 pm, cancelled"
     date text: "Friday, October 16"
     dates: 2026-10-16 Fri
-    time: "8:30 - 9:30 am" 08:30-09:30 exact [Friday 8:30 - 9:30am; Friday 9:00 - 10:00am]
+    time: "8:30 - 9:30 am" 08:30-09:30 exact [Friday 8:30 - 9:30am]
     effects: cancelled
     match: EXACT
     phrase: "Pickleball - rotations (recreational)"
     ambiguities: meridiem-inferred
     sources: schedule_changes special_hours
-    at: group "Drop-in schedule - gymnasium sports" activity "Pickleball - rotations (recreational)" sessions 2026-10-16 Fri 08:30-09:30, 2026-10-16 Fri 09:00-10:00
+    at: group "Drop-in schedule - gymnasium sports" activity "Pickleball - rotations (recreational)" sessions 2026-10-16 Fri 08:30-09:30
 - NOTICE "Pickleball - rotations (recreational), 6:30 - 7:30 am, 8:30 - 9:30 am, 1:30 - 2:30 pm, cancelled"
     date text: "Friday, October 16"
     dates: 2026-10-16 Fri
-    time: "1:30 - 2:30 pm" 13:30-14:30 exact [Friday 1:00 - 2:00pm; Friday 1:30 - 2:30pm]
+    time: "1:30 - 2:30 pm" 13:30-14:30 exact [Friday 1:30 - 2:30pm]
     effects: cancelled
     match: EXACT
     phrase: "Pickleball - rotations (recreational)"
     ambiguities: meridiem-inferred
     sources: schedule_changes special_hours
-    at: group "Drop-in schedule - gymnasium sports" activity "Pickleball - rotations (recreational)" sessions 2026-10-16 Fri 13:00-14:00, 2026-10-16 Fri 13:30-14:30
+    at: group "Drop-in schedule - gymnasium sports" activity "Pickleball - rotations (recreational)" sessions 2026-10-16 Fri 13:30-14:30
 - NOTICE "Pickleball - rotations (intermediate), 7:30 - 8:30 am, 9:30 - 10:30 am, 2:30 - 3:30 pm, cancelled"
     date text: "Friday, October 16"
     dates: 2026-10-16 Fri
@@ -117,23 +117,23 @@
 - NOTICE "Pickleball - rotations (intermediate), 7:30 - 8:30 am, 9:30 - 10:30 am, 2:30 - 3:30 pm, cancelled"
     date text: "Friday, October 16"
     dates: 2026-10-16 Fri
-    time: "9:30 - 10:30 am" 09:30-10:30 exact [Friday 10:00 - 11:00am; Friday 9:30 - 10:30am]
+    time: "9:30 - 10:30 am" 09:30-10:30 exact [Friday 9:30 - 10:30am]
     effects: cancelled
     match: EXACT
     phrase: "Pickleball - rotations (intermediate)"
     ambiguities: meridiem-inferred
     sources: schedule_changes special_hours
-    at: group "Drop-in schedule - gymnasium sports" activity "Pickleball - rotations (intermediate)" sessions 2026-10-16 Fri 09:30-10:30, 2026-10-16 Fri 10:00-11:00
+    at: group "Drop-in schedule - gymnasium sports" activity "Pickleball - rotations (intermediate)" sessions 2026-10-16 Fri 09:30-10:30
 - NOTICE "Pickleball - rotations (intermediate), 7:30 - 8:30 am, 9:30 - 10:30 am, 2:30 - 3:30 pm, cancelled"
     date text: "Friday, October 16"
     dates: 2026-10-16 Fri
-    time: "2:30 - 3:30 pm" 14:30-15:30 exact [Friday 2:00 - 3:00pm; Friday 2:30 - 3:30pm]
+    time: "2:30 - 3:30 pm" 14:30-15:30 exact [Friday 2:30 - 3:30pm]
     effects: cancelled
     match: EXACT
     phrase: "Pickleball - rotations (intermediate)"
     ambiguities: meridiem-inferred
     sources: schedule_changes special_hours
-    at: group "Drop-in schedule - gymnasium sports" activity "Pickleball - rotations (intermediate)" sessions 2026-10-16 Fri 14:00-15:00, 2026-10-16 Fri 14:30-15:30
+    at: group "Drop-in schedule - gymnasium sports" activity "Pickleball - rotations (intermediate)" sessions 2026-10-16 Fri 14:30-15:30
 
 == Richcraft Recreation Complex-Kanata special_hours
 - IGNORED date-context "Saturday, October 17 and Sunday, October 18"
@@ -166,7 +166,7 @@
     section: "Schedule change"
     date text: "Friday, October 16"
     dates: 2026-10-16 Fri
-    time: "noon to 1 pm" 12:00-13:00 exact [Friday 11:30am - 12:30pm; Friday 12:00 - 1:00pm]
+    time: "noon to 1 pm" 12:00-13:00 exact [Friday 12:00 - 1:00pm]
     match: EXACT
     phrase: "Badminton doubles - adult"
     duplicate of: schedule_changes "Drop-in schedule - gymnasium sports" "Badminton doubles - adult, noon to 1 pm, cancelled"
@@ -195,7 +195,7 @@
     section: "Schedule change"
     date text: "Friday, October 16"
     dates: 2026-10-16 Fri
-    time: "6:30 - 7:30 am" 06:30-07:30 exact [Friday 6:30 - 7:30am; Friday 7:00 - 8:00am]
+    time: "6:30 - 7:30 am" 06:30-07:30 exact [Friday 6:30 - 7:30am]
     match: EXACT
     phrase: "Pickleball - rotations (recreational)"
     ambiguities: meridiem-inferred
@@ -205,7 +205,7 @@
     section: "Schedule change"
     date text: "Friday, October 16"
     dates: 2026-10-16 Fri
-    time: "8:30 - 9:30 am" 08:30-09:30 exact [Friday 8:30 - 9:30am; Friday 9:00 - 10:00am]
+    time: "8:30 - 9:30 am" 08:30-09:30 exact [Friday 8:30 - 9:30am]
     match: EXACT
     phrase: "Pickleball - rotations (recreational)"
     ambiguities: meridiem-inferred
@@ -215,7 +215,7 @@
     section: "Schedule change"
     date text: "Friday, October 16"
     dates: 2026-10-16 Fri
-    time: "1:30 - 2:30 pm" 13:30-14:30 exact [Friday 1:00 - 2:00pm; Friday 1:30 - 2:30pm]
+    time: "1:30 - 2:30 pm" 13:30-14:30 exact [Friday 1:30 - 2:30pm]
     match: EXACT
     phrase: "Pickleball - rotations (recreational)"
     ambiguities: meridiem-inferred
@@ -235,7 +235,7 @@
     section: "Schedule change"
     date text: "Friday, October 16"
     dates: 2026-10-16 Fri
-    time: "9:30 - 10:30 am" 09:30-10:30 exact [Friday 10:00 - 11:00am; Friday 9:30 - 10:30am]
+    time: "9:30 - 10:30 am" 09:30-10:30 exact [Friday 9:30 - 10:30am]
     match: EXACT
     phrase: "Pickleball - rotations (intermediate)"
     ambiguities: meridiem-inferred
@@ -245,7 +245,7 @@
     section: "Schedule change"
     date text: "Friday, October 16"
     dates: 2026-10-16 Fri
-    time: "2:30 - 3:30 pm" 14:30-15:30 exact [Friday 2:00 - 3:00pm; Friday 2:30 - 3:30pm]
+    time: "2:30 - 3:30 pm" 14:30-15:30 exact [Friday 2:30 - 3:30pm]
     match: EXACT
     phrase: "Pickleball - rotations (intermediate)"
     ambiguities: meridiem-inferred
