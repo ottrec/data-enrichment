@@ -142,6 +142,7 @@ func EnrichVersion(version string, data ottrecidx.DataRef) *epb.Output {
 		}
 		fc.processBlock(fac.GetSpecialHoursHTML(), "special_hours", nil)
 		fc.processBlock(fac.GetNotificationsHTML(), "notifications", nil)
+		fc.confirmCopies()
 		fc.collapse()
 		fc.place()
 	}
@@ -854,6 +855,42 @@ func (fc *facCtx) collapse() {
 		fc.out.Stats["object/notice"]--
 		fc.out.Stats["object/ignored"]++
 		fc.out.Stats["object/ignored/duplicate"]++
+	}
+}
+
+// confirmCopies drops matched-other-group from a schedule_changes notice
+// naming activities of its own group and of sibling groups, when each of those
+// siblings carries a copy of it. Sandy Hill Arena posts "Family skating,
+// public skating and figure skating, cancelled" under skating and under ice
+// sports: each copy alone has a part it matched in the other group, and
+// between them every activity is named by a notice posted under its own
+// group. A copy has the same dedupeKey, so the same dates, effects, activities
+// and time. A notice whose every part is another group's (a wrong-group
+// posting) keeps the marker.
+func (fc *facCtx) confirmCopies() {
+	split := func(r *rec) bool {
+		return r.kind == "notice" && r.n.Source == "schedule_changes" && r.n.Group != "" &&
+			r.n.Scope.Level == "activity" && r.n.Scope.MatchQuality != matchMultiple
+	}
+	posted := map[string][]string{} // dedupeKey to the groups it is posted under
+	for i := range fc.recs {
+		if r := &fc.recs[i]; split(r) {
+			k := dedupeKey(&r.n)
+			posted[k] = append(posted[k], r.n.Group)
+		}
+	}
+	for i := range fc.recs {
+		r := &fc.recs[i]
+		if !split(r) || !slices.Contains(r.n.Ambiguities, ambOtherGroup) || !slices.Contains(r.n.Scope.Groups, r.n.Group) {
+			continue
+		}
+		have := posted[dedupeKey(&r.n)]
+		if slices.ContainsFunc(r.n.Scope.Groups, func(g string) bool { return !slices.Contains(have, g) }) {
+			continue
+		}
+		r.n.Ambiguities = slices.DeleteFunc(r.n.Ambiguities, func(s string) bool { return s == ambOtherGroup })
+		fc.out.Stats["amb/"+ambOtherGroup]--
+		fc.out.Stats["match/other-group-confirmed"]++
 	}
 }
 

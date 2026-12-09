@@ -143,7 +143,9 @@ since they are deterministic; anything ambiguous stays higher up.
    (`activity-time-disambiguated`). The city sometimes posts a change under
    the wrong group ("Public skating, cancelled" in ice sports, "All drop-in
    skating" in the swim group): when the posted group has no match, sibling
-   groups are tried and the result marked `matched-other-group`. Class
+   groups are tried and the result marked `matched-other-group`. A list
+   whose parts are spread over groups resolves part by part across them
+   (matching.md "A list spanning groups"). Class
    segments also fall back to partial group-title matches ("all gymnasium
    programming" -> Gymnasium Sports, `class-title-partial`), only after
    everything stricter failed.

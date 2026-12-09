@@ -147,6 +147,71 @@ to 424. The Sandy Hill drop is the interesting one: those were the
 and they were the enrichment matching a poorly resolved phrase against the wrong
 table rather than anything about the dates.
 
+### A list spanning groups
+
+`Family skating, public skating and figure skating, cancelled` at Sandy Hill
+Arena (Saturday, December 12, 2026) is posted under skating, under ice sports
+and in the special hours. Skating has the first two, ice sports has
+`Figure skating (6+)`, so the split above refused in both groups (a part
+unmatched) and the whole phrase fell back to `multiple` with Family and Public
+skating as candidates: a group-level warning, and three sessions the city
+cancelled by name left unstruck.
+
+It is the only such notice in the cache, so the reading is kept narrow on
+purpose. `matchActivityParts` takes `across`, set for a clause subject
+(`matchActivityAcross`); the closure subject and the `matchOtherGroups` retry
+pass false and behave as before.
+
+- **Under a group**, a part with no match in the posted group may resolve to
+  exactly one activity among the sibling groups. The posted group is tried
+  first and its answer stands: a part it matches, or matches ambiguously, never
+  goes to a sibling. At least one part must be the posted group's (a list with
+  none is a wrong-group posting, left to `matchOtherGroups`). The notice is
+  marked `matched-other-group`.
+- **For the whole facility**, when no single group splits the phrase, each part
+  may resolve to exactly one activity across all groups. No marker, as for any
+  facility-level match.
+- **Every activity must be able to run on the notice's dates**
+  (`outsideSchedules`, per activity), or the list is matched as before. For
+  38 versions Sandy Hill's summer ice sports schedule was still posted beside
+  the fall one, and `figure skating` is the summer row `Figure skating` to the
+  letter and the fall `Figure skating (6+)` only fuzzily: the part resolved to
+  a row with no session in December, the notice sat on the skating sessions
+  alone, and the ice sports group, which has the session it cancels, had no
+  notice for the day where it used to have one. The first cut did this.
+- **`confirmCopies`** (before `collapse`) then drops the marker from a
+  schedule_changes notice whose scope has its own group and others, when each
+  of the others carries a notice with the same `dedupeKey` (dates, effects,
+  activities, time) that is not `multiple`. Each activity is then named by a
+  notice posted under its own group, which is what an unmarked match means. A
+  lone copy keeps the marker and stays likely; so does a plain wrong-group
+  posting, whatever its own group carries.
+
+The three copies resolve to the same activities, so the special hours copy
+still collapses into the two group copies.
+
+Over all 632 versions it changes **552 objects in 184 versions, all of them
+this one notice** (368 group copies, 184 special hours duplicates): both group
+copies were `multiple` at group level (the ice sports one also
+`matched-other-group`) and are now on the Family skating, Public skating and
+Figure skating (6+) sessions of December 12 with no marker. The 38 versions
+with the summer schedule are unchanged
+(`match/phrase-split/across-groups-refused` 114), and no other facility's
+output moves. `amb/activity-multiple-candidates` 1109 to 557,
+`amb/matched-other-group` 385 to 201. On the version of December 9, 2026 the
+consumer replay (`notes/scripts`) goes from 8 struck sessions to 11, the three
+being these.
+
+The corpus fixtures end in September, so their consumer window never reaches
+December 12 and `enrichidx/testdata/consumer` does not move; the strike is
+covered by the replay above until `cmd/mkcorpus` is next run.
+
+Not changed: the same exact-over-fuzzy preference inside one group. In those
+38 versions `Youth hockey and speed skating, cancelled` resolves
+`speed skating` to the summer row `Speed skating`, strikes the youth hockey
+session and leaves the fall `Speed skating (6+)` session of the same Saturday
+with no session-level notice and no marker.
+
 ### The dog swim, and the head that only looked unparsed
 
 The city runs an end-of-season dog swim at outdoor pools and announces it in

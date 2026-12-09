@@ -173,7 +173,12 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   `matchActivity` (item.go) wraps `matchActivityWhole` with
   `matchActivityParts`, which splits a subject naming several activities
   (`subjectParts`); matching.md has the three rules that keep it off a single
-  activity whose label contains "and".
+  activity whose label contains "and". `matchActivityAcross` is the clause
+  subject's entry: there a list may span groups, each part resolving in the
+  posted group or else to one activity among its siblings
+  (`matched-other-group`, which `confirmCopies` in enrich.go drops before
+  `collapse` when each sibling carries its own copy; matching.md "A list
+  spanning groups").
   `coversGroup` (group title tokens ⊆ class segment tokens) and
   `matchClass` (segment tokens ⊆ activity tokens) drive "all X" phrases;
   `classSegments` splits on commas and " and ". `iceClassVocab` +

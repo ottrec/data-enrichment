@@ -646,7 +646,13 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 	}
 
 	// activity subject
-	q, acts, groups, typo := b.matchActivity(phrase)
+	q, acts, groups, typo, other := b.matchActivityAcross(phrase, spec)
+	if other {
+		// a list naming activities of this group and of its siblings
+		// ("Family skating, public skating and figure skating" under
+		// skating, figure skating being an ice sport)
+		n.Ambiguities = append(n.Ambiguities, ambOtherGroup)
+	}
 	if q == matchNone && b.grp != nil {
 		// wrong-group postings ("Public skating, cancelled" under ice
 		// sports): match the facility's other groups, marked
@@ -993,11 +999,46 @@ func groupsForOnePart(matchers []*groupMatcher, part string) []string {
 // groups for facility-level sources).
 func (b *blockCtx) matchActivity(phrase string) (string, []*actEntry, []string, bool) {
 	q, acts, groups, typo := b.matchActivityWhole(phrase)
-	if pq, pacts, pgroups, ptypo, ok := b.matchActivityParts(phrase, q, acts); ok {
+	if pq, pacts, pgroups, ptypo, _, ok := b.matchActivityParts(phrase, q, acts, false); ok {
 		b.out.Stats["match/phrase-split"]++
 		return pq, pacts, pgroups, ptypo
 	}
 	return q, acts, groups, typo
+}
+
+// matchActivityAcross is matchActivity for a clause subject, where a list may
+// name activities of more than one group (see matchActivityParts). other
+// reports that a part resolved in a group other than the one the notice was
+// posted under.
+//
+// A list is read across groups only when each activity it resolves to may run
+// on the notice's dates. While Sandy Hill Arena's summer ice sports schedule
+// was still posted beside the fall one, "figure skating" was its row to the
+// letter and the fall "Figure skating (6+)" only a fuzzy match, so the part
+// resolved to a row with no session in December: the notice would sit on the
+// skating sessions alone, and the ice sports group, where the session it
+// cancels is, would have no notice for the day. Such a list is matched as
+// matchActivity matches it.
+func (b *blockCtx) matchActivityAcross(phrase string, spec *dateSpec) (q string, acts []*actEntry, groups []string, typo, other bool) {
+	q, acts, groups, typo = b.matchActivityWhole(phrase)
+	pq, pacts, pgroups, ptypo, pother, ok := b.matchActivityParts(phrase, q, acts, true)
+	if ok && len(pgroups) > 1 && spec != nil {
+		for _, e := range pacts {
+			if outsideSchedules([]*actEntry{e}, spec.days()) {
+				b.out.Stats["match/phrase-split/across-groups-refused"]++
+				q, acts, groups, typo = b.matchActivity(phrase)
+				return q, acts, groups, typo, false
+			}
+		}
+	}
+	if ok {
+		b.out.Stats["match/phrase-split"]++
+		if len(pgroups) > 1 {
+			b.out.Stats["match/phrase-split/across-groups"]++
+		}
+		return pq, pacts, pgroups, ptypo, pother
+	}
+	return q, acts, groups, typo, false
 }
 
 // subjectParts splits a subject phrase naming several activities into its
@@ -1029,18 +1070,59 @@ func subjectParts(phrase string) []string {
 // whole-phrase match: its parts either fail to resolve or resolve back to the
 // same activity. Nothing is picked from among candidates, so this does not
 // weaken the never-guess invariant.
-func (b *blockCtx) matchActivityParts(phrase, wholeQ string, whole []*actEntry) (string, []*actEntry, []string, bool, bool) {
+//
+// With across, a list may span groups. Sandy Hill Arena's "Family skating,
+// public skating and figure skating, cancelled" is posted under skating and
+// under ice sports, and neither group has all three, so the split failed in
+// both and the whole phrase fell back to two candidates. Under a group, a part
+// with no match in it may resolve to exactly one activity among the sibling
+// groups (other is then set), provided some part is the posted group's; for
+// the whole facility, when no single group splits the phrase, each part may
+// resolve to exactly one activity across all of them. A part still never picks
+// among candidates.
+func (b *blockCtx) matchActivityParts(phrase, wholeQ string, whole []*actEntry, across bool) (q string, acts []*actEntry, groups []string, typo, other, ok bool) {
 	// if the phrase as written IS an activity, it is not a list. Plenty of
 	// activity names carry "and" ("Cardio and strength", "Weight and cardio
 	// room", "Stick and Puck", "Step and strength"), and splitting those
 	// cancels a neighbouring row the notice never named. An exact or equal-
 	// token-set match on the whole phrase settles that it names one thing.
 	if wholeQ == matchExact || wholeQ == matchNormalized {
-		return "", nil, nil, false, false
+		return "", nil, nil, false, false, false
 	}
 	parts := subjectParts(phrase)
 	if len(parts) < 2 {
-		return "", nil, nil, false, false
+		return "", nil, nil, false, false, false
+	}
+	// byPart matches each part with match, which returns the groups a part
+	// resolved in, and takes the split only when every part resolves to
+	// exactly one activity.
+	byPart := func(match func(p string) (string, []*actEntry, []string, bool)) bool {
+		q, acts, groups, typo = matchExact, nil, nil, false
+		for _, p := range parts {
+			pq, pacts, pgroups, ptypo := match(p)
+			if len(pacts) != 1 {
+				return false // ambiguous or unmatched: no split
+			}
+			if !slices.Contains(acts, pacts[0]) {
+				acts = append(acts, pacts[0])
+			}
+			groups = append(groups, pgroups...)
+			if matchRank(pq) > matchRank(q) {
+				q = pq
+			}
+			typo = typo || ptypo
+		}
+		groups = dedupeStrings(groups)
+		// worth taking only when it says something the whole phrase did
+		// not: either it names more activities, or the whole phrase was
+		// ambiguous and the parts resolve it. Every part resolved uniquely
+		// to get here, so an ambiguous whole ("Lane swim" against three
+		// lane swim rows) is never overridden unless the phrase genuinely
+		// has parts.
+		return len(acts) > len(whole) || wholeQ == matchMultiple
+	}
+	none := func() (string, []*actEntry, []string, bool, bool, bool) {
+		return "", nil, nil, false, false, false
 	}
 	if b.grp == nil {
 		// a facility-level copy of a notice matches across every group, so a
@@ -1062,43 +1144,53 @@ func (b *blockCtx) matchActivityParts(phrase, wholeQ string, whole []*actEntry) 
 			// phrase that is only a fuzzy match across the facility can name
 			// a group's activity exactly, and then it is not a list
 			mq, mwhole, _, _ := b.matchActivityWhole(phrase)
-			q, a, _, ty, ok := b.matchActivityParts(phrase, mq, mwhole)
+			q, a, _, ty, _, ok := b.matchActivityParts(phrase, mq, mwhole, false)
 			if ok {
 				got = append(got, split{q, a, []string{m.label}, ty})
 			}
 		}
 		b.grp = saved
-		if len(got) != 1 {
-			return "", nil, nil, false, false // none, or no way to choose
+		switch {
+		case len(got) == 1:
+			return got[0].q, got[0].acts, got[0].groups, got[0].typo, false, true
+		case len(got) == 0 && across:
+			// no group has every part: each part on its own, across all of
+			// the groups
+			if byPart(b.matchActivityWhole) {
+				return q, acts, groups, typo, false, true
+			}
 		}
-		return got[0].q, got[0].acts, got[0].groups, got[0].typo, true
+		return none() // none, or no way to choose
 	}
-	var acts []*actEntry
-	var groups []string
-	q, typo := matchExact, false
-	for _, p := range parts {
+	own := false // a part is the posted group's
+	if !byPart(func(p string) (string, []*actEntry, []string, bool) {
+		pq, pacts, _, ptypo := b.matchActivityWhole(p)
+		if pq != matchNone || !across {
+			own = own || len(pacts) == 1
+			return pq, pacts, []string{b.grp.label}, ptypo
+		}
+		// not an activity of this group: the sibling groups, where it
+		// must still be exactly one
+		saved := b.grp
+		b.grp = nil
+		defer func() { b.grp = saved }()
 		pq, pacts, pgroups, ptypo := b.matchActivityWhole(p)
-		if len(pacts) != 1 {
-			return "", nil, nil, false, false // ambiguous or unmatched: no split
-		}
-		if !slices.Contains(acts, pacts[0]) {
-			acts = append(acts, pacts[0])
-		}
-		groups = append(groups, pgroups...)
-		if matchRank(pq) > matchRank(q) {
-			q = pq
-		}
-		typo = typo || ptypo
+		other = other || len(pacts) == 1
+		return pq, pacts, pgroups, ptypo
+	}) {
+		return none()
 	}
-	// worth taking only when it says something the whole phrase did not:
-	// either it names more activities, or the whole phrase was ambiguous and
-	// the parts resolve it. Every part resolved uniquely to get here, so an
-	// ambiguous whole ("Lane swim" against three lane swim rows) is never
-	// overridden unless the phrase genuinely has parts.
-	if len(acts) <= len(whole) && wholeQ != matchMultiple {
-		return "", nil, nil, false, false
+	if other && !own {
+		// every part is a sibling's: a wrong-group posting, which
+		// matchOtherGroups reads
+		return none()
 	}
-	return q, acts, dedupeStrings(groups), typo, true
+	if !other {
+		// all of the posted group's own, which placement takes from the
+		// notice rather than from the scope
+		groups = nil
+	}
+	return q, acts, groups, typo, other, true
 }
 
 // matchRank orders match qualities weakest-last, so a split phrase reports the
@@ -1540,28 +1632,34 @@ func (b *blockCtx) checkDateInSchedules(n *notice, spec *dateSpec, acts []*actEn
 	if spec == nil {
 		return
 	}
-	dates := spec.days()
-	if len(dates) == 0 {
-		return
+	if outsideSchedules(acts, spec.days()) {
+		n.Ambiguities = append(n.Ambiguities, ambDateOutsideSched)
 	}
-	sawRange, inside := false, false
+}
+
+// outsideSchedules reports whether every schedule listing one of acts has a
+// known effective range and none of them covers any of dates. Ranges are
+// negative-only evidence, so a schedule with no range rules nothing out.
+func outsideSchedules(acts []*actEntry, dates []time.Time) bool {
+	if len(dates) == 0 {
+		return false
+	}
+	sawRange := false
 	for _, e := range acts {
 		for _, ref := range e.refs {
 			er, ok := ref.Schedule().ComputeEffectiveDateRange()
 			if !ok {
-				return // an unbounded schedule; can't exclude anything
+				return false // an unbounded schedule; can't exclude anything
 			}
 			sawRange = true
 			for _, d := range dates {
 				if !dateOutsideRange(er, d) {
-					inside = true
+					return false
 				}
 			}
 		}
 	}
-	if sawRange && !inside {
-		n.Ambiguities = append(n.Ambiguities, ambDateOutsideSched)
-	}
+	return sawRange
 }
 
 // maybeDisambiguate narrows a multiple-candidate activity match when exactly

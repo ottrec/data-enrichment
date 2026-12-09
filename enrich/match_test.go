@@ -4,6 +4,9 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/ottrec/scraper/schema"
 )
 
 // TestStemSkatings covers the Tom Brown Arena spelling: one item of a December
@@ -196,7 +199,7 @@ func TestMatchActivityParts(t *testing.T) {
 			b := &blockCtx{facCtx: fc, grp: testMatcher(tt.labels...)}
 			fc.matchers = []*groupMatcher{b.grp}
 			wq, whole, _, _ := b.matchActivityWhole(tt.phrase)
-			_, acts, _, _, ok := b.matchActivityParts(tt.phrase, wq, whole)
+			_, acts, _, _, _, ok := b.matchActivityParts(tt.phrase, wq, whole, true)
 			if ok != tt.wantSplit {
 				t.Fatalf("split = %v, want %v (whole matched %v)", ok, tt.wantSplit, actNames(whole))
 			}
@@ -210,6 +213,215 @@ func TestMatchActivityParts(t *testing.T) {
 			for i := range got {
 				if got[i] != tt.wantActs[i] {
 					t.Fatalf("split acts = %v, want %v", got, tt.wantActs)
+				}
+			}
+		})
+	}
+}
+
+// TestMatchActivityPartsAcross covers a list naming activities of more than
+// one group: under a group, a part with no match there resolves among the
+// sibling groups; for the whole facility, each part resolves across all of
+// them. A part is never picked from candidates, and the posted group's own
+// match is never passed over for a sibling's.
+func TestMatchActivityPartsAcross(t *testing.T) {
+	const skating, ice, other = "skating", "ice sports", "other"
+	type group struct {
+		label string
+		acts  []string
+	}
+	sandyHill := []group{
+		{skating, []string{"Public skating", "Family skating"}},
+		{ice, []string{"Hockey - youth (13 to 17 years)", "Figure skating (6+)", "Speed skating (6+)"}},
+	}
+	const sandyHillPhrase = "Family skating, public skating and figure skating"
+	sandyHillActs := []string{"Family skating", "Figure skating (6+)", "Public skating"}
+	for _, tt := range []struct {
+		name       string
+		groups     []group
+		posted     string // "" for a facility-level block
+		phrase     string
+		within     bool // without across
+		wantSplit  bool
+		wantActs   []string
+		wantGroups []string
+		wantOther  bool
+	}{
+		{
+			name: "sandy hill under skating", groups: sandyHill, posted: skating, phrase: sandyHillPhrase,
+			wantSplit: true, wantActs: sandyHillActs, wantGroups: []string{ice, skating}, wantOther: true,
+		},
+		{
+			name: "sandy hill under ice sports", groups: sandyHill, posted: ice, phrase: sandyHillPhrase,
+			wantSplit: true, wantActs: sandyHillActs, wantGroups: []string{ice, skating}, wantOther: true,
+		},
+		{
+			name: "sandy hill special hours", groups: sandyHill, phrase: sandyHillPhrase,
+			wantSplit: true, wantActs: sandyHillActs, wantGroups: []string{ice, skating},
+		},
+		{
+			name: "sandy hill within a group only", groups: sandyHill, posted: skating, phrase: sandyHillPhrase, within: true,
+		},
+		{
+			name: "sandy hill special hours within a group only", groups: sandyHill, phrase: sandyHillPhrase, within: true,
+		},
+		{
+			// two siblings publish the part: no way to choose
+			name: "part in two sibling groups",
+			groups: []group{
+				{skating, []string{"Public skating"}},
+				{ice, []string{"Figure skating (6+)"}},
+				{other, []string{"Figure skating (6+)"}},
+			},
+			posted: skating, phrase: "Public skating and figure skating",
+		},
+		{
+			name: "part in two groups, special hours",
+			groups: []group{
+				{skating, []string{"Public skating", "Figure skating"}},
+				{ice, []string{"Figure skating", "Hockey 35+"}},
+			},
+			phrase: "Public skating, figure skating and hockey 35+",
+		},
+		{
+			name:   "part in no group",
+			groups: sandyHill, posted: skating, phrase: "Family skating and pickleball",
+		},
+		{
+			// the posted group has the part, so its sibling's row of the
+			// same name is not the notice's
+			name: "posted group's own match stands",
+			groups: []group{
+				{skating, []string{"Public skating", "Figure skating"}},
+				{ice, []string{"Figure skating", "Hockey 35+"}},
+			},
+			posted: skating, phrase: "Public skating and figure skating",
+			wantSplit: true, wantActs: []string{"Figure skating", "Public skating"},
+		},
+		{
+			// no part is the posted group's: a wrong-group posting, left to
+			// matchOtherGroups
+			name: "every part a sibling's",
+			groups: []group{
+				{skating, []string{"Public skating", "Family skating"}},
+				{ice, []string{"Hockey 35+"}},
+			},
+			posted: ice, phrase: "Family skating and public skating",
+		},
+		{
+			// ambiguous in the posted group: the siblings are not tried
+			name: "part ambiguous in the posted group",
+			groups: []group{
+				{skating, []string{"Public skating", "Figure skating (6+)", "Figure skating (13+)"}},
+				{ice, []string{"Figure skating"}},
+			},
+			posted: skating, phrase: "Public skating and figure skating",
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			fc := &facCtx{out: &builder{Stats: map[string]int{}}}
+			b := &blockCtx{facCtx: fc}
+			owner := map[*actEntry]string{}
+			for _, g := range tt.groups {
+				m := testMatcher(g.acts...)
+				m.label = g.label
+				for _, e := range m.acts {
+					owner[e] = g.label
+				}
+				fc.matchers = append(fc.matchers, m)
+				if g.label == tt.posted {
+					b.grp = m
+				}
+			}
+			wq, whole, _, _ := b.matchActivityWhole(tt.phrase)
+			_, acts, groups, _, other, ok := b.matchActivityParts(tt.phrase, wq, whole, !tt.within)
+			if ok != tt.wantSplit {
+				t.Fatalf("split = %v, want %v (whole matched %v, parts %v)", ok, tt.wantSplit, actNames(whole), actNames(acts))
+			}
+			if !ok {
+				return
+			}
+			if got := actNames(acts); !slices.Equal(got, tt.wantActs) {
+				t.Errorf("acts = %v, want %v", got, tt.wantActs)
+			}
+			if !slices.Equal(groups, tt.wantGroups) {
+				t.Errorf("groups = %v, want %v", groups, tt.wantGroups)
+			}
+			if other != tt.wantOther {
+				t.Errorf("other = %v, want %v", other, tt.wantOther)
+			}
+			// each activity belongs to one of the groups placement will use
+			placed := groups
+			if len(placed) == 0 {
+				placed = []string{tt.posted}
+			}
+			for _, e := range acts {
+				if !slices.Contains(placed, owner[e]) {
+					t.Errorf("%v is in %q, not among %v", e.labels, owner[e], placed)
+				}
+			}
+		})
+	}
+}
+
+// TestConfirmCopies covers the marker on a list spanning groups: it goes only
+// when every sibling group the notice reaches has its own copy.
+func TestConfirmCopies(t *testing.T) {
+	const skating, ice = "skating", "ice sports"
+	acts := []string{"Family skating", "Public skating", "Figure skating (6+)"}
+	dec12 := &DateSpan{Dates: []schema.Date{schema.MakeDateFromGo(anchorAt(2026, time.December, 12))}}
+	dec19 := &DateSpan{Dates: []schema.Date{schema.MakeDateFromGo(anchorAt(2026, time.December, 19))}}
+	copyOf := func(group string, dates *DateSpan, scopeGroups []string, q string) rec {
+		return rec{kind: "notice", n: notice{
+			Group: group, Source: "schedule_changes", Dates: dates,
+			Scope:       scope{Level: "activity", Groups: scopeGroups, Activities: acts, MatchQuality: q},
+			Effects:     Effects{Cancelled: true},
+			Ambiguities: []string{ambOtherGroup},
+		}}
+	}
+	both := []string{skating, ice}
+	for _, tt := range []struct {
+		name string
+		recs []rec
+		want []bool // the marker is still on each rec
+	}{
+		{
+			name: "a copy under each group",
+			recs: []rec{copyOf(skating, dec12, both, matchFuzzy), copyOf(ice, dec12, both, matchFuzzy)},
+			want: []bool{false, false},
+		},
+		{
+			name: "one copy",
+			recs: []rec{copyOf(skating, dec12, both, matchFuzzy)},
+			want: []bool{true},
+		},
+		{
+			name: "the other copy is for another date",
+			recs: []rec{copyOf(skating, dec12, both, matchFuzzy), copyOf(ice, dec19, both, matchFuzzy)},
+			want: []bool{true, true},
+		},
+		{
+			name: "the other copy is unresolved",
+			recs: []rec{copyOf(skating, dec12, both, matchFuzzy), copyOf(ice, dec12, both, matchMultiple)},
+			want: []bool{true, true},
+		},
+		{
+			// every part is the other group's: a wrong-group posting, which
+			// its own group's copy does not make less of one
+			name: "wrong-group posting beside its own group's copy",
+			recs: []rec{copyOf(ice, dec12, []string{skating}, matchFuzzy), copyOf(skating, dec12, nil, matchFuzzy)},
+			want: []bool{true, true},
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			fc := &facCtx{out: &builder{Stats: map[string]int{}}, recs: slices.Clone(tt.recs)}
+			for i := range fc.recs {
+				fc.recs[i].n.Ambiguities = slices.Clone(fc.recs[i].n.Ambiguities)
+			}
+			fc.confirmCopies()
+			for i, r := range fc.recs {
+				if got := slices.Contains(r.n.Ambiguities, ambOtherGroup); got != tt.want[i] {
+					t.Errorf("rec %d: marker = %v, want %v", i, got, tt.want[i])
 				}
 			}
 		})
