@@ -189,7 +189,8 @@ func clockCandidates(a, b string) ([]schema.ClockRange, bool) {
 	if len(short) > 0 {
 		cands = short
 	}
-	slices.SortFunc(cands, func(a, b schema.ClockRange) int {
+	// stable: readings of equal length stay in am-before-pm order
+	slices.SortStableFunc(cands, func(a, b schema.ClockRange) int {
 		return int((a.End - a.Start) - (b.End - b.Start))
 	})
 	return cands, true

@@ -11,6 +11,10 @@ import (
 	"github.com/ottrec/website/pkg/ottrecidx"
 )
 
+func iso(t time.Time) string {
+	return t.Format("2006-01-02")
+}
+
 func anchorAt(y int, m time.Month, d int) time.Time {
 	return time.Date(y, m, d, 0, 0, 0, 0, ottrecidx.TZ)
 }

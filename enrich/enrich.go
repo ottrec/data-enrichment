@@ -638,7 +638,7 @@ func (b *blockCtx) completeHead(s *walkState, units []unit, h int) {
 		}
 		b.addIgnored("date-context", u.r.text, u.html, u.off, s, nil)
 		spec := *u.r.spec
-		if len(spec.Dates) > 0 && spec.From.IsZero() && spec.To.IsZero() && !spec.OpenEnded && len(spec.Weekdays) == 0 {
+		if spec.wholeDays() {
 			singles.Dates = append(singles.Dates, spec.Dates...)
 			singles.Ambig = append(singles.Ambig, spec.Ambig...)
 			singles.Raw = strings.TrimSpace(singles.Raw + " " + spec.Raw)
@@ -727,9 +727,8 @@ func (fc *facCtx) collapse() {
 	for i := range fc.recs {
 		r := &fc.recs[i]
 		if r.kind == "notice" && r.n.Source == "schedule_changes" {
-			for _, k := range dedupeKeys(&r.n) {
-				groupKeys[k] = append(groupKeys[k], r)
-			}
+			k := dedupeKey(&r.n)
+			groupKeys[k] = append(groupKeys[k], r)
 		}
 	}
 	if len(groupKeys) == 0 {
@@ -740,30 +739,27 @@ func (fc *facCtx) collapse() {
 		if r.kind != "notice" || r.n.Source != "special_hours" {
 			continue
 		}
-		for _, k := range dedupeKeys(&r.n) {
-			survivors, ok := groupKeys[k]
-			if !ok {
-				continue
-			}
-			if !fc.coveredBy(&r.n, survivors) {
-				fc.out.Stats["dedupe/special-uncovered"]++
-				continue
-			}
-			r.kind = "ignored"
-			r.reason = "duplicate"
-			r.sessions = nil
-			for _, s := range survivors {
-				r.duplicateOf = append(r.duplicateOf, s.id)
-				if !slices.Contains(s.sources, "special_hours") {
-					s.sources = []string{"schedule_changes", "special_hours"}
-				}
-			}
-			fc.out.Stats["dedupe/special-duplicates-changes"]++
-			fc.out.Stats["object/notice"]--
-			fc.out.Stats["object/ignored"]++
-			fc.out.Stats["object/ignored/duplicate"]++
-			break
+		survivors, ok := groupKeys[dedupeKey(&r.n)]
+		if !ok {
+			continue
 		}
+		if !fc.coveredBy(&r.n, survivors) {
+			fc.out.Stats["dedupe/special-uncovered"]++
+			continue
+		}
+		r.kind = "ignored"
+		r.reason = "duplicate"
+		r.sessions = nil
+		for _, s := range survivors {
+			r.duplicateOf = append(r.duplicateOf, s.id)
+			if !slices.Contains(s.sources, "special_hours") {
+				s.sources = []string{"schedule_changes", "special_hours"}
+			}
+		}
+		fc.out.Stats["dedupe/special-duplicates-changes"]++
+		fc.out.Stats["object/notice"]--
+		fc.out.Stats["object/ignored"]++
+		fc.out.Stats["object/ignored/duplicate"]++
 	}
 }
 
@@ -839,14 +835,14 @@ func (fc *facCtx) groupMayRun(label string, ds *DateSpan) bool {
 	return true // not a group of this facility; cannot rule it out
 }
 
-// dedupeKeys builds comparison keys for a notice: dates + effect kinds +
+// dedupeKey builds the comparison key for a notice: dates + effect kinds +
 // scope. Broad scopes (group/class/facility) share a key so the city's merged
 // facility-level phrasing ("skating and ice sports") matches the per-group
 // copies ("skating"); collapse then checks the copies cover its groups
 // (coveredBy). Effects are compared by kind, not payload: the two copies of
 // one restriction are written differently ("25 m warm pool", "25m warm
 // pool").
-func dedupeKeys(n *notice) []string {
+func dedupeKey(n *notice) string {
 	var d string
 	if n.Dates != nil {
 		d = fmt.Sprint(n.Dates.Dates, "|", n.Dates.From, "|", n.Dates.To, "|", n.Dates.OpenEnded, "|", n.Dates.Weekdays)
@@ -881,7 +877,7 @@ func dedupeKeys(n *notice) []string {
 		}
 		sc = "none:" + foldText(t)
 	}
-	return []string{d + "||" + eff + "||" + sc}
+	return d + "||" + eff + "||" + sc
 }
 
 // place converts this facility's recs into flat Objects plus the reference

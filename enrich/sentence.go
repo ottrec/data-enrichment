@@ -148,11 +148,13 @@ func (s *sentence) clauses() []clause {
 			continue
 		}
 		c := clause{text: text}
-		switch fc := foldText(text); {
+		fc := foldText(text)
+		kw := keywordRe.FindStringSubmatch(fc)
+		switch {
 		case fc == "" || fc == "and" || fc == "or":
 			c.kind = clauseConjunction
-		case keywordRe.MatchString(fc):
-			c.kind, c.kw = clauseKeyword, keywordRe.FindStringSubmatch(fc)[1]
+		case kw != nil:
+			c.kind, c.kw = clauseKeyword, kw[1]
 		case fc == "schedule change" || fc == "schedule changes":
 			c.kind = clauseTimeChange
 		case hoursClauseRe.MatchString(fc):

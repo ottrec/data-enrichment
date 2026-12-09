@@ -348,7 +348,7 @@ func (p *dateParser) parseWeekdaySet(i int) ([]time.Weekday, int, bool) {
 			j++
 			continue
 		}
-		if p.words[j] == "and" || p.words[j] == "" {
+		if p.words[j] == "and" {
 			j++
 			continue
 		}
@@ -378,9 +378,7 @@ func parseLeadingDate(s string, anchor time.Time) (dateSpec, string, bool) {
 	// real date; strip it, but only trust the result when a single date
 	// follows (holidays name a specific day, never a range or weekday set).
 	if rest, ok := stripHolidayLabel(s); ok {
-		if spec, rem, ok := parseLeadingDate(rest, anchor); ok &&
-			len(spec.Dates) == 1 && spec.From.IsZero() && spec.To.IsZero() &&
-			!spec.OpenEnded && len(spec.Weekdays) == 0 {
+		if spec, rem, ok := parseLeadingDate(rest, anchor); ok && len(spec.Dates) == 1 && spec.wholeDays() {
 			return spec, rem, true
 		}
 	}
@@ -442,8 +440,8 @@ func parseLeadingDate(s string, anchor time.Time) (dateSpec, string, bool) {
 			j = k
 			continue
 		}
-		if w == "and" || w == "" {
-			next, k, ok := p.parseSingle(j+1, len(parts) > 0)
+		if w == "and" {
+			next, k, ok := p.parseSingle(j+1, true)
 			if !ok || p.clockAhead(k) {
 				break
 			}
@@ -593,14 +591,14 @@ func resolveDate(d partialDate, anchor time.Time) (time.Time, []string) {
 		case 1:
 			// a schedule notice a year out is far less likely than a typo'd
 			// weekday on a near date
-			if near := nearest(cands, anchor); absDur(match[0].Sub(anchor)) > 300*24*time.Hour &&
-				absDur(near.Sub(anchor)) < 90*24*time.Hour {
+			if near := nearest(cands, anchor); match[0].Sub(anchor).Abs() > 300*24*time.Hour &&
+				near.Sub(anchor).Abs() < 90*24*time.Hour {
 				return near, []string{ambWeekdayMismatch}
 			}
 			// the weekday agrees, but half a year or more from the anchor
 			// is as likely a typo'd weekday or a stale notice ("Saturday,
 			// May 8" read in August lands in the next year)
-			if absDur(match[0].Sub(anchor)) > unconfirmedDays*24*time.Hour {
+			if match[0].Sub(anchor).Abs() > unconfirmedDays*24*time.Hour {
 				return match[0], []string{ambYearUnconfirmed}
 			}
 			return match[0], nil
@@ -611,7 +609,7 @@ func resolveDate(d partialDate, anchor time.Time) (time.Time, []string) {
 		}
 	}
 	t := nearest(cands, anchor)
-	if d := t.Sub(anchor); d > 210*24*time.Hour || d < -210*24*time.Hour {
+	if t.Sub(anchor).Abs() > unconfirmedDaysNoWeekday*24*time.Hour {
 		return t, []string{ambYearUnconfirmed}
 	}
 	return t, nil
@@ -725,7 +723,7 @@ func resolveRange(from, to partialDate, anchor time.Time) (time.Time, time.Time,
 		amb = append(amb, ambWeekdayMismatch)
 	}
 	switch d := rangeDist(best.f, best.t, anchor); {
-	case from.wd == nil && to.wd == nil && d > 210*24*time.Hour:
+	case from.wd == nil && to.wd == nil && d > unconfirmedDaysNoWeekday*24*time.Hour:
 		amb = append(amb, ambYearUnconfirmed)
 	case (from.wd != nil || to.wd != nil) && d > unconfirmedDays*24*time.Hour:
 		amb = append(amb, ambYearUnconfirmed)
@@ -738,6 +736,10 @@ func resolveRange(from, to partialDate, anchor time.Time) (time.Time, time.Time,
 // the agreement is as likely a typo'd weekday or a stale notice.
 const unconfirmedDays = 183
 
+// unconfirmedDaysNoWeekday is the same limit for a date written with no
+// weekday, where the nearest candidate year is all there is to go on.
+const unconfirmedDaysNoWeekday = 210
+
 // rangeDist is the distance from the anchor to the range [f, t]: zero when
 // the anchor falls inside it, as ottrecidx's effective ranges prefer the
 // year that covers the anchor ("June 2 to December 31" read on December 10
@@ -746,7 +748,7 @@ func rangeDist(f, t, anchor time.Time) time.Duration {
 	if !anchor.Before(f) && anchor.Before(t.AddDate(0, 0, 1)) {
 		return 0
 	}
-	return absDur(f.Sub(anchor))
+	return f.Sub(anchor).Abs()
 }
 
 // restIsTrivial reports whether the remainder after a date parse is empty or
@@ -760,18 +762,11 @@ func restIsTrivial(rest string) bool {
 func nearest(cands []time.Time, anchor time.Time) time.Time {
 	best := cands[0]
 	for _, t := range cands[1:] {
-		if absDur(t.Sub(anchor)) < absDur(best.Sub(anchor)) {
+		if t.Sub(anchor).Abs() < best.Sub(anchor).Abs() {
 			best = t
 		}
 	}
 	return best
-}
-
-func absDur(d time.Duration) time.Duration {
-	if d < 0 {
-		return -d
-	}
-	return d
 }
 
 // Words that introduce a prose-embedded date and say which side of a span

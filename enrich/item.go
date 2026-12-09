@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/ottrec/scraper/schema"
-	"github.com/ottrec/website/pkg/ottrecidx"
 )
 
 // The pattern tables below encode the city's phrasing vocabulary, collected
@@ -546,13 +545,10 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 				// orphaned activity time change: a range exactly equal to an
 				// activity slot on those dates, or one too short to plausibly
 				// be facility hours
+				// b.grp is nil here (the case above), so every group counts
 				var acts []*actEntry
-				if b.grp != nil {
-					acts = b.grp.acts
-				} else {
-					for _, m := range b.matchers {
-						acts = append(acts, m.acts...)
-					}
+				for _, m := range b.matchers {
+					acts = append(acts, m.acts...)
 				}
 				// only session-length slots are evidence: all-day slots
 				// (weight room, hot tub) mirror the facility hours, so an
@@ -705,7 +701,7 @@ func (b *blockCtx) processSentence(n notice, st *walkState, spec *dateSpec, work
 			// reach it, and marking those would put a confidence marker on
 			// thousands of objects the widening never touched.
 			if wide := append(slices.Clone(acts), sib...); len(sib) > 0 &&
-				!sameSlots(touchedBy(clocks, acts, spec), touchedBy(clocks, wide, spec)) {
+				!slices.Equal(touchedBy(clocks, acts, spec), touchedBy(clocks, wide, spec)) {
 				acts = wide
 				n.Scope.Activities = actNames(acts)
 				n.Ambiguities = append(n.Ambiguities, ambSkateWidened)
@@ -776,9 +772,7 @@ func (b *blockCtx) resolveClass(n *notice, classPhrase string) []*actEntry {
 			for _, seg := range segs {
 				if m.coversGroup(seg) || subset(seg, m.titleToks) {
 					groups = append(groups, m.label)
-					for _, e := range m.acts {
-						acts = append(acts, e)
-					}
+					acts = append(acts, m.acts...)
 					break
 				}
 				if es := m.matchClass(seg); len(es) > 0 {
@@ -1018,12 +1012,13 @@ func (b *blockCtx) matchActivityParts(phrase, wholeQ string, whole []*actEntry) 
 		// in skating and in ice sports) is ambiguous here and unambiguous in
 		// the group-scoped twin. Splitting within each group in turn keeps the
 		// two copies agreeing, which is what lets collapse still pair them.
-		var got []struct {
+		type split struct {
 			q      string
 			acts   []*actEntry
 			groups []string
 			typo   bool
 		}
+		var got []split
 		saved := b.grp
 		for _, m := range b.matchers {
 			b.grp = m
@@ -1033,12 +1028,7 @@ func (b *blockCtx) matchActivityParts(phrase, wholeQ string, whole []*actEntry) 
 			mq, mwhole, _, _ := b.matchActivityWhole(phrase)
 			q, a, _, ty, ok := b.matchActivityParts(phrase, mq, mwhole)
 			if ok {
-				got = append(got, struct {
-					q      string
-					acts   []*actEntry
-					groups []string
-					typo   bool
-				}{q, a, []string{m.label}, ty})
+				got = append(got, split{q, a, []string{m.label}, ty})
 			}
 		}
 		b.grp = saved
@@ -1311,10 +1301,6 @@ func toDateSpan(spec *dateSpec, openEnded bool) *DateSpan {
 	}
 	ds.Weekdays = append(ds.Weekdays, spec.Weekdays...)
 	return ds
-}
-
-func iso(t time.Time) string {
-	return t.Format("2006-01-02")
 }
 
 func dedupeStrings(s []string) []string {
@@ -1618,7 +1604,8 @@ func (b *blockCtx) emitTimes(n *notice, spec *dateSpec, clocks []clockMention, s
 }
 
 // touchedBy returns the labels of every slot of acts that any clock candidate
-// relates to, which is what emitTimesWithSlots would end up reporting.
+// relates to, sorted and deduplicated, which is what emitTimesWithSlots would
+// end up reporting.
 func touchedBy(clocks []clockMention, acts []*actEntry, spec *dateSpec) []string {
 	if len(acts) == 0 {
 		return nil
@@ -1635,9 +1622,6 @@ func touchedBy(clocks []clockMention, acts []*actEntry, spec *dateSpec) []string
 	slices.Sort(out)
 	return slices.Compact(out)
 }
-
-// sameSlots compares two sorted, deduplicated slot label lists.
-func sameSlots(a, b []string) bool { return slices.Equal(a, b) }
 
 // emitTimesWithSlots emits the notice once per clock mention, attaching the
 // best-relating candidate interpretation, its slot relation, and the
@@ -1749,5 +1733,3 @@ func (b *blockCtx) emitTimesWithSlots(n *notice, spec *dateSpec, clocks []clockM
 		*n = save
 	}
 }
-
-var _ = ottrecidx.TZ // keep the import for date helpers
