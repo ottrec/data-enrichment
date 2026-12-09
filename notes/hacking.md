@@ -108,7 +108,8 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   April 12.", "closed between November 3, 2025 and February 1, 2026",
   "closed until December 1", "starting May 1 until September 2026", which
   takes the month's last day with `date-month-only`, as does a bare "until
-  October", read as the first such month ending on or after the anchor): a
+  October", read as the first such month ending on or after the anchor, and
+  marked `date-year-unconfirmed` when that is more than 210 days off): a
   start with no end found ("from August 22 to spring 2028") is open and
   marked `date-end-unstated` unless the sentence says until further notice.
   Only expressions led
@@ -552,7 +553,8 @@ above, `TestNearestStmt` the chain, `TestCompleteHead` the notices.
    date is looked for in its place. A weekday that agrees with a
    year more than 183 days from the anchor does not confirm it:
    `date-year-unconfirmed` (a typo'd weekday or a notice left up reads the
-   same). Undated years get the marker past 210 days.
+   same). Undated years get the marker past 210 days, a month-only end
+   with no year included.
 7. A clock time in a sentence is read or the notice is marked
    `time-unparsed`: a time the parser did not read still bounds what the
    city said, so the notice never takes the whole day or the activity's
@@ -594,7 +596,7 @@ markers applies):
 | `date-outside-schedule` | no schedule listing the activity covers the date | stated (never reaches a strike; an add is expected there) |
 | `date-garbled` | a range repaired from its ends, both weekdays agreeing; or a date that did not parse, on an object with no dates | likely |
 | `weekday-mismatch` | the written weekday fits no year: a typo'd weekday or a stale year | likely |
-| `date-year-unconfirmed` | more than 183 days from the anchor with only the weekday for the year (210 with no weekday) | likely |
+| `date-year-unconfirmed` | more than 183 days from the anchor with only the weekday for the year (210 with no weekday, or for a month-only end with no year) | likely |
 | `date-from-sibling` | the date is the list item before the notice, which carries only a date; the markup does not put one under the other | likely |
 | `date-unparsed`, `date-year-ambiguous`, `date-range-invalid`, `date-only-item` | no usable date | warn |
 | `activity-time-disambiguated` | one of several candidates, the only one with the exact slot (invariant 2) | stated |
@@ -921,6 +923,14 @@ the parser saw; `cmd/report` renders one version as HTML.
   `date-range-invalid`. The cache's ranges of the kind carry their years
   (Brewer's pool) or lie within a week (Canterbury).
 
+- "until October" with no year is the first October ending on or after
+  the anchor, so a notice left up past its month jumps a year: read on
+  November 2, "The facility is closed until October." is closed until
+  October 31 of the next year, marked `date-month-only` and nothing else,
+  which is rated stated. Every other date with no year is marked
+  `date-year-unconfirmed` past 210 days from the anchor; the month-only
+  end was not. It is now.
+
 ## Next steps
 
 The implementation queue from the structural review (approaches.md
@@ -1014,6 +1024,7 @@ fixed. Same form; "corpus" is the 631-version full run.
 | a range and a day in one date | `parseLeadingDate` reads "A to B and C" and "A and B to C" as garbled; `invented/range-and-day` | empty | |
 | a list not under its item | `listItems` finds a nested list at any depth, and one written beside its `<li>`; `TestNestedLists`, `invented/list-not-under-its-item` | empty | |
 | a range that ends before it starts | `findEmbeddedDate` returns it with no dates, `date-range-invalid`; `TestEmbeddedRangeInverted` | empty | |
+| a month-only end far off | `date-year-unconfirmed` past 210 days for "until <Month>" with no year | empty | |
 
 Done since the first corpus run (verified against the full corpus, not
 fixtures): single-ended times ("closed until noon" OpenStart, "will end at

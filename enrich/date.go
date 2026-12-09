@@ -943,6 +943,12 @@ func findEmbeddedDate(s string, anchor time.Time) (dateSpec, span, bool) {
 					spec.To = time.Date(y, mon+1, 0, 0, 0, 0, 0, ottrecidx.TZ)
 					spec.Raw = m[1]
 					spec.Ambig = []string{ambDateMonthOnly}
+					if spec.To.Sub(anchor).Abs() > unconfirmedDaysNoWeekday*24*time.Hour {
+						// far off, the year is a guess like any undated one:
+						// "until October" read in November is next October,
+						// or a notice left up
+						spec.Ambig = append(spec.Ambig, ambYearUnconfirmed)
+					}
 					end = locs[dateAt][0] + len(m[1])
 				}
 			}

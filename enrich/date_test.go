@@ -224,9 +224,11 @@ func TestFindEmbeddedDate(t *testing.T) {
 		{in: "The museum will reopen to daily visitors beginning Sunday, May 10, 2026.", anchor: anchorAt(2026, 4, 1), ok: false},
 		{in: "beginning May 24 - 10 am to 5 pm", anchor: anchorAt(2026, 5, 1), ok: true, from: "2026-05-24", open: true, span: "beginning May 24", ambig: []string{ambDateEndUnstated}},
 		{in: "Starting May 1, the pool is closed until further notice.", anchor: anchorAt(2026, 4, 25), ok: true, from: "2026-05-01", open: true, span: "Starting May 1", notAmbig: []string{ambDateEndUnstated}},
-		{in: "The facility is closed until October.", anchor: anchorAt(2026, 8, 7), ok: true, to: "2026-10-31", span: "until October", ambig: []string{ambDateMonthOnly}},
-		{in: "The facility is closed until October.", anchor: anchorAt(2026, 11, 2), ok: true, to: "2027-10-31", span: "until October", ambig: []string{ambDateMonthOnly}},
-		{in: "The facility is closed until October for repairs.", anchor: anchorAt(2026, 10, 2), ok: true, to: "2026-10-31", span: "until October", ambig: []string{ambDateMonthOnly}},
+		{in: "The facility is closed until October.", anchor: anchorAt(2026, 8, 7), ok: true, to: "2026-10-31", span: "until October", ambig: []string{ambDateMonthOnly}, notAmbig: []string{ambYearUnconfirmed}},
+		// far off, the year is unconfirmed: next October, or a notice left up
+		{in: "The facility is closed until October.", anchor: anchorAt(2026, 11, 2), ok: true, to: "2027-10-31", span: "until October", ambig: []string{ambDateMonthOnly, ambYearUnconfirmed}},
+		{in: "The facility is closed until October.", anchor: anchorAt(2026, 2, 1), ok: true, to: "2026-10-31", span: "until October", ambig: []string{ambDateMonthOnly, ambYearUnconfirmed}},
+		{in: "The facility is closed until October for repairs.", anchor: anchorAt(2026, 10, 2), ok: true, to: "2026-10-31", span: "until October", ambig: []string{ambDateMonthOnly}, notAmbig: []string{ambYearUnconfirmed}},
 		{in: "Lane swim, 1 to 3 pm, cancelled", anchor: anchorAt(2026, 10, 1), ok: false},
 		{in: "The pool is closed until further notice.", anchor: anchorAt(2026, 10, 1), ok: false},
 	} {
