@@ -1,0 +1,45 @@
+== Ray Friel Recreation Complex schedule_changes "Drop-in schedule - skating"
+- IGNORED date-context "Tuesday, November 3"
+    at: group "Drop-in schedule - skating"
+- NOTICE "Public skating, 7 to 7:50 pm, cancelled"
+    date text: "Tuesday, November 3"
+    dates: 2026-11-03 Tue
+    time: "7 to 7:50 pm" 19:00-19:50 exact [Tuesday 7:00 - 7:50pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Public skating"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - skating" activity "Public skating" sessions 2026-11-03 Tue 19:00-19:50
+
+== Ray Friel Recreation Complex special_hours
+- NOTICE "The diving board is closed until further notice."
+    dates: open-ended
+    effects: closure
+    match: NONE
+    phrase: "diving board"
+    amenity: "diving board"
+    at: facility
+- NOTICE "The hot tub is closed until further notice."
+    dates: open-ended
+    effects: closure
+    match: NONE
+    phrase: "hot tub"
+    amenity: "hot tub"
+    at: facility
+- IGNORED heading "Schedule change"
+    section: "Schedule change"
+    at: facility
+- IGNORED date-context "Tuesday, November 3"
+    section: "Schedule change"
+    at: facility
+- IGNORED duplicate "Public skating, 7 to 7:50 pm, cancelled"
+    section: "Schedule change"
+    date text: "Tuesday, November 3"
+    dates: 2026-11-03 Tue
+    time: "7 to 7:50 pm" 19:00-19:50 exact [Tuesday 7:00 - 7:50pm]
+    match: EXACT
+    phrase: "Public skating"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - skating" "Public skating, 7 to 7:50 pm, cancelled"
+    at: facility

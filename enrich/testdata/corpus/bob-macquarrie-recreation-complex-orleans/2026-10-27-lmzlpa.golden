@@ -1,0 +1,32 @@
+== Bob MacQuarrie Recreation Complex - Orléans special_hours
+- IGNORED date-context "September 27 to November 6"
+    at: facility
+- NOTICE "The Main Entrance will be closed due to construction. Please use the West Entrance."
+    date text: "September 27 to November 6"
+    dates: 2026-09-27 Sun to 2026-11-06 Fri
+    effects: closure
+    match: NONE
+    phrase: "main entrance"
+    amenity: "main entrance"
+    at: facility
+- NOTICE "The Main Entrance will be closed due to construction. Please use the West Entrance."
+    date text: "September 27 to November 6"
+    dates: 2026-09-27 Sun to 2026-11-06 Fri
+    match: NONE
+    phrase: "Please use the West Entrance"
+    amenity: "please use west entrance"
+    at: facility
+- NOTICE "The West Entrance parking lot will be undergoing repairs. The parking lot will remain open and accessible to the public."
+    date text: "September 27 to November 6"
+    dates: 2026-09-27 Sun to 2026-11-06 Fri
+    match: NONE
+    phrase: "The West Entrance parking lot will be undergoing repairs"
+    ambiguities: freeform-item
+    at: facility
+- NOTICE "The West Entrance parking lot will be undergoing repairs. The parking lot will remain open and accessible to the public."
+    date text: "September 27 to November 6"
+    dates: 2026-09-27 Sun to 2026-11-06 Fri
+    match: NONE
+    phrase: "The parking lot will remain open and accessible to the public"
+    ambiguities: freeform-item
+    at: facility

@@ -1,81 +1,82 @@
 # golden corpus summary
 
-2517 fixtures, 20456 objects
+2791 fixtures, 23237 objects
 
 ## kind
 
-  10159 ignored
-    784 ignored/boilerplate
-   6928 ignored/date-context
-   1688 ignored/duplicate
-    723 ignored/heading
+  11758 ignored
+    787 ignored/boilerplate
+   7938 ignored/date-context
+   2214 ignored/duplicate
+    783 ignored/heading
      12 ignored/service-desk
      24 ignored/supplementary
-  10181 notice
+  11363 notice
     116 unparsed
     116 unparsed/freeform
 
 ## effect
 
-    250 added
-   3166 cancelled
-   3107 closure
-   1227 modified-hours
-    190 restriction
+    286 added
+   3705 cancelled
+   3371 closure
+   1295 modified-hours
+    236 restriction
     204 seasonal-hours
-   2681 see-schedule
+   2877 see-schedule
      31 time-change
 
 ## match
 
-   2339 exact
-    683 fuzzy
-    133 multiple
-    628 none
-    116 normalized
+   2957 exact
+    832 fuzzy
+    145 multiple
+    785 none
+    122 normalized
      61 novel
-   5438 scope_phrase
+   5973 scope_phrase
 
 ## relation
 
-   1322 covers
-   2009 exact
-    136 none
-    327 novel
-     84 overlaps
-   1651 unchecked
-    323 within
+   1637 covers
+   2597 exact
+    159 none
+    357 novel
+     93 overlaps
+   1843 unchecked
+    365 within
 
 ## marker
 
-    133 activity-multiple-candidates
-     20 activity-narrowed-to-amenity
-    215 activity-time-disambiguated
-     19 activity-typo-match
-      5 activity-unmatched
+    145 activity-multiple-candidates
+     27 activity-narrowed-to-amenity
+    250 activity-time-disambiguated
+     26 activity-typo-match
+     11 activity-unmatched
       9 added-time-already-scheduled
-     20 class-title-partial
-      3 class-unmatched
+     52 class-title-partial
+      4 class-unmatched
       3 date-end-unstated
      12 date-garbled
       3 date-month-only
-     12 date-only-item
-     91 date-outside-schedule
+     15 date-only-item
+     92 date-outside-schedule
      11 dog-swim-session
-      7 facility-except-programs
-     49 freeform-item
-     13 head-unparsed
-     35 hours-context-unknown
-     41 matched-other-group
-      3 meridiem-ambiguous
-   2339 meridiem-inferred
-     92 no-slot-overlap
-    106 possible-activity-time
+      8 facility-except-programs
+     89 freeform-item
+     23 head-unparsed
+     40 hours-context-unknown
+     47 matched-other-group
+      5 meridiem-ambiguous
+   2929 meridiem-inferred
+    111 no-slot-overlap
+     28 no-subject
+    118 possible-activity-time
       8 skating-widened-to-window
-     10 time-unparsed
-    178 weekday-mismatch
+     25 time-unparsed
+    193 weekday-mismatch
 
-## silent-marker: 7
+## silent-marker: 6
 
 A marker the parser can emit (enrich.Markers) that occurs nowhere in the golden corpus.
 
@@ -85,9 +86,8 @@ A marker the parser can emit (enrich.Markers) that occurs nowhere in the golden 
 - date-unparsed
 - date-year-ambiguous
 - date-year-unconfirmed
-- no-subject
 
-## undated-effect: 37
+## undated-effect: 44
 
 A notice that cancels, closes or adds with no date, which applies on every day it is posted.
 
@@ -105,10 +105,14 @@ A notice that cancels, closes or adds with no date, which applies on every day i
     cardelrec-recreation-complex-goulbourn/2026-03-17-fk3yd6
 - Canterbury Recreation Complex: "The pool is closed today until 12:30 pm." (closure)
     invented/clock-around-date
+- Carleton Heights Community Centre: "The facility is closed and all programs cancelled." (cancelled closure)
+    carleton-heights-community-centre/2026-12-08-5vw5mj
 - Cumberland Heritage Village Museum: "The museum is closed to daily visitors for the winter season, except for programs and special events. The museum will reopen to visitors in May 2026." (closure)
     cumberland-heritage-village-museum/2025-12-22-hwq7hx and 1 more
 - Cumberland Heritage Village Museum: "The museum is closed to daily visitors from mid-October through mid-May except for programs and special events, which are offered year-round." (closure)
     cumberland-heritage-village-museum/2025-10-16-5qxega and 1 more
+- Cumberland Heritage Village Museum: "The summer operating season has ended at Cumberland Heritage Village Museum. The museum is closed to daily visitors, but programs and special events are offered year-round." (closure)
+    cumberland-heritage-village-museum/2026-10-21-yhqypk
 - Deborah Anne Kirwan Pool: "The pool is closed and all programs cancelled." (cancelled closure)
     deborah-anne-kirwan-pool/2025-10-22-wgrx46
 - Fairfields Heritage House: "Fairfields Heritage House is closed for the winter season, with the exception of special programs and events. The museum will reopen to visitors in summer 2026." (closure)
@@ -125,12 +129,16 @@ A notice that cancels, closes or adds with no date, which applies on every day i
     heron-seniors-centre/2025-10-06-tk7ech and 1 more
 - Jim Tubman Chevrolet Rink: "The rink is closed for the season." (closure)
     jim-tubman-chevrolet-rink/2026-03-31-byn5do and 1 more
+- Kanata Leisure Centre and Wave Pool: "All aquafit classes cancelled." (cancelled)
+    kanata-leisure-centre-and-wave-pool/2026-11-10-wc42eg
 - Lansdowne Park: "The Great Lawn and the sledding hill and at Lansdowne Park are closed due to construction." (closure)
     lansdowne-park/2025-12-23-lwee2m
 - Lansdowne Park: "The Great Lawn and the sledding hill at Lansdowne Park are closed due to construction." (closure)
     lansdowne-park/2025-12-24-nfqsp7 and 5 more
 - Lansdowne Park: "The sledding hill at Lansdowne Park is closed due to construction." (closure)
     lansdowne-park/2025-12-11-ryinoz and 1 more
+- Lowertown Community Centre and Pool: "The sauna is temporarily closed." (closure)
+    lowertown-community-centre-and-pool/2026-11-13-jmxpye
 - Minto Recreation Complex - Barrhaven: "Badminton, 6:35 to 7:35 pm, cancelled" (cancelled)
     invented/stmt-over-mixed
 - Minto Recreation Complex - Barrhaven: "The facility is closed, 6:15 to 10 am. All programs are cancelled." (cancelled)
@@ -147,12 +155,18 @@ A notice that cancels, closes or adds with no date, which applies on every day i
     pinhey-s-point-historic-site/2026-06-04-pkyzvi
 - Plant Recreation Centre: "The facility is closed and all programs cancelled." (cancelled closure)
     plant-recreation-centre/2026-06-25-4qwuaj
+- Ray Friel Recreation Complex: "The sauna is temporarily closed for repairs." (closure)
+    ray-friel-recreation-complex/2026-11-08-qsjrkb
+- Ron Kolbus Lakeside Centre: "Outdoor washrooms are closed for the season." (closure)
+    ron-kolbus-lakeside-centre/2026-11-13-jmxpye
 - St. Laurent Complex: "The pool's wheelchair ramp is currently unavailable. We apologize for the inconvenience." (closure)
     st-laurent-complex/2026-08-14-uycqmu and 4 more
+- Terry Fox Athletic Facility: "Terry Fox Athletic Facility is closed." (closure)
+    terry-fox-athletic-facility/2026-11-09-6j4ot5
 - Terry Fox Athletic Facility: "The facility is not available 9 am to 3 pm on the following dates:" (closure)
     terry-fox-athletic-facility/2025-10-06-tk7ech and 1 more
 - Terry Fox Athletic Facility: "The facility is not available due to special events:" (closure)
-    terry-fox-athletic-facility/2026-07-22-b7nt23 and 8 more
+    terry-fox-athletic-facility/2026-07-22-b7nt23 and 9 more
 - Terry Fox Athletic Facility: "The facility is not available on the following dates due to special events:" (closure)
     terry-fox-athletic-facility/2026-03-17-fk3yd6 and 6 more
 - Terry Fox Athletic Facility: "Track and field is now closed for the season and the facility will reopen in January for cross-country skiing." (closure)
@@ -166,18 +180,22 @@ A notice that cancels, closes or adds with no date, which applies on every day i
 - Walter Baker Sports Centre: "The whirlpool is temporarily closed." (closure)
     walter-baker-sports-centre/2026-01-11-w5zhys
 
-## no-effect: 20
+## no-effect: 23
 
 A notice or unparsed item that reads as an effect (claude-qc's enrich-no-effect word list) and has none, nor does any other sentence of the item.
 
 - Bearbrook Pool: "Closed until the Summer 2027 season." (closed)
     bearbrook-pool/2026-08-31-imjgcl
 - Bob MacQuarrie Recreation Complex - Orléans: "The West Entrance parking lot will be undergoing repairs. The parking lot will remain open and accessible to the public." (open)
-    bob-macquarrie-recreation-complex-orleans/2026-09-26-cxz4x7 and 3 more
+    bob-macquarrie-recreation-complex-orleans/2026-09-26-cxz4x7 and 25 more
 - Fairfields Heritage House: "Fairfields Heritage House is open to visitors seasonally during the summer and offers special programs and events year-round." (open)
     fairfields-heritage-house/2025-10-06-tk7ech
 - Genest Pool: "Closed until the 2027 Summer season." (closed)
     genest-pool/2026-08-31-imjgcl
+- McNabb Arena and Community Centre: "Correction to prior cancellation - All drop-in skating and ice sports are running as per regular schedule, there no cancellations to any programs for the day." (cancellation)
+    mcnabb-arena-and-community-centre/2026-10-09-t2eaxy
+- Nepean Sportsplex: "Lane swim - 50m short course, 8:30 am to 1 pm, added (long course cancelled)" (added)
+    nepean-sportsplex/2026-11-02-smu3dt and 2 more
 - Nepean Sportsplex: "The Athletics change rooms are now open." (open)
     nepean-sportsplex/2026-08-07-sytkfb and 3 more
 - Nepean Sportsplex: "The diving boards are open during Public Swim." (open)
@@ -203,15 +221,17 @@ A notice or unparsed item that reads as an effect (claude-qc's enrich-no-effect 
 - Tom Brown Arena: "Emergency cooling centre will be open from 9 am to 8 pm" (open)
     tom-brown-arena/2026-06-30-mqukqb
 - Tony Graham Recreation Complex - Kanata: "The arenas will open*" (open)
-    tony-graham-recreation-complex-kanata/2026-09-25-2gsk5c
+    tony-graham-recreation-complex-kanata/2026-09-25-2gsk5c and 1 more
+- Walter Baker Sports Centre: "PD Day Public Swim - training and whale pools only" (only)
+    walter-baker-sports-centre/2026-10-20-dyyaih and 6 more
 - Walter Baker Sports Centre: "PD Day Public Swim - training and whale pools only\nFriday, November 20, 8:30 to 10 am" (only)
-    walter-baker-sports-centre/2026-09-17-nz6mft and 3 more
+    walter-baker-sports-centre/2026-09-17-nz6mft and 4 more
 - Walter Baker Sports Centre: "PD Day Public Swim - training and whale pools only\nFriday, November 27, 8:30 to 10 am" (only)
-    walter-baker-sports-centre/2026-09-17-nz6mft and 3 more
+    walter-baker-sports-centre/2026-09-17-nz6mft and 4 more
 - Walter Baker Sports Centre: "PD Day Public Swim - training and whale pools only\nFriday, October 2, 8:30 to 10 am" (only)
     walter-baker-sports-centre/2026-09-17-nz6mft and 3 more
 
-## stray-date: 7
+## stray-date: 12
 
 A notice or unparsed item that names a month and day its resolved dates do not include (claude-qc's enrich-stray-date); the dated notices one text makes (a range read in pieces) count together.
 
@@ -223,12 +243,22 @@ A notice or unparsed item that names a month and day its resolved dates do not i
     billings-estate-national-historic-site/2026-04-09-5dannm
 - Cumberland Heritage Village Museum: "The museum will reopen to daily visitors beginning Sunday, May 10, 2026. Workshops and special events are offered year-round." (May 10, no dates)
     cumberland-heritage-village-museum/2026-04-15-i6z7tn and 1 more
+- Deborah Anne Kirwan Pool: "Monday, December 21 to Wednesday, December 23,1:30 to 8:15 pm" (Dec 23)
+    deborah-anne-kirwan-pool/2026-12-08-5vw5mj
+- Deborah Anne Kirwan Pool: "Monday, December 28 to Wednesday, December 30,1:30 to 8:15 pm" (Dec 30)
+    deborah-anne-kirwan-pool/2026-12-08-5vw5mj
+- Deborah Anne Kirwan Pool: "Saturday, January 2,11 am to 2:45 pm" (Jan 2)
+    deborah-anne-kirwan-pool/2026-12-08-5vw5mj
+- Deborah Anne Kirwan Pool: "Sunday, January 3,11 am to 3:45 pm" (Jan 3)
+    deborah-anne-kirwan-pool/2026-12-08-5vw5mj
 - Nepean Museum: "The museum will be closed from November 19 to November 21 for regular maintenance and to prepare for the holiday programming season. Regular operating hours will resume on Saturday, November 22." (Nov 22)
     nepean-museum/2025-11-17-scv7br
 - Pinecrest Recreation Complex: "The facility will close at 4:30 pm and return to regular hours Friday, June 12." (Jun 12)
     pinecrest-recreation-complex/2026-06-09-wgzj4i
 - Pinecrest Recreation Complex: "The facility will close at 4:30 pm, Thursday, June 11, and reopen at noon, Friday, June 12." (Jun 12)
     pinecrest-recreation-complex/2026-06-11-ns7p56
+- Tom Brown Arena: "December 14 until approximately February 1" (Feb 1)
+    tom-brown-arena/2026-12-02-fyiofd
 
 ## far-date: 4
 

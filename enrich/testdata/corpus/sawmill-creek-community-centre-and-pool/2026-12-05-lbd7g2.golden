@@ -1,0 +1,77 @@
+== Sawmill Creek Community Centre and Pool schedule_changes "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "December 21 to 23"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "See Winter Break schedule."
+    date text: "December 21 to 23"
+    dates: 2026-12-21 Mon to 2026-12-23 Wed
+    effects: see-schedule "Winter Break schedule"
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "December 24 to 26"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "The facility is closed and all programs cancelled."
+    date text: "December 24 to 26"
+    dates: 2026-12-24 Thu to 2026-12-26 Sat
+    effects: cancelled, closure
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "December 27 to 30"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "See Winter Break schedule."
+    date text: "December 27 to 30"
+    dates: 2026-12-27 Sun to 2026-12-30 Wed
+    effects: see-schedule "Winter Break schedule"
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "December 31 and January 1"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "The facility is closed and all programs cancelled"
+    date text: "December 31 and January 1"
+    dates: 2026-12-31 Thu 2027-01-01 Fri
+    effects: cancelled, closure
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "December 21 to 23"
+    at: group "Drop-in schedule - group fitness"
+- NOTICE "See Winter Break schedule."
+    date text: "December 21 to 23"
+    dates: 2026-12-21 Mon to 2026-12-23 Wed
+    effects: see-schedule "Winter Break schedule"
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - group fitness"
+- IGNORED date-context "December 24 to 26"
+    at: group "Drop-in schedule - group fitness"
+- NOTICE "The facility is closed and all programs cancelled."
+    date text: "December 24 to 26"
+    dates: 2026-12-24 Thu to 2026-12-26 Sat
+    effects: cancelled, closure
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - group fitness"
+- IGNORED date-context "December 27 to 30"
+    at: group "Drop-in schedule - group fitness"
+- NOTICE "See Winter Break schedule."
+    date text: "December 27 to 30"
+    dates: 2026-12-27 Sun to 2026-12-30 Wed
+    effects: see-schedule "Winter Break schedule"
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - group fitness"
+- IGNORED date-context "December 31 and January 1"
+    at: group "Drop-in schedule - group fitness"
+- NOTICE "The facility is closed and all programs cancelled"
+    date text: "December 31 and January 1"
+    dates: 2026-12-31 Thu 2027-01-01 Fri
+    effects: cancelled, closure
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - group fitness"
+
+== Sawmill Creek Community Centre and Pool special_hours
+- NOTICE "December 24 to 26, closed"
+    date text: "December 24 to 26"
+    dates: 2026-12-24 Thu to 2026-12-26 Sat
+    effects: closure
+    at: facility
+- NOTICE "December 31 to January 1, closed"
+    date text: "December 31 to January 1"
+    dates: 2026-12-31 Thu to 2027-01-01 Fri
+    effects: closure
+    at: facility

@@ -1,0 +1,10 @@
+== St. Laurent Complex special_hours
+- NOTICE "The women's changeroom will be closed on Thursday, October 15 until 3 pm."
+    date text: "on Thursday, October 15"
+    dates: 2026-10-15 Thu
+    time: "will be closed until 3 pm." 00:00-15:00 open-start unchecked
+    effects: closure
+    match: NONE
+    phrase: "women's changeroom"
+    amenity: "women's changeroom"
+    at: facility

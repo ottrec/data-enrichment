@@ -1,0 +1,26 @@
+== Sawmill Creek Community Centre and Pool schedule_changes "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "Wednesday, October 28"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Aquafit, 10 to 11 am, cancelled."
+    date text: "Wednesday, October 28"
+    dates: 2026-10-28 Wed
+    time: "10 to 11 am" 10:00-11:00 exact [Wednesday 10:00 - 11:00am]
+    effects: cancelled
+    match: EXACT
+    phrase: "Aquafit"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Aquafit" sessions 2026-10-28 Wed 10:00-11:00
+
+== Sawmill Creek Community Centre and Pool special_hours
+- IGNORED date-context "Wednesday, October 28"
+    at: facility
+- IGNORED duplicate "Aquafit, 10 to 11 am, cancelled."
+    date text: "Wednesday, October 28"
+    dates: 2026-10-28 Wed
+    time: "10 to 11 am" 10:00-11:00 exact [Wednesday 10:00 - 11:00am]
+    match: EXACT
+    phrase: "Aquafit"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Aquafit, 10 to 11 am, cancelled."
+    at: facility

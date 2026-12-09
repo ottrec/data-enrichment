@@ -1,0 +1,7 @@
+== Cumberland Heritage Village Museum special_hours
+- NOTICE "The summer operating season has ended at Cumberland Heritage Village Museum. The museum is closed to daily visitors, but programs and special events are offered year-round."
+    effects: closure
+    match: SCOPE_PHRASE
+    phrase: "museum"
+    ambiguities: facility-except-programs
+    at: facility

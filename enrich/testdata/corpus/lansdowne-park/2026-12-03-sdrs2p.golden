@@ -1,0 +1,31 @@
+== Lansdowne Park schedule_changes "Lansdowne Park Skating Court"
+- IGNORED date-context "December 8 and 15"
+    at: group "Lansdowne Park Skating Court"
+- NOTICE "Roller skating, 6:15 and 7:20 pm, cancelled"
+    date text: "December 8 and 15"
+    dates: 2026-12-08 Tue 2026-12-15 Tue
+    effects: cancelled
+    match: FUZZY
+    phrase: "Roller skating, 6:15 and 7:20 pm"
+    ambiguities: time-unparsed
+    sources: schedule_changes special_hours
+    at: group "Lansdowne Park Skating Court" activity "Roller skating"
+- IGNORED date-context "December 8 and 15"
+    at: facility
+- IGNORED duplicate "Roller skating, 6:15 and 7:20 pm, cancelled"
+    date text: "December 8 and 15"
+    dates: 2026-12-08 Tue 2026-12-15 Tue
+    match: FUZZY
+    phrase: "Roller skating, 6:15 and 7:20 pm"
+    ambiguities: time-unparsed
+    duplicate of: schedule_changes "Lansdowne Park Skating Court" "Roller skating, 6:15 and 7:20 pm, cancelled"
+    at: facility
+
+== Lansdowne Park notifications
+- NOTICE "The Great Lawn and the sledding hill are closed until further notice."
+    dates: open-ended
+    effects: closure
+    match: NONE
+    phrase: "great lawn and the sledding hill"
+    amenity: "great lawn sledding hill"
+    at: facility

@@ -1,0 +1,24 @@
+== Hunt Club-Riverside Park Community Centre schedule_changes "Drop-in schedule - group fitness"
+- IGNORED date-context "Friday, November 13"
+    at: group "Drop-in schedule - group fitness"
+- NOTICE "Cardio and strength, 9 to 10 am, cancelled."
+    date text: "Friday, November 13"
+    dates: 2026-11-13 Fri
+    time: "9 to 10 am" 09:00-10:00 exact [Friday 9:00 - 10:00am]
+    effects: cancelled
+    match: EXACT
+    phrase: "Cardio and strength"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - group fitness" activity "Cardio and Strength" sessions 2026-11-13 Fri 09:00-10:00
+- IGNORED date-context "Friday, November 13"
+    at: facility
+- IGNORED duplicate "Cardio and strength, 9 to 10 am, cancelled."
+    date text: "Friday, November 13"
+    dates: 2026-11-13 Fri
+    time: "9 to 10 am" 09:00-10:00 exact [Friday 9:00 - 10:00am]
+    match: EXACT
+    phrase: "Cardio and strength"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - group fitness" "Cardio and strength, 9 to 10 am, cancelled."
+    at: facility

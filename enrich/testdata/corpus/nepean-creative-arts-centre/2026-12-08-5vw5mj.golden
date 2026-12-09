@@ -1,0 +1,6 @@
+== Nepean Creative Arts Centre special_hours
+- NOTICE "Monday, December 21 to Sunday, January 3, closed"
+    date text: "Monday, December 21 to Sunday, January 3"
+    dates: 2026-12-21 Mon to 2027-01-03 Sun
+    effects: closure
+    at: facility

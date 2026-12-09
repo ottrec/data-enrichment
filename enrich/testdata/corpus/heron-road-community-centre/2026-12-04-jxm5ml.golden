@@ -1,0 +1,79 @@
+== Heron Road Community Centre schedule_changes "Drop-in schedule - weight and cardio room"
+- IGNORED date-context "Saturday, December 5"
+    at: group "Drop-in schedule - weight and cardio room"
+- NOTICE "The facility is closed and all programs are cancelled."
+    date text: "Saturday, December 5"
+    dates: 2026-12-05 Sat
+    effects: cancelled, closure
+    match: SCOPE_PHRASE
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - weight and cardio room"
+- IGNORED heading "Winter Break hours"
+    section: "Winter Break hours"
+    at: group "Drop-in schedule - weight and cardio room"
+- NOTICE "Friday, December 25 to Monday, December 28, closed"
+    section: "Winter Break hours"
+    date text: "Friday, December 25 to Monday, December 28"
+    dates: 2026-12-25 Fri to 2026-12-28 Mon
+    effects: closure
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - weight and cardio room"
+- NOTICE "Friday, January 1, closed"
+    section: "Winter Break hours"
+    date text: "Friday, January 1"
+    dates: 2027-01-01 Fri
+    effects: closure
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - weight and cardio room"
+- IGNORED date-context "Saturday, December 5"
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "The facility is closed and all programs are cancelled."
+    date text: "Saturday, December 5"
+    dates: 2026-12-05 Sat
+    effects: cancelled, closure
+    match: SCOPE_PHRASE
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - gymnasium sports"
+- IGNORED heading "Winter Break hours"
+    section: "Winter Break hours"
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "Friday, December 25 to Monday, December 28, closed"
+    section: "Winter Break hours"
+    date text: "Friday, December 25 to Monday, December 28"
+    dates: 2026-12-25 Fri to 2026-12-28 Mon
+    effects: closure
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "Friday, January 1, closed"
+    section: "Winter Break hours"
+    date text: "Friday, January 1"
+    dates: 2027-01-01 Fri
+    effects: closure
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - gymnasium sports"
+- IGNORED date-context "Saturday, December 5"
+    at: facility
+- IGNORED duplicate "The facility is closed and all programs are cancelled."
+    date text: "Saturday, December 5"
+    dates: 2026-12-05 Sat
+    match: SCOPE_PHRASE
+    duplicate of: schedule_changes "Drop-in schedule - weight and cardio room" "The facility is closed and all programs are cancelled."
+    duplicate of: schedule_changes "Drop-in schedule - gymnasium sports" "The facility is closed and all programs are cancelled."
+    at: facility
+- IGNORED heading "Winter Break hours"
+    section: "Winter Break hours"
+    at: facility
+- IGNORED duplicate "Friday, December 25 to Monday, December 28, closed"
+    section: "Winter Break hours"
+    date text: "Friday, December 25 to Monday, December 28"
+    dates: 2026-12-25 Fri to 2026-12-28 Mon
+    duplicate of: schedule_changes "Drop-in schedule - weight and cardio room" "Friday, December 25 to Monday, December 28, closed"
+    duplicate of: schedule_changes "Drop-in schedule - gymnasium sports" "Friday, December 25 to Monday, December 28, closed"
+    at: facility
+- IGNORED duplicate "Friday, January 1, closed"
+    section: "Winter Break hours"
+    date text: "Friday, January 1"
+    dates: 2027-01-01 Fri
+    duplicate of: schedule_changes "Drop-in schedule - weight and cardio room" "Friday, January 1, closed"
+    duplicate of: schedule_changes "Drop-in schedule - gymnasium sports" "Friday, January 1, closed"
+    at: facility

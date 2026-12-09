@@ -1,0 +1,10 @@
+== Heron Road Community Centre special_hours
+- IGNORED date-context "Wednesday, November 25"
+    at: facility
+- NOTICE "The facility will be closed until 4 pm, drop-ins will resume regular scheduling following this time."
+    date text: "Wednesday, November 25"
+    dates: 2026-11-25 Wed
+    time: "will be closed until 4 pm" 00:00-16:00 open-start unchecked
+    effects: closure
+    match: SCOPE_PHRASE
+    at: facility

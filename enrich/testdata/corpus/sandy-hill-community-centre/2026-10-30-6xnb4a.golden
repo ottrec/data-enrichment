@@ -1,0 +1,7 @@
+== Sandy Hill Community Centre special_hours
+- NOTICE "Saturday, October 31, 9 am to 4 pm"
+    date text: "Saturday, October 31"
+    dates: 2026-10-31 Sat
+    time: "9 am to 4 pm" 09:00-16:00 unchecked
+    effects: modified-hours
+    at: facility

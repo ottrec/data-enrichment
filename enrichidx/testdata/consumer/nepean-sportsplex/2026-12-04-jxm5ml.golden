@@ -1,0 +1,15 @@
+== Nepean Sportsplex, 2026-11-27 Fri to 2027-01-15 Fri
+warning: changes 2026-12-21 Mon to 2026-12-27 Sun
+group "Drop-in schedule - swim and aquafitness"
+  warning: changes 2026-12-12 Sat to 2026-12-13 Sun, changes 2026-12-20 Sun to 2027-01-03 Sun
+  2026-12-12 Sat 11:00-15:00 "Lane swim - 50m short course": cancelled
+group "Drop-in schedule - group fitness"
+  warning: changes 2026-12-21 Mon to 2027-01-03 Sun
+group "Drop-in schedule - gymnasium sports"
+  warning: changes 2026-12-21 Mon to 2027-01-03 Sun
+group "Drop-in schedule - squash"
+  warning: changes 2026-12-21 Mon to 2027-01-03 Sun
+group "Drop-in schedule - skating"
+  warning: changes 2026-12-29 Tue, changes 2026-12-31 Thu
+  2026-12-29 Tue 13:00-14:00 "Public Skating": cancelled, likely cancelled
+  2026-12-31 Thu 07:00-08:00 "Pick up Hockey 18+": cancelled, likely cancelled

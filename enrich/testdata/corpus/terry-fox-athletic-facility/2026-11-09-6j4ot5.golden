@@ -1,0 +1,6 @@
+== Terry Fox Athletic Facility special_hours
+- NOTICE "Terry Fox Athletic Facility is closed."
+    effects: closure
+    match: SCOPE_PHRASE
+    phrase: "terry fox athletic facility"
+    at: facility

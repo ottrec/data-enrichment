@@ -1,0 +1,41 @@
+== Plant Recreation Centre schedule_changes "Drop-in schedule - swim and aquafitness"
+- NOTICE "Monday, October 26, all drop-in programs cancelled"
+    date text: "Monday, October 26"
+    dates: 2026-10-26 Mon
+    time: "" covers [Monday 10:00 - 11:00am; Monday 10:30am - 1:00pm; Monday 11:30am - 1:00pm; Monday 1:00 - 3:00pm; Monday 3:00 - 5:00pm; Monday 4:00 - 5:00pm; Monday 5:00 - 6:00pm; Monday 7:00 - 9:00am; Monday 7:00am - 5:00pm; Monday 8:30 - 9:30pm; Monday 9:00 - 10:00am; Monday 9:00 - 11:30am]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "all drop-in programs"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Monday, October 26, all drop-in programs cancelled"
+    date text: "Monday, October 26"
+    dates: 2026-10-26 Mon
+    time: "" covers [Monday 6:45am - 9:30pm]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "all drop-in programs"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - weight and cardio room"
+- NOTICE "Monday, October 26, all drop-in programs cancelled"
+    date text: "Monday, October 26"
+    dates: 2026-10-26 Mon
+    time: "" covers [Monday 12:00 - 1:00pm; Monday 5:30 - 6:30pm]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "all drop-in programs"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - group fitness"
+
+== Plant Recreation Centre special_hours
+- IGNORED date-context "Monday, October 26"
+    at: facility
+- IGNORED duplicate "All drop-in programs cancelled"
+    date text: "Monday, October 26"
+    dates: 2026-10-26 Mon
+    match: SCOPE_PHRASE
+    phrase: "All drop-in programs"
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Monday, October 26, all drop-in programs cancelled"
+    duplicate of: schedule_changes "Drop-in schedule - weight and cardio room" "Monday, October 26, all drop-in programs cancelled"
+    duplicate of: schedule_changes "Drop-in schedule - group fitness" "Monday, October 26, all drop-in programs cancelled"
+    at: facility

@@ -1,0 +1,11 @@
+== Plant Recreation Centre special_hours
+- IGNORED date-context "Tuesday, October 13 to Thursday, October 15"
+    at: facility
+- NOTICE "Hot tub is closed."
+    date text: "Tuesday, October 13 to Thursday, October 15"
+    dates: 2026-10-13 Tue to 2026-10-15 Thu
+    time: "" covers [Thursday 8:30 - 9:30pm; Thursday 9:00am - 5:00pm; Tuesday 6:00 - 7:30pm; Tuesday 7:00am - 5:00pm; Tuesday 8:30 - 9:30pm; Wednesday 7:00am - 5:00pm; Wednesday 7:30 - 9:30pm]
+    effects: closure
+    match: FUZZY
+    phrase: "hot tub"
+    at: group "Drop-in schedule - swim and aquafitness" activity "Hot tub and Steam Room" sessions 2026-10-13 Tue 07:00-17:00, 2026-10-13 Tue 18:00-19:30, 2026-10-13 Tue 20:30-21:30, 2026-10-14 Wed 07:00-17:00, 2026-10-14 Wed 19:30-21:30, 2026-10-15 Thu 09:00-17:00, 2026-10-15 Thu 20:30-21:30

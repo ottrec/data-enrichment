@@ -1,0 +1,59 @@
+== Deborah Anne Kirwan Pool schedule_changes "Drop-in schedule - Swimming"
+- IGNORED date-context "Monday, December 21 to Sunday, January 3"
+    at: group "Drop-in schedule - Swimming"
+- NOTICE "See Winter Break schedule"
+    date text: "Monday, December 21 to Sunday, January 3"
+    dates: 2026-12-21 Mon to 2027-01-03 Sun
+    effects: see-schedule "Winter Break schedule"
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - Swimming"
+
+== Deborah Anne Kirwan Pool special_hours
+- NOTICE "Monday, December 21 to Wednesday, December 23,1:30 to 8:15 pm"
+    date text: "Monday, December 21"
+    dates: 2026-12-21 Mon
+    time: "1:30 to 8:15 pm" 13:30-20:15 unchecked
+    match: NONE
+    phrase: "to Wednesday, December 23"
+    ambiguities: freeform-item meridiem-inferred
+    at: facility
+- NOTICE "Thursday, December 24 to Saturday, December 26, closed"
+    date text: "Thursday, December 24 to Saturday, December 26"
+    dates: 2026-12-24 Thu to 2026-12-26 Sat
+    effects: closure
+    at: facility
+- NOTICE "Sunday, December 27, 11 am to 3:45 pm"
+    date text: "Sunday, December 27"
+    dates: 2026-12-27 Sun
+    time: "11 am to 3:45 pm" 11:00-15:45 unchecked
+    effects: modified-hours
+    at: facility
+- NOTICE "Monday, December 28 to Wednesday, December 30,1:30 to 8:15 pm"
+    date text: "Monday, December 28"
+    dates: 2026-12-28 Mon
+    time: "1:30 to 8:15 pm" 13:30-20:15 unchecked
+    match: NONE
+    phrase: "to Wednesday, December 30"
+    ambiguities: freeform-item meridiem-inferred
+    at: facility
+- NOTICE "Thursday, December 31 and Friday, January 1, closed"
+    date text: "Thursday, December 31 and Friday, January 1"
+    dates: 2026-12-31 Thu 2027-01-01 Fri
+    effects: closure
+    at: facility
+- NOTICE "Saturday, January 2,11 am to 2:45 pm"
+    date text: "Saturday"
+    dates: weekdays Sat
+    time: "11 am to 2:45 pm" 11:00-14:45 unchecked
+    match: NONE
+    phrase: "January 2"
+    ambiguities: freeform-item
+    at: facility
+- NOTICE "Sunday, January 3,11 am to 3:45 pm"
+    date text: "Sunday"
+    dates: weekdays Sun
+    time: "11 am to 3:45 pm" 11:00-15:45 unchecked
+    match: NONE
+    phrase: "January 3"
+    ambiguities: freeform-item
+    at: facility

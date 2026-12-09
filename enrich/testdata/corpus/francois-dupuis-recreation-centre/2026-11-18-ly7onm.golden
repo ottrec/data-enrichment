@@ -1,0 +1,93 @@
+== François Dupuis Recreation Centre schedule_changes "Drop-in schedule - group fitness"
+- IGNORED date-context "Friday, November 20"
+    at: group "Drop-in schedule - group fitness"
+- NOTICE "Pilates, 6:30 to 7:30 pm, cancelled"
+    date text: "Friday, November 20"
+    dates: 2026-11-20 Fri
+    time: "6:30 to 7:30 pm" 18:30-19:30 exact [Friday 6:30 - 7:30pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Pilates"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - group fitness" activity "Pilates" sessions 2026-11-20 Fri 18:30-19:30
+- IGNORED date-context "Sunday, November 22"
+    at: group "Drop-in schedule - group fitness"
+- NOTICE "Pilates, 9:30 to 10:30 am, cancelled"
+    date text: "Sunday, November 22"
+    dates: 2026-11-22 Sun
+    time: "9:30 to 10:30 am" 09:30-10:30 exact [Sunday 9:30 - 10:30am]
+    effects: cancelled
+    match: EXACT
+    phrase: "Pilates"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - group fitness" activity "Pilates" sessions 2026-11-22 Sun 09:30-10:30
+- IGNORED date-context "Sunday, November 29"
+    at: group "Drop-in schedule - group fitness"
+- NOTICE "Pilates, 6:30 to 7:30 pm, cancelled"
+    date text: "Sunday, November 29"
+    dates: 2026-11-29 Sun
+    time: "6:30 to 7:30 pm" 18:30-19:30 none
+    effects: cancelled
+    match: EXACT
+    phrase: "Pilates"
+    ambiguities: meridiem-inferred no-slot-overlap
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - group fitness" activity "Pilates"
+- IGNORED date-context "Friday, December 4"
+    at: group "Drop-in schedule - group fitness"
+- NOTICE "Pilates, 6:30 to 7:30 pm, cancelled"
+    date text: "Friday, December 4"
+    dates: 2026-12-04 Fri
+    time: "6:30 to 7:30 pm" 18:30-19:30 exact [Friday 6:30 - 7:30pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Pilates"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - group fitness" activity "Pilates" sessions 2026-12-04 Fri 18:30-19:30
+- IGNORED date-context "Friday, November 20"
+    at: facility
+- IGNORED duplicate "Pilates, 6:30 to 7:30 pm, cancelled"
+    date text: "Friday, November 20"
+    dates: 2026-11-20 Fri
+    time: "6:30 to 7:30 pm" 18:30-19:30 exact [Friday 6:30 - 7:30pm]
+    match: EXACT
+    phrase: "Pilates"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - group fitness" "Pilates, 6:30 to 7:30 pm, cancelled"
+    at: facility
+- IGNORED date-context "Sunday, November 22"
+    at: facility
+- IGNORED duplicate "Pilates, 9:30 to 10:30 am, cancelled"
+    date text: "Sunday, November 22"
+    dates: 2026-11-22 Sun
+    time: "9:30 to 10:30 am" 09:30-10:30 exact [Sunday 9:30 - 10:30am]
+    match: EXACT
+    phrase: "Pilates"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - group fitness" "Pilates, 9:30 to 10:30 am, cancelled"
+    at: facility
+- IGNORED date-context "Sunday, November 29"
+    at: facility
+- IGNORED duplicate "Pilates, 6:30 to 7:30 pm, cancelled"
+    date text: "Sunday, November 29"
+    dates: 2026-11-29 Sun
+    time: "6:30 to 7:30 pm" 18:30-19:30 none
+    match: EXACT
+    phrase: "Pilates"
+    ambiguities: meridiem-inferred no-slot-overlap
+    duplicate of: schedule_changes "Drop-in schedule - group fitness" "Pilates, 6:30 to 7:30 pm, cancelled"
+    at: facility
+- IGNORED date-context "Friday, December 4"
+    at: facility
+- IGNORED duplicate "Pilates, 6:30 to 7:30 pm, cancelled"
+    date text: "Friday, December 4"
+    dates: 2026-12-04 Fri
+    time: "6:30 to 7:30 pm" 18:30-19:30 exact [Friday 6:30 - 7:30pm]
+    match: EXACT
+    phrase: "Pilates"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - group fitness" "Pilates, 6:30 to 7:30 pm, cancelled"
+    at: facility

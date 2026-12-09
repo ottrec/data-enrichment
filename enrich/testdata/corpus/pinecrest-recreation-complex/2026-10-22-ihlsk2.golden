@@ -1,0 +1,93 @@
+== Pinecrest Recreation Complex schedule_changes "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "Friday, October 23"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Aquafit - Combo, 9:30 to 10:30 am, cancelled"
+    date text: "Friday, October 23"
+    dates: 2026-10-23 Fri
+    time: "9:30 to 10:30 am" 09:30-10:30 exact [Friday 9:30 - 10:30am]
+    effects: cancelled
+    match: EXACT
+    phrase: "Aquafit - Combo"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Aquafit - Combo" sessions 2026-10-23 Fri 09:30-10:30
+
+== Pinecrest Recreation Complex schedule_changes "Drop-in schedule - group fitness"
+- IGNORED date-context "Monday, October 26"
+    at: group "Drop-in schedule - group fitness"
+- NOTICE "All drop-in group fitness activities are cancelled."
+    date text: "Monday, October 26"
+    dates: 2026-10-26 Mon
+    time: "" covers [Monday 12:00 - 1:00pm; Monday 1:30 - 2:30pm; Monday 7:15 - 8:15pm; Monday 9:30 - 10:30am]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "All drop-in group fitness activities"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - group fitness"
+
+== Pinecrest Recreation Complex schedule_changes "Drop-in schedule - skating"
+- IGNORED date-context "Sunday, October 25"
+    at: group "Drop-in schedule - skating"
+- NOTICE "Family Skate, 2 to 2:50 pm, cancelled"
+    date text: "Sunday, October 25"
+    dates: 2026-10-25 Sun
+    time: "2 to 2:50 pm" 14:00-14:50 exact [Sunday 2:00 - 2:50pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Family Skate"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - skating" activity "Family skate" sessions 2026-10-25 Sun 14:00-14:50
+- NOTICE "Public Skate, 3 to 3:50 pm, cancelled"
+    date text: "Sunday, October 25"
+    dates: 2026-10-25 Sun
+    time: "3 to 3:50 pm" 15:00-15:50 exact [Sunday 3:00 - 3:50pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Public Skate"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - skating" activity "Public skate" sessions 2026-10-25 Sun 15:00-15:50
+
+== Pinecrest Recreation Complex special_hours
+- IGNORED date-context "Friday, October 23"
+    at: facility
+- IGNORED duplicate "Aquafit - Combo, 9:30 to 10:30 am, cancelled"
+    date text: "Friday, October 23"
+    dates: 2026-10-23 Fri
+    time: "9:30 to 10:30 am" 09:30-10:30 exact [Friday 9:30 - 10:30am]
+    match: EXACT
+    phrase: "Aquafit - Combo"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Aquafit - Combo, 9:30 to 10:30 am, cancelled"
+    at: facility
+- IGNORED date-context "Sunday, October 25"
+    at: facility
+- IGNORED duplicate "Family Skate, 2 to 2:50 pm, cancelled"
+    date text: "Sunday, October 25"
+    dates: 2026-10-25 Sun
+    time: "2 to 2:50 pm" 14:00-14:50 exact [Sunday 2:00 - 2:50pm]
+    match: EXACT
+    phrase: "Family Skate"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - skating" "Family Skate, 2 to 2:50 pm, cancelled"
+    at: facility
+- IGNORED duplicate "Public Skate, 3 to 3:50 pm, cancelled"
+    date text: "Sunday, October 25"
+    dates: 2026-10-25 Sun
+    time: "3 to 3:50 pm" 15:00-15:50 exact [Sunday 3:00 - 3:50pm]
+    match: EXACT
+    phrase: "Public Skate"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - skating" "Public Skate, 3 to 3:50 pm, cancelled"
+    at: facility
+- IGNORED date-context "Monday, October 26"
+    at: facility
+- IGNORED duplicate "All drop-in group fitness activities are cancelled."
+    date text: "Monday, October 26"
+    dates: 2026-10-26 Mon
+    time: "" covers [Monday 12:00 - 1:00pm; Monday 1:30 - 2:30pm; Monday 7:15 - 8:15pm; Monday 9:30 - 10:30am]
+    match: SCOPE_PHRASE
+    phrase: "All drop-in group fitness activities"
+    duplicate of: schedule_changes "Drop-in schedule - group fitness" "All drop-in group fitness activities are cancelled."
+    at: facility

@@ -1,0 +1,68 @@
+== St. Laurent Complex schedule_changes "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "Friday, October 23"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Public Swim, 7 to 8:30 pm, cancelled"
+    date text: "Friday, October 23"
+    dates: 2026-10-23 Fri
+    time: "7 to 8:30 pm" 19:00-20:30 exact [Friday 7:00 - 8:30pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Public Swim"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Public swim *Reservations not required" sessions 2026-10-23 Fri 19:00-20:30
+- NOTICE "Lane Swim, 8:30 to 9:30 pm, cancelled"
+    date text: "Friday, October 23"
+    dates: 2026-10-23 Fri
+    time: "8:30 to 9:30 pm" 20:30-21:30 exact [Friday 8:30 - 9:30pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Lane Swim"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Lane Swim" sessions 2026-10-23 Fri 20:30-21:30
+
+== St. Laurent Complex schedule_changes "Drop-in schedule - gymnasium sports"
+- IGNORED date-context "Monday, October 26"
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "All gymnasium sports, cancelled"
+    date text: "Monday, October 26"
+    dates: 2026-10-26 Mon
+    time: "" covers [Monday 10:00 - 11:00am; Monday 11:00am - 12:00pm; Monday 12:00 - 1:00pm; Monday 1:00 - 2:00pm; Monday 7:30 - 9:30pm; Monday 9:00 - 10:00am]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "All gymnasium sports"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - gymnasium sports"
+
+== St. Laurent Complex special_hours
+- IGNORED date-context "Friday, October 23"
+    at: facility
+- IGNORED duplicate "Public Swim, 7 to 8:30 pm, cancelled"
+    date text: "Friday, October 23"
+    dates: 2026-10-23 Fri
+    time: "7 to 8:30 pm" 19:00-20:30 exact [Friday 7:00 - 8:30pm]
+    match: EXACT
+    phrase: "Public Swim"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Public Swim, 7 to 8:30 pm, cancelled"
+    at: facility
+- IGNORED duplicate "Lane Swim, 8:30 to 9:30 pm, cancelled"
+    date text: "Friday, October 23"
+    dates: 2026-10-23 Fri
+    time: "8:30 to 9:30 pm" 20:30-21:30 exact [Friday 8:30 - 9:30pm]
+    match: EXACT
+    phrase: "Lane Swim"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Lane Swim, 8:30 to 9:30 pm, cancelled"
+    at: facility
+- IGNORED date-context "Monday, October 26"
+    at: facility
+- IGNORED duplicate "All gymnasium sports, cancelled"
+    date text: "Monday, October 26"
+    dates: 2026-10-26 Mon
+    time: "" covers [Monday 10:00 - 11:00am; Monday 11:00am - 12:00pm; Monday 12:00 - 1:00pm; Monday 1:00 - 2:00pm; Monday 7:30 - 9:30pm; Monday 9:00 - 10:00am]
+    match: SCOPE_PHRASE
+    phrase: "All gymnasium sports"
+    duplicate of: schedule_changes "Drop-in schedule - gymnasium sports" "All gymnasium sports, cancelled"
+    at: facility

@@ -1,0 +1,35 @@
+== Richcraft Recreation Complex-Kanata, 2026-10-10 Sat to 2026-11-28 Sat
+warning: notice 2026-10-17 Sat to 2026-10-18 Sun
+group "Drop-in schedule - swim and aquafitness"
+  warning: changes 2026-10-21 Wed
+  2026-10-21 Wed 14:00-15:00 "Lane swim *Reservations not required.": added
+  2026-10-21 Wed 14:00-16:30 "Lane swim *Reservations not required.": cancelled
+  2026-10-21 Wed 15:00-16:30 "Lane swim - reduced *Reservations not required.": added
+group "Drop-in schedule - gymnasium sports"
+  warning: changes 2026-10-16 Fri, changes 2026-10-18 Sun
+  2026-10-16 Fri 06:30-07:30 "Pickleball - rotations (recreational)": cancelled
+  2026-10-16 Fri 07:00-08:00 "Pickleball - rotations (recreational)": cancelled
+  2026-10-16 Fri 07:30-08:30 "Pickleball - rotations (intermediate)": cancelled
+  2026-10-16 Fri 08:30-09:30 "Pickleball - rotations (recreational)": cancelled
+  2026-10-16 Fri 09:00-10:00 "Pickleball - rotations (recreational)": cancelled
+  2026-10-16 Fri 09:30-10:30 "Pickleball - rotations (intermediate)": cancelled
+  2026-10-16 Fri 10:00-11:00 "Pickleball - rotations (intermediate)": cancelled
+  2026-10-16 Fri 10:45-11:45 "Basketball - adult": cancelled
+  2026-10-16 Fri 11:30-12:30 "Badminton doubles - adult": cancelled
+  2026-10-16 Fri 12:00-13:00 "Badminton doubles - adult": cancelled
+  2026-10-16 Fri 13:00-14:00 "Pickleball - rotations (recreational)": cancelled
+  2026-10-16 Fri 13:30-14:30 "Pickleball - rotations (recreational)": cancelled
+  2026-10-16 Fri 14:00-15:00 "Pickleball - rotations (intermediate)": cancelled
+  2026-10-16 Fri 14:30-15:30 "Pickleball - rotations (intermediate)": cancelled
+  2026-10-16 Fri 15:45-16:45 "Open Gym - youth": cancelled
+  2026-10-16 Fri 16:45-17:45 "Open Gym - family": cancelled
+  2026-10-18 Sun 08:30-09:30 "Basketball - adult": group scope stated
+  2026-10-18 Sun 08:30-09:30 "Rockwall": group scope stated
+  2026-10-18 Sun 09:30-10:30 "Basketball - adult": group scope stated
+  2026-10-18 Sun 09:30-10:30 "Rockwall": group scope stated
+  2026-10-18 Sun 10:30-11:30 "Basketball - adult": group scope stated
+  2026-10-18 Sun 10:30-11:30 "Rockwall": group scope stated
+  2026-10-18 Sun 12:00-13:00 "Badminton - family": group scope stated
+  2026-10-18 Sun 13:00-14:00 "Badminton - family": group scope stated
+  2026-10-18 Sun 14:00-15:00 "Badminton doubles - all ages": group scope stated
+  2026-10-18 Sun 15:00-16:00 "Badminton doubles - all ages": group scope stated

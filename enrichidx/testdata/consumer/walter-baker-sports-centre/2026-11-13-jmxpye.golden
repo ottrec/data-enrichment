@@ -1,0 +1,10 @@
+== Walter Baker Sports Centre, 2026-11-06 Fri to 2026-12-25 Fri
+group "Drop-in schedule - swim and aquafitness"
+  warning: notice 2026-11-06 Fri to 2026-11-19 Thu, changes 2026-11-20 Fri, notice 2026-11-21 Sat to 2026-11-26 Thu, changes 2026-11-27 Fri, notice 2026-11-28 Sat to 2026-12-25 Fri
+group "Drop-in schedule - skating"
+  warning: changes 2026-11-20 Fri to 2026-11-22 Sun
+  2026-11-20 Fri 19:15-20:05 "Public skating": group scope stated
+  2026-11-21 Sat 12:15-13:05 "Public skating": group scope stated
+  2026-11-21 Sat 13:15-14:05 "Public skating": group scope stated
+  2026-11-22 Sun 12:15-13:05 "Public skating": group scope stated
+  2026-11-22 Sun 13:15-14:05 "Public skating": group scope stated

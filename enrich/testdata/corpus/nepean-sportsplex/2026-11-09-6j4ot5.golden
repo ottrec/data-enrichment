@@ -1,0 +1,77 @@
+== Nepean Sportsplex schedule_changes "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "Wednesday, November 18"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Lane swim - 50m long course, 8:30 am to 1 pm, cancelled"
+    date text: "Wednesday, November 18"
+    dates: 2026-11-18 Wed
+    time: "8:30 am to 1 pm" 08:30-13:00 exact [Wednesday 8:30am - 1:00pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Lane swim - 50m long course"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Lane swim - 50m long course" sessions 2026-11-18 Wed 08:30-13:00
+- NOTICE "Lane swim - 50m short course, 8:30 am to 1 pm, added"
+    date text: "Wednesday, November 18"
+    dates: 2026-11-18 Wed
+    time: "8:30 am to 1 pm" 08:30-13:00 novel
+    effects: added
+    match: EXACT
+    phrase: "Lane swim - 50m short course"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Lane swim - 50m short course" sessions 2026-11-18 Wed 08:30-13:00 added
+- IGNORED date-context "Thursday, November 26"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Lane swim - 50m long course, 8:30 am to 1 pm, cancelled"
+    date text: "Thursday, November 26"
+    dates: 2026-11-26 Thu
+    time: "8:30 am to 1 pm" 08:30-13:00 exact [Thursday 8:30am - 1:00pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Lane swim - 50m long course"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Lane swim - 50m long course" sessions 2026-11-26 Thu 08:30-13:00
+- NOTICE "Lane swim - 50m short course, 8:30 am to 1 pm, added"
+    date text: "Thursday, November 26"
+    dates: 2026-11-26 Thu
+    time: "8:30 am to 1 pm" 08:30-13:00 novel
+    effects: added
+    match: EXACT
+    phrase: "Lane swim - 50m short course"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Lane swim - 50m short course" sessions 2026-11-26 Thu 08:30-13:00 added
+- IGNORED date-context "Wednesday, November 18"
+    at: facility
+- IGNORED duplicate "Lane swim - 50m long course, 8:30 am to 1 pm, cancelled"
+    date text: "Wednesday, November 18"
+    dates: 2026-11-18 Wed
+    time: "8:30 am to 1 pm" 08:30-13:00 exact [Wednesday 8:30am - 1:00pm]
+    match: EXACT
+    phrase: "Lane swim - 50m long course"
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Lane swim - 50m long course, 8:30 am to 1 pm, cancelled"
+    at: facility
+- IGNORED duplicate "Lane swim - 50m short course, 8:30 am to 1 pm, added"
+    date text: "Wednesday, November 18"
+    dates: 2026-11-18 Wed
+    time: "8:30 am to 1 pm" 08:30-13:00 novel
+    match: EXACT
+    phrase: "Lane swim - 50m short course"
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Lane swim - 50m short course, 8:30 am to 1 pm, added"
+    at: facility
+- IGNORED date-context "Thursday, November 26"
+    at: facility
+- IGNORED duplicate "Lane swim - 50m long course, 8:30 am to 1 pm, cancelled"
+    date text: "Thursday, November 26"
+    dates: 2026-11-26 Thu
+    time: "8:30 am to 1 pm" 08:30-13:00 exact [Thursday 8:30am - 1:00pm]
+    match: EXACT
+    phrase: "Lane swim - 50m long course"
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Lane swim - 50m long course, 8:30 am to 1 pm, cancelled"
+    at: facility
+- IGNORED duplicate "Lane swim - 50m short course, 8:30 am to 1 pm, added"
+    date text: "Thursday, November 26"
+    dates: 2026-11-26 Thu
+    time: "8:30 am to 1 pm" 08:30-13:00 novel
+    match: EXACT
+    phrase: "Lane swim - 50m short course"
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Lane swim - 50m short course, 8:30 am to 1 pm, added"
+    at: facility

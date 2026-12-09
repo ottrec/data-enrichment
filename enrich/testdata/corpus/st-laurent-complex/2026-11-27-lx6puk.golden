@@ -1,0 +1,41 @@
+== St. Laurent Complex schedule_changes "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "Saturday, November 28, and Sunday, November 29"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Lane Swim, 7 to 8 pm, cancelled"
+    date text: "Saturday, November 28, and Sunday, November 29"
+    dates: 2026-11-28 Sat 2026-11-29 Sun
+    time: "7 to 8 pm" 19:00-20:00 exact [Saturday 7:00 - 8:00pm; Sunday 7:00 - 8:00pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Lane Swim"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Lane Swim" sessions 2026-11-28 Sat 19:00-20:00, 2026-11-29 Sun 19:00-20:00
+
+== St. Laurent Complex special_hours
+- IGNORED date-context "Saturday, November 28, and Sunday, November 29"
+    at: facility
+- IGNORED duplicate "Lane Swim, 7 to 8 pm, cancelled"
+    date text: "Saturday, November 28, and Sunday, November 29"
+    dates: 2026-11-28 Sat 2026-11-29 Sun
+    time: "7 to 8 pm" 19:00-20:00 exact [Saturday 7:00 - 8:00pm; Sunday 7:00 - 8:00pm]
+    match: EXACT
+    phrase: "Lane Swim"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Lane Swim, 7 to 8 pm, cancelled"
+    at: facility
+- IGNORED heading "Winter Break hours"
+    section: "Winter Break hours"
+    at: facility
+- NOTICE "December 25 and 26, closed"
+    section: "Winter Break hours"
+    date text: "December 25 and 26"
+    dates: 2026-12-25 Fri 2026-12-26 Sat
+    effects: closure
+    at: facility
+- NOTICE "Friday, January 1, closed"
+    section: "Winter Break hours"
+    date text: "Friday, January 1"
+    dates: 2027-01-01 Fri
+    effects: closure
+    at: facility

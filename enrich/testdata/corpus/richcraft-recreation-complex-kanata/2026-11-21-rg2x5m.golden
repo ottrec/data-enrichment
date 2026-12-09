@@ -1,0 +1,60 @@
+== Richcraft Recreation Complex-Kanata schedule_changes "Drop-in schedule - gymnasium sports"
+- IGNORED date-context "Monday, November 23"
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "Badminton - adult, 11 am to noon, cancelled"
+    date text: "Monday, November 23"
+    dates: 2026-11-23 Mon
+    time: "11 am to noon" 11:00-12:00 exact [Monday 11:00am - 12:00pm; Monday 11:15am - 12:15pm]
+    effects: cancelled
+    match: FUZZY
+    phrase: "Badminton - adult"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - gymnasium sports" activity "Badminton doubles - adult" sessions 2026-11-23 Mon 11:00-12:00, 2026-11-23 Mon 11:15-12:15
+- NOTICE "Basketball - adult, 12:15 - 1:15 pm, cancelled"
+    date text: "Monday, November 23"
+    dates: 2026-11-23 Mon
+    time: "12:15 - 1:15 pm" 12:15-13:15 exact [Monday 12:15 - 1:15pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Basketball - adult"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - gymnasium sports" activity "Basketball - adult" sessions 2026-11-23 Mon 12:15-13:15
+- NOTICE "Pickleball - rotations (intermediate), 1:30 - 2:30 pm, cancelled"
+    date text: "Monday, November 23"
+    dates: 2026-11-23 Mon
+    time: "1:30 - 2:30 pm" 13:30-14:30 exact [Monday 1:30 - 2:30pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Pickleball - rotations (intermediate)"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - gymnasium sports" activity "Pickleball - rotations (intermediate)" sessions 2026-11-23 Mon 13:30-14:30
+- IGNORED date-context "Monday, November 23"
+    at: facility
+- IGNORED duplicate "Badminton - adult, 11 am to noon, cancelled"
+    date text: "Monday, November 23"
+    dates: 2026-11-23 Mon
+    time: "11 am to noon" 11:00-12:00 exact [Monday 11:00am - 12:00pm; Monday 11:15am - 12:15pm]
+    match: FUZZY
+    phrase: "Badminton - adult"
+    duplicate of: schedule_changes "Drop-in schedule - gymnasium sports" "Badminton - adult, 11 am to noon, cancelled"
+    at: facility
+- IGNORED duplicate "Basketball - adult, 12:15 - 1:15 pm, cancelled"
+    date text: "Monday, November 23"
+    dates: 2026-11-23 Mon
+    time: "12:15 - 1:15 pm" 12:15-13:15 exact [Monday 12:15 - 1:15pm]
+    match: EXACT
+    phrase: "Basketball - adult"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - gymnasium sports" "Basketball - adult, 12:15 - 1:15 pm, cancelled"
+    at: facility
+- IGNORED duplicate "Pickleball - rotations (intermediate), 1:30 - 2:30 pm, cancelled"
+    date text: "Monday, November 23"
+    dates: 2026-11-23 Mon
+    time: "1:30 - 2:30 pm" 13:30-14:30 exact [Monday 1:30 - 2:30pm]
+    match: EXACT
+    phrase: "Pickleball - rotations (intermediate)"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - gymnasium sports" "Pickleball - rotations (intermediate), 1:30 - 2:30 pm, cancelled"
+    at: facility

@@ -1,0 +1,7 @@
+== Ron Kolbus Lakeside Centre special_hours
+- NOTICE "Outdoor washrooms are closed for the season."
+    effects: closure
+    match: NONE
+    phrase: "outdoor washrooms"
+    ambiguities: activity-unmatched
+    at: facility

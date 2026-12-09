@@ -1,0 +1,17 @@
+== Tony Graham Recreation Complex - Kanata schedule_changes "Drop-in schedule - Ice sports"
+- IGNORED date-context "Saturday, December 19 to Friday, January 1"
+    at: group "Drop-in schedule - Ice sports"
+- NOTICE "See Winter Break schedule."
+    date text: "Saturday, December 19 to Friday, January 1"
+    dates: 2026-12-19 Sat to 2027-01-01 Fri
+    effects: see-schedule "Winter Break schedule"
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - Ice sports"
+- IGNORED date-context "Saturday, December 19 to Friday, January 1"
+    at: group "Drop-in schedule - Skating"
+- NOTICE "See Winter Break schedule."
+    date text: "Saturday, December 19 to Friday, January 1"
+    dates: 2026-12-19 Sat to 2027-01-01 Fri
+    effects: see-schedule "Winter Break schedule"
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - Skating"

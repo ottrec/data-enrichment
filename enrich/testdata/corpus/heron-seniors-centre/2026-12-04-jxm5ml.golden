@@ -1,0 +1,21 @@
+== Heron Seniors Centre schedule_changes "Drop-in schedule - older adult activities"
+- IGNORED date-context "Saturday, December 19 to Tuesday, December 29"
+    at: group "Drop-in schedule - older adult activities"
+- NOTICE "See Winter Break schedule."
+    date text: "Saturday, December 19 to Tuesday, December 29"
+    dates: 2026-12-19 Sat to 2026-12-29 Tue
+    effects: see-schedule "Winter Break schedule"
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - older adult activities"
+
+== Heron Seniors Centre special_hours
+- NOTICE "Friday, December 25 to Monday, December 28, closed"
+    date text: "Friday, December 25 to Monday, December 28"
+    dates: 2026-12-25 Fri to 2026-12-28 Mon
+    effects: closure
+    at: facility
+- NOTICE "Friday, January 1, closed"
+    date text: "Friday, January 1"
+    dates: 2027-01-01 Fri
+    effects: closure
+    at: facility

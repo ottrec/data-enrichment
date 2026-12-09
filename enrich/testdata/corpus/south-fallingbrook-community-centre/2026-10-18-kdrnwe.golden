@@ -1,0 +1,22 @@
+== South Fallingbrook Community Centre schedule_changes "Drop-in schedule - gymnasium sports"
+- IGNORED date-context "Thursday, November 5"
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "All Pickleball - adult, cancelled"
+    date text: "Thursday, November 5"
+    dates: 2026-11-05 Thu
+    time: "" covers [Thursday 6:00 - 7:00pm; Thursday 7:00 - 8:00pm; Thursday 8:15 - 9:15pm]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "All Pickleball - adult"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - gymnasium sports" activity "Pickleball - adult" sessions 2026-11-05 Thu 18:00-19:00, 2026-11-05 Thu 19:00-20:00, 2026-11-05 Thu 20:15-21:15
+- IGNORED date-context "Thursday, November 5"
+    at: facility
+- IGNORED duplicate "All Pickleball - adult, cancelled"
+    date text: "Thursday, November 5"
+    dates: 2026-11-05 Thu
+    time: "" covers [Thursday 6:00 - 7:00pm; Thursday 7:00 - 8:00pm; Thursday 8:15 - 9:15pm]
+    match: SCOPE_PHRASE
+    phrase: "All Pickleball - adult"
+    duplicate of: schedule_changes "Drop-in schedule - gymnasium sports" "All Pickleball - adult, cancelled"
+    at: facility

@@ -1,0 +1,29 @@
+== Champagne Fitness Centre special_hours
+- NOTICE "Thursday, December 24, 9:30 am to 4 pm"
+    date text: "Thursday, December 24"
+    dates: 2026-12-24 Thu
+    time: "9:30 am to 4 pm" 09:30-16:00 unchecked
+    effects: modified-hours
+    at: facility
+- NOTICE "Friday, December 25, closed"
+    date text: "Friday, December 25"
+    dates: 2026-12-25 Fri
+    effects: closure
+    at: facility
+- NOTICE "December 26 and 27, 9 am to 2 pm"
+    date text: "December 26 and 27"
+    dates: 2026-12-26 Sat 2026-12-27 Sun
+    time: "9 am to 2 pm" 09:00-14:00 unchecked
+    ambiguities: possible-activity-time
+    at: facility
+- NOTICE "Thursday, December 31, 9:30 am to 4 pm"
+    date text: "Thursday, December 31"
+    dates: 2026-12-31 Thu
+    time: "9:30 am to 4 pm" 09:30-16:00 unchecked
+    effects: modified-hours
+    at: facility
+- NOTICE "Friday, January 1, closed"
+    date text: "Friday, January 1"
+    dates: 2027-01-01 Fri
+    effects: closure
+    at: facility

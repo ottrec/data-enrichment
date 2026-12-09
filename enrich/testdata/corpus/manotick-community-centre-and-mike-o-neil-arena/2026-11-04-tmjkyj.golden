@@ -1,0 +1,137 @@
+== Manotick Community Centre and Mike O'Neil Arena schedule_changes "Drop-in schedule - ice sports"
+- IGNORED date-context "Tuesday, November 17"
+    at: group "Drop-in schedule - ice sports"
+- NOTICE "Stick and Puck - Youth and Adult, 3 to 3:50 pm, cancelled."
+    date text: "Tuesday, November 17"
+    dates: 2026-11-17 Tue
+    time: "3 to 3:50 pm" 15:00-15:50 exact [Tuesday 3:00 - 3:50pm]
+    effects: cancelled
+    match: FUZZY
+    phrase: "Stick and Puck - Youth and Adult"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - ice sports" activity "Stick and Puck - Youth and Adult (13+)" sessions 2026-11-17 Tue 15:00-15:50
+- IGNORED date-context "Tuesday, November 24"
+    at: group "Drop-in schedule - ice sports"
+- NOTICE "Stick and Puck - Youth and Adult, 3 to 3:50 pm, cancelled."
+    date text: "Tuesday, November 24"
+    dates: 2026-11-24 Tue
+    time: "3 to 3:50 pm" 15:00-15:50 exact [Tuesday 3:00 - 3:50pm]
+    effects: cancelled
+    match: FUZZY
+    phrase: "Stick and Puck - Youth and Adult"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - ice sports" activity "Stick and Puck - Youth and Adult (13+)" sessions 2026-11-24 Tue 15:00-15:50
+- IGNORED date-context "Tuesday, December 1"
+    at: group "Drop-in schedule - ice sports"
+- NOTICE "Stick and Puck - Youth and Adult, 3 to 3:50 pm, cancelled."
+    date text: "Tuesday, December 1"
+    dates: 2026-12-01 Tue
+    time: "3 to 3:50 pm" 15:00-15:50 exact [Tuesday 3:00 - 3:50pm]
+    effects: cancelled
+    match: FUZZY
+    phrase: "Stick and Puck - Youth and Adult"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - ice sports" activity "Stick and Puck - Youth and Adult (13+)" sessions 2026-12-01 Tue 15:00-15:50
+
+== Manotick Community Centre and Mike O'Neil Arena schedule_changes "Drop-in schedule - skating"
+- IGNORED date-context "Saturday, November 7"
+    at: group "Drop-in schedule - skating"
+- NOTICE "All drop-in skating, cancelled."
+    date text: "Saturday, November 7"
+    dates: 2026-11-07 Sat
+    time: "" covers [Saturday 4:00 - 4:50pm; Saturday 5:00 - 5:50pm]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "All drop-in skating"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - skating"
+- IGNORED date-context "Saturday, December 12"
+    at: group "Drop-in schedule - skating"
+- NOTICE "All drop-in skating, cancelled."
+    date text: "Saturday, December 12"
+    dates: 2026-12-12 Sat
+    time: "" covers [Saturday 4:00 - 4:50pm; Saturday 5:00 - 5:50pm]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "All drop-in skating"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - skating"
+- IGNORED date-context "Saturday, December 26"
+    at: group "Drop-in schedule - skating"
+- NOTICE "All drop-in skating, cancelled."
+    date text: "Saturday, December 26"
+    dates: 2026-12-26 Sat
+    time: "" covers [Saturday 4:00 - 4:50pm; Saturday 5:00 - 5:50pm]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "All drop-in skating"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - skating"
+
+== Manotick Community Centre and Mike O'Neil Arena special_hours
+- IGNORED date-context "Saturday, November 7"
+    at: facility
+- IGNORED duplicate "All drop-in skating, cancelled."
+    date text: "Saturday, November 7"
+    dates: 2026-11-07 Sat
+    time: "" covers [Saturday 4:00 - 4:50pm; Saturday 5:00 - 5:50pm]
+    match: SCOPE_PHRASE
+    phrase: "All drop-in skating"
+    duplicate of: schedule_changes "Drop-in schedule - skating" "All drop-in skating, cancelled."
+    at: facility
+- IGNORED date-context "Tuesday, November 17"
+    at: facility
+- IGNORED duplicate "Stick and Puck - Youth and Adult, 3 to 3:50 pm, cancelled."
+    date text: "Tuesday, November 17"
+    dates: 2026-11-17 Tue
+    time: "3 to 3:50 pm" 15:00-15:50 exact [Tuesday 3:00 - 3:50pm]
+    match: FUZZY
+    phrase: "Stick and Puck - Youth and Adult"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - ice sports" "Stick and Puck - Youth and Adult, 3 to 3:50 pm, cancelled."
+    at: facility
+- IGNORED date-context "Tuesday, November 24"
+    at: facility
+- IGNORED duplicate "Stick and Puck - Youth and Adult, 3 to 3:50 pm, cancelled."
+    date text: "Tuesday, November 24"
+    dates: 2026-11-24 Tue
+    time: "3 to 3:50 pm" 15:00-15:50 exact [Tuesday 3:00 - 3:50pm]
+    match: FUZZY
+    phrase: "Stick and Puck - Youth and Adult"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - ice sports" "Stick and Puck - Youth and Adult, 3 to 3:50 pm, cancelled."
+    at: facility
+- IGNORED date-context "Tuesday, December 1"
+    at: facility
+- IGNORED duplicate "Stick and Puck - Youth and Adult, 3 to 3:50 pm, cancelled."
+    date text: "Tuesday, December 1"
+    dates: 2026-12-01 Tue
+    time: "3 to 3:50 pm" 15:00-15:50 exact [Tuesday 3:00 - 3:50pm]
+    match: FUZZY
+    phrase: "Stick and Puck - Youth and Adult"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - ice sports" "Stick and Puck - Youth and Adult, 3 to 3:50 pm, cancelled."
+    at: facility
+- IGNORED date-context "Saturday, December 12"
+    at: facility
+- IGNORED duplicate "All drop-in skating, cancelled."
+    date text: "Saturday, December 12"
+    dates: 2026-12-12 Sat
+    time: "" covers [Saturday 4:00 - 4:50pm; Saturday 5:00 - 5:50pm]
+    match: SCOPE_PHRASE
+    phrase: "All drop-in skating"
+    duplicate of: schedule_changes "Drop-in schedule - skating" "All drop-in skating, cancelled."
+    at: facility
+- IGNORED date-context "Saturday, December 26"
+    at: facility
+- IGNORED duplicate "All drop-in skating, cancelled."
+    date text: "Saturday, December 26"
+    dates: 2026-12-26 Sat
+    time: "" covers [Saturday 4:00 - 4:50pm; Saturday 5:00 - 5:50pm]
+    match: SCOPE_PHRASE
+    phrase: "All drop-in skating"
+    duplicate of: schedule_changes "Drop-in schedule - skating" "All drop-in skating, cancelled."
+    at: facility

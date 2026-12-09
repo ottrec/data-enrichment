@@ -1,0 +1,60 @@
+== Bob MacQuarrie Recreation Complex - Orléans special_hours
+- IGNORED date-context "September 27 to November 6"
+    at: facility
+- NOTICE "The Main Entrance will be closed due to construction. Please use the West Entrance."
+    date text: "September 27 to November 6"
+    dates: 2026-09-27 Sun to 2026-11-06 Fri
+    effects: closure
+    match: NONE
+    phrase: "main entrance"
+    amenity: "main entrance"
+    at: facility
+- NOTICE "The Main Entrance will be closed due to construction. Please use the West Entrance."
+    date text: "September 27 to November 6"
+    dates: 2026-09-27 Sun to 2026-11-06 Fri
+    match: NONE
+    phrase: "Please use the West Entrance"
+    amenity: "please use west entrance"
+    at: facility
+- NOTICE "The West Entrance parking lot will be undergoing repairs. The parking lot will remain open and accessible to the public."
+    date text: "September 27 to November 6"
+    dates: 2026-09-27 Sun to 2026-11-06 Fri
+    match: NONE
+    phrase: "The West Entrance parking lot will be undergoing repairs"
+    ambiguities: freeform-item
+    at: facility
+- NOTICE "The West Entrance parking lot will be undergoing repairs. The parking lot will remain open and accessible to the public."
+    date text: "September 27 to November 6"
+    dates: 2026-09-27 Sun to 2026-11-06 Fri
+    match: NONE
+    phrase: "The parking lot will remain open and accessible to the public"
+    ambiguities: freeform-item
+    at: facility
+- IGNORED heading "Schedule change"
+    section: "Schedule change"
+    at: facility
+- IGNORED date-context "Friday, October 17"
+    section: "Schedule change"
+    at: facility
+- NOTICE "HIIT, 9:15 to 10:15 am, cancelled"
+    section: "Schedule change"
+    date text: "Friday, October 17"
+    dates: 2026-10-17 Sat
+    time: "9:15 to 10:15 am" 09:15-10:15 none
+    effects: cancelled
+    match: EXACT
+    phrase: "HIIT"
+    ambiguities: date-outside-schedule meridiem-inferred no-slot-overlap weekday-mismatch
+    at: group "Drop-in schedule - group fitness" activity "HIIT"
+- IGNORED heading "Closure"
+    section: "Closure"
+    at: facility
+- NOTICE "Squash court 3 is closed until further notice."
+    section: "Closure"
+    dates: open-ended
+    effects: closure
+    match: NONE
+    phrase: "squash court 3"
+    amenity: "squash court"
+    ambiguities: activity-narrowed-to-amenity activity-typo-match
+    at: facility

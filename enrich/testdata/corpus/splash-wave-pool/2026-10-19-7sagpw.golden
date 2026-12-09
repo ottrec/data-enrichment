@@ -1,0 +1,10 @@
+== Splash Wave Pool special_hours
+- IGNORED date-context "Friday, October 23"
+    at: facility
+- NOTICE "The facility is closed, 6:30 am to 4 pm."
+    date text: "Friday, October 23"
+    dates: 2026-10-23 Fri
+    time: "6:30 am to 4 pm" 06:30-16:00 unchecked
+    effects: closure
+    match: SCOPE_PHRASE
+    at: facility

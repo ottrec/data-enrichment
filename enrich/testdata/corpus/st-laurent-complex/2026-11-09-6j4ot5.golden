@@ -1,0 +1,22 @@
+== St. Laurent Complex schedule_changes "Drop-in schedule - gymnasium sports"
+- IGNORED date-context "Thursday, November 12"
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "Open Gym, all drop-ins, cancelled"
+    date text: "Thursday, November 12"
+    dates: 2026-11-12 Thu
+    time: "" covers [Thursday 10:00 - 11:00am; Thursday 11:00am - 12:00pm; Thursday 12:00 - 1:00pm; Thursday 1:00 - 2:00pm; Thursday 9:00 - 10:00am]
+    effects: cancelled
+    match: FUZZY
+    phrase: "Open Gym, all drop-ins"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - gymnasium sports" activity "Open gym *Reservations not required." sessions 2026-11-12 Thu 09:00-10:00, 2026-11-12 Thu 10:00-11:00, 2026-11-12 Thu 11:00-12:00, 2026-11-12 Thu 12:00-13:00, 2026-11-12 Thu 13:00-14:00
+- IGNORED date-context "Thursday, November 12"
+    at: facility
+- IGNORED duplicate "Open Gym, all drop-ins, cancelled"
+    date text: "Thursday, November 12"
+    dates: 2026-11-12 Thu
+    time: "" covers [Thursday 10:00 - 11:00am; Thursday 11:00am - 12:00pm; Thursday 12:00 - 1:00pm; Thursday 1:00 - 2:00pm; Thursday 9:00 - 10:00am]
+    match: FUZZY
+    phrase: "Open Gym, all drop-ins"
+    duplicate of: schedule_changes "Drop-in schedule - gymnasium sports" "Open Gym, all drop-ins, cancelled"
+    at: facility

@@ -1,0 +1,106 @@
+== Pinecrest Recreation Complex schedule_changes "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "Thursday, October 30"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Aquafit - Combo, 8:30 to 9:30 am and 9:30 to 10:30 am, cancelled"
+    date text: "Thursday, October 30"
+    dates: 2026-10-30 Fri
+    time: "8:30 to 9:30 am" 08:30-09:30 exact [Friday 8:30 - 9:30am]
+    effects: cancelled
+    match: EXACT
+    phrase: "Aquafit - Combo"
+    ambiguities: meridiem-inferred weekday-mismatch
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Aquafit - Combo" sessions 2026-10-30 Fri 08:30-09:30
+- NOTICE "Aquafit - Combo, 8:30 to 9:30 am and 9:30 to 10:30 am, cancelled"
+    date text: "Thursday, October 30"
+    dates: 2026-10-30 Fri
+    time: "9:30 to 10:30 am" 09:30-10:30 exact [Friday 9:30 - 10:30am]
+    effects: cancelled
+    match: EXACT
+    phrase: "Aquafit - Combo"
+    ambiguities: meridiem-inferred weekday-mismatch
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Aquafit - Combo" sessions 2026-10-30 Fri 09:30-10:30
+
+== Pinecrest Recreation Complex schedule_changes "Drop-in schedule - group fitness"
+- IGNORED date-context "Tuesday, October 27"
+    at: group "Drop-in schedule - group fitness"
+- NOTICE "Core Conditioning 50+, 10:30 to 11:30 am, cancelled"
+    date text: "Tuesday, October 27"
+    dates: 2026-10-27 Tue
+    time: "10:30 to 11:30 am" 10:30-11:30 exact [Tuesday 10:30 - 11:30am]
+    effects: cancelled
+    match: EXACT
+    phrase: "Core Conditioning 50+"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - group fitness" activity "Core Conditioning 50+" sessions 2026-10-27 Tue 10:30-11:30
+- NOTICE "Strength 50+, 9:15 to 10:15 am, cancelled"
+    date text: "Tuesday, October 27"
+    dates: 2026-10-27 Tue
+    time: "9:15 to 10:15 am" 09:15-10:15 exact [Tuesday 9:15 - 10:15am]
+    effects: cancelled
+    match: EXACT
+    phrase: "Strength 50+"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - group fitness" activity "Strength 50+" sessions 2026-10-27 Tue 09:15-10:15
+- NOTICE "Stretch and Strength, Noon to 1 pm, cancelled"
+    date text: "Tuesday, October 27"
+    dates: 2026-10-27 Tue
+    time: "Noon to 1 pm" 12:00-13:00 exact [Tuesday 12:00 - 1:00pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Stretch and Strength"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - group fitness" activity "Stretch and Strength" sessions 2026-10-27 Tue 12:00-13:00
+
+== Pinecrest Recreation Complex special_hours
+- IGNORED date-context "Tuesday, October 27"
+    at: facility
+- IGNORED duplicate "Core Conditioning 50+, 10:30 to 11:30 am, cancelled"
+    date text: "Tuesday, October 27"
+    dates: 2026-10-27 Tue
+    time: "10:30 to 11:30 am" 10:30-11:30 exact [Tuesday 10:30 - 11:30am]
+    match: EXACT
+    phrase: "Core Conditioning 50+"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - group fitness" "Core Conditioning 50+, 10:30 to 11:30 am, cancelled"
+    at: facility
+- IGNORED duplicate "Strength 50+, 9:15 to 10:15 am, cancelled"
+    date text: "Tuesday, October 27"
+    dates: 2026-10-27 Tue
+    time: "9:15 to 10:15 am" 09:15-10:15 exact [Tuesday 9:15 - 10:15am]
+    match: EXACT
+    phrase: "Strength 50+"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - group fitness" "Strength 50+, 9:15 to 10:15 am, cancelled"
+    at: facility
+- IGNORED duplicate "Stretch and Strength, Noon to 1 pm, cancelled"
+    date text: "Tuesday, October 27"
+    dates: 2026-10-27 Tue
+    time: "Noon to 1 pm" 12:00-13:00 exact [Tuesday 12:00 - 1:00pm]
+    match: EXACT
+    phrase: "Stretch and Strength"
+    duplicate of: schedule_changes "Drop-in schedule - group fitness" "Stretch and Strength, Noon to 1 pm, cancelled"
+    at: facility
+- IGNORED date-context "Thursday, October 30"
+    at: facility
+- IGNORED duplicate "Aquafit - Combo, 8:30 to 9:30 am and 9:30 to 10:30 am, cancelled"
+    date text: "Thursday, October 30"
+    dates: 2026-10-30 Fri
+    time: "8:30 to 9:30 am" 08:30-09:30 exact [Friday 8:30 - 9:30am]
+    match: EXACT
+    phrase: "Aquafit - Combo"
+    ambiguities: meridiem-inferred weekday-mismatch
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Aquafit - Combo, 8:30 to 9:30 am and 9:30 to 10:30 am, cancelled"
+    at: facility
+- IGNORED duplicate "Aquafit - Combo, 8:30 to 9:30 am and 9:30 to 10:30 am, cancelled"
+    date text: "Thursday, October 30"
+    dates: 2026-10-30 Fri
+    time: "9:30 to 10:30 am" 09:30-10:30 exact [Friday 9:30 - 10:30am]
+    match: EXACT
+    phrase: "Aquafit - Combo"
+    ambiguities: meridiem-inferred weekday-mismatch
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Aquafit - Combo, 8:30 to 9:30 am and 9:30 to 10:30 am, cancelled"
+    at: facility

@@ -1,0 +1,19 @@
+== Walter Baker Sports Centre, 2026-11-14 Sat to 2027-01-02 Sat
+warning: changes 2026-11-27 Fri
+group "Drop-in schedule - swim and aquafitness"
+  warning: notice 2026-11-14 Sat to 2026-11-26 Thu, changes 2026-11-27 Fri, notice 2026-11-28 Sat to 2026-12-03 Thu, changes 2026-12-04 Fri, notice 2026-12-05 Sat to 2027-01-02 Sat
+  2026-11-27 Fri 07:30-08:30 "Aquafit general - Shallow *Reservations required": facility scope
+  2026-11-27 Fri 07:30-09:30 "Half Lane Swim": facility scope
+  2026-11-27 Fri 07:30-14:00 "Hot tub and Steam Room": facility scope
+  2026-12-04 Fri 19:30-21:00 "Lane Swim": cancelled
+group "Drop-in schedule - weight and cardio room"
+  2026-11-27 Fri 06:30-21:00 "Weight and cardio room": facility scope
+group "Drop-in schedule - squash"
+  2026-11-27 Fri 06:30-20:30 "Squash Courts 2, 3, 4, and 5": facility scope
+group "Drop-in schedule - skating"
+  warning: changes 2026-11-20 Fri to 2026-11-22 Sun
+  2026-11-20 Fri 19:15-20:05 "Public skating": group scope stated
+  2026-11-21 Sat 12:15-13:05 "Public skating": group scope stated
+  2026-11-21 Sat 13:15-14:05 "Public skating": group scope stated
+  2026-11-22 Sun 12:15-13:05 "Public skating": group scope stated
+  2026-11-22 Sun 13:15-14:05 "Public skating": group scope stated

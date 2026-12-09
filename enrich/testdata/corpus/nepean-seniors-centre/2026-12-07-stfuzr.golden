@@ -1,0 +1,12 @@
+== Nepean Seniors Centre schedule_changes "Drop-in schedule"
+- NOTICE "Friday, December 25 to Sunday, January 3, closed"
+    date text: "Friday, December 25 to Sunday, January 3"
+    dates: 2026-12-25 Fri to 2027-01-03 Sun
+    effects: closure
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule"
+- IGNORED duplicate "Friday, December 25 to Sunday, January 3, closed"
+    date text: "Friday, December 25 to Sunday, January 3"
+    dates: 2026-12-25 Fri to 2027-01-03 Sun
+    duplicate of: schedule_changes "Drop-in schedule" "Friday, December 25 to Sunday, January 3, closed"
+    at: facility

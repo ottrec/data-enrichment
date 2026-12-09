@@ -1,0 +1,56 @@
+== Walter Baker Sports Centre schedule_changes "Drop-in schedule - swim and aquafitness"
+- NOTICE "PD Day Public Swim - training and whale pools only"
+    match: FUZZY
+    phrase: "PD Day Public Swim - training and whale pools only"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Public Swim"
+- NOTICE "Friday, October 26, 8:30 to 10 am, added"
+    date text: "Friday, October 26"
+    dates: 2026-10-26 Mon
+    time: "8:30 to 10 am" 08:30-10:00 unchecked
+    effects: added
+    ambiguities: meridiem-inferred no-subject weekday-mismatch
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Friday, November 20, 8:30 to 10 am, added"
+    date text: "Friday, November 20"
+    dates: 2026-11-20 Fri
+    time: "8:30 to 10 am" 08:30-10:00 unchecked
+    effects: added
+    ambiguities: meridiem-inferred no-subject
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Friday, November 27, 8:30 to 10 am, added"
+    date text: "Friday, November 27"
+    dates: 2026-11-27 Fri
+    time: "8:30 to 10 am" 08:30-10:00 unchecked
+    effects: added
+    ambiguities: meridiem-inferred no-subject
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness"
+- IGNORED duplicate "PD Day Public Swim - training and whale pools only"
+    match: FUZZY
+    phrase: "PD Day Public Swim - training and whale pools only"
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "PD Day Public Swim - training and whale pools only"
+    at: facility
+- IGNORED duplicate "Friday, October 26, 8:30 to 10 am, added"
+    date text: "Friday, October 26"
+    dates: 2026-10-26 Mon
+    time: "8:30 to 10 am" 08:30-10:00 unchecked
+    ambiguities: meridiem-inferred no-subject weekday-mismatch
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Friday, October 26, 8:30 to 10 am, added"
+    at: facility
+- IGNORED duplicate "Friday, November 20, 8:30 to 10 am, added"
+    date text: "Friday, November 20"
+    dates: 2026-11-20 Fri
+    time: "8:30 to 10 am" 08:30-10:00 unchecked
+    ambiguities: meridiem-inferred no-subject
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Friday, November 20, 8:30 to 10 am, added"
+    at: facility
+- IGNORED duplicate "Friday, November 27, 8:30 to 10 am, added"
+    date text: "Friday, November 27"
+    dates: 2026-11-27 Fri
+    time: "8:30 to 10 am" 08:30-10:00 unchecked
+    ambiguities: meridiem-inferred no-subject
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Friday, November 27, 8:30 to 10 am, added"
+    at: facility

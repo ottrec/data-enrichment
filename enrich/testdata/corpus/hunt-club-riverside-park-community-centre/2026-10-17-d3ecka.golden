@@ -1,0 +1,68 @@
+== Hunt Club-Riverside Park Community Centre schedule_changes "Drop-in schedule - weight and cardio room"
+- IGNORED date-context "Saturday, October 24"
+    at: group "Drop-in schedule - weight and cardio room"
+- NOTICE "All drop-in activities are cancelled."
+    date text: "Saturday, October 24"
+    dates: 2026-10-24 Sat
+    time: "" covers [Saturday 8:30am - 5:00pm]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "All drop-in activities"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - weight and cardio room"
+- IGNORED date-context "Saturday, October 24"
+    at: group "Drop-in schedule - group fitness"
+- NOTICE "All drop-in activities are cancelled."
+    date text: "Saturday, October 24"
+    dates: 2026-10-24 Sat
+    time: "" covers [Saturday 10:00 - 11:00am; Saturday 9:00 - 10:00am]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "All drop-in activities"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - group fitness"
+
+== Hunt Club-Riverside Park Community Centre schedule_changes "Drop-in schedule - gymnasium sports"
+- IGNORED date-context "Saturday, October 24"
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "All drop-in activities are cancelled."
+    date text: "Saturday, October 24"
+    dates: 2026-10-24 Sat
+    time: "" covers [Saturday 10:00 - 11:00am; Saturday 1:00 - 2:00pm; Saturday 2:15 - 3:15pm; Saturday 9:00 - 10:00am]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "All drop-in activities"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - gymnasium sports"
+- IGNORED date-context "Monday, October 26"
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "All drop-in pickleball, cancelled."
+    date text: "Monday, October 26"
+    dates: 2026-10-26 Mon
+    time: "" covers [Monday 12:00 - 1:00pm; Monday 1:00 - 2:00pm]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "All drop-in pickleball"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - gymnasium sports" activity "Pickleball - adult" sessions 2026-10-26 Mon 12:00-13:00, 2026-10-26 Mon 13:00-14:00
+- IGNORED date-context "Saturday, October 24"
+    at: facility
+- IGNORED duplicate "All drop-in activities are cancelled."
+    date text: "Saturday, October 24"
+    dates: 2026-10-24 Sat
+    match: SCOPE_PHRASE
+    phrase: "All drop-in activities"
+    duplicate of: schedule_changes "Drop-in schedule - weight and cardio room" "All drop-in activities are cancelled."
+    duplicate of: schedule_changes "Drop-in schedule - group fitness" "All drop-in activities are cancelled."
+    duplicate of: schedule_changes "Drop-in schedule - gymnasium sports" "All drop-in activities are cancelled."
+    at: facility
+- IGNORED date-context "Monday, October 26"
+    at: facility
+- IGNORED duplicate "All drop-in pickleball, cancelled."
+    date text: "Monday, October 26"
+    dates: 2026-10-26 Mon
+    time: "" covers [Monday 12:00 - 1:00pm; Monday 1:00 - 2:00pm]
+    match: SCOPE_PHRASE
+    phrase: "All drop-in pickleball"
+    duplicate of: schedule_changes "Drop-in schedule - gymnasium sports" "All drop-in pickleball, cancelled."
+    at: facility

@@ -1,0 +1,34 @@
+== Pat Clark Community Centre schedule_changes "Drop-in schedule - gymnasium sports"
+- NOTICE "Saturday, December 19 to Friday, January 1"
+    date text: "Saturday, December 19 to Friday, January 1"
+    dates: 2026-12-19 Sat to 2027-01-01 Fri
+    ambiguities: date-only-item
+    at: facility
+- NOTICE "See Winter Break schedule."
+    effects: see-schedule "Winter Break schedule"
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - gymnasium sports"
+
+== Pat Clark Community Centre special_hours
+- NOTICE "Thursday, December 24, 9 am to noon"
+    date text: "Thursday, December 24"
+    dates: 2026-12-24 Thu
+    time: "9 am to noon" 09:00-12:00 unchecked
+    ambiguities: hours-context-unknown
+    at: facility
+- NOTICE "Friday, December 25 to Monday, December 28, closed"
+    date text: "Friday, December 25 to Monday, December 28"
+    dates: 2026-12-25 Fri to 2026-12-28 Mon
+    effects: closure
+    at: facility
+- NOTICE "Tuesday, December 29 and Wednesday, December 30, 9 am to 4 pm"
+    date text: "Tuesday, December 29 and Wednesday, December 30"
+    dates: 2026-12-29 Tue 2026-12-30 Wed
+    time: "9 am to 4 pm" 09:00-16:00 unchecked
+    effects: modified-hours
+    at: facility
+- NOTICE "January 1, closed"
+    date text: "January 1"
+    dates: 2027-01-01 Fri
+    effects: closure
+    at: facility

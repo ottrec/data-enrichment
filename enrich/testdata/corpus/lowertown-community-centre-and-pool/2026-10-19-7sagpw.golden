@@ -1,0 +1,22 @@
+== Lowertown Community Centre and Pool schedule_changes "Drop-in schedule - gymnasium sports"
+- IGNORED date-context "Monday, October 26"
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "All gymnasium sports, cancelled."
+    date text: "Monday, October 26"
+    dates: 2026-10-26 Mon
+    time: "" covers [Monday 12:30 - 1:30pm; Monday 9:00 - 11:00am]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "All gymnasium sports"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - gymnasium sports"
+- IGNORED date-context "Monday, October 26"
+    at: facility
+- IGNORED duplicate "All gymnasium sports, cancelled."
+    date text: "Monday, October 26"
+    dates: 2026-10-26 Mon
+    time: "" covers [Monday 12:30 - 1:30pm; Monday 9:00 - 11:00am]
+    match: SCOPE_PHRASE
+    phrase: "All gymnasium sports"
+    duplicate of: schedule_changes "Drop-in schedule - gymnasium sports" "All gymnasium sports, cancelled."
+    at: facility

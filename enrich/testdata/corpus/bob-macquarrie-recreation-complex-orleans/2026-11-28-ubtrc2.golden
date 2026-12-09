@@ -1,0 +1,108 @@
+== Bob MacQuarrie Recreation Complex - Orléans schedule_changes "Drop-in schedule - skating"
+- IGNORED date-context "Friday, December 4"
+    at: group "Drop-in schedule - skating"
+- NOTICE "Public skating, 7:15 to 8:05 pm, cancelled"
+    date text: "Friday, December 4"
+    dates: 2026-12-04 Fri
+    time: "7:15 to 8:05 pm" 19:15-20:05 exact [Friday 7:15 - 8:05pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Public skating"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - skating" activity "Public skating" sessions 2026-12-04 Fri 19:15-20:05
+- NOTICE "Figure skating, 8:15 to 9:05 pm, cancelled"
+    date text: "Friday, December 4"
+    dates: 2026-12-04 Fri
+    time: "8:15 to 9:05 pm" 20:15-21:05 exact [Friday 8:15 - 9:05pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Figure skating"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - skating" activity "Figure skating" sessions 2026-12-04 Fri 20:15-21:05
+- IGNORED date-context "Sunday, December 6"
+    at: group "Drop-in schedule - skating"
+- NOTICE "Public skating, 1 to 1:50 pm, cancelled"
+    date text: "Sunday, December 6"
+    dates: 2026-12-06 Sun
+    time: "1 to 1:50 pm" 13:00-13:50 exact [Sunday 1:00 - 1:50pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Public skating"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - skating" activity "Public skating" sessions 2026-12-06 Sun 13:00-13:50
+- IGNORED date-context "Friday, December 11"
+    at: group "Drop-in schedule - skating"
+- NOTICE "Public skating, 7:15 to 8:05 pm, cancelled"
+    date text: "Friday, December 11"
+    dates: 2026-12-11 Fri
+    time: "7:15 to 8:05 pm" 19:15-20:05 exact [Friday 7:15 - 8:05pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Public skating"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - skating" activity "Public skating" sessions 2026-12-11 Fri 19:15-20:05
+- NOTICE "Figure skating, 8:15 to 9:05 pm, cancelled"
+    date text: "Friday, December 11"
+    dates: 2026-12-11 Fri
+    time: "8:15 to 9:05 pm" 20:15-21:05 exact [Friday 8:15 - 9:05pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Figure skating"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - skating" activity "Figure skating" sessions 2026-12-11 Fri 20:15-21:05
+- IGNORED date-context "Friday, December 4"
+    at: facility
+- IGNORED duplicate "Public skating, 7:15 to 8:05 pm, cancelled"
+    date text: "Friday, December 4"
+    dates: 2026-12-04 Fri
+    time: "7:15 to 8:05 pm" 19:15-20:05 exact [Friday 7:15 - 8:05pm]
+    match: EXACT
+    phrase: "Public skating"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - skating" "Public skating, 7:15 to 8:05 pm, cancelled"
+    at: facility
+- IGNORED duplicate "Figure skating, 8:15 to 9:05 pm, cancelled"
+    date text: "Friday, December 4"
+    dates: 2026-12-04 Fri
+    time: "8:15 to 9:05 pm" 20:15-21:05 exact [Friday 8:15 - 9:05pm]
+    match: EXACT
+    phrase: "Figure skating"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - skating" "Figure skating, 8:15 to 9:05 pm, cancelled"
+    at: facility
+- IGNORED date-context "Sunday, December 6"
+    at: facility
+- IGNORED duplicate "Public skating, 1 to 1:50 pm, cancelled"
+    date text: "Sunday, December 6"
+    dates: 2026-12-06 Sun
+    time: "1 to 1:50 pm" 13:00-13:50 exact [Sunday 1:00 - 1:50pm]
+    match: EXACT
+    phrase: "Public skating"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - skating" "Public skating, 1 to 1:50 pm, cancelled"
+    at: facility
+- IGNORED date-context "Friday, December 11"
+    at: facility
+- IGNORED duplicate "Public skating, 7:15 to 8:05 pm, cancelled"
+    date text: "Friday, December 11"
+    dates: 2026-12-11 Fri
+    time: "7:15 to 8:05 pm" 19:15-20:05 exact [Friday 7:15 - 8:05pm]
+    match: EXACT
+    phrase: "Public skating"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - skating" "Public skating, 7:15 to 8:05 pm, cancelled"
+    at: facility
+- IGNORED duplicate "Figure skating, 8:15 to 9:05 pm, cancelled"
+    date text: "Friday, December 11"
+    dates: 2026-12-11 Fri
+    time: "8:15 to 9:05 pm" 20:15-21:05 exact [Friday 8:15 - 9:05pm]
+    match: EXACT
+    phrase: "Figure skating"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - skating" "Figure skating, 8:15 to 9:05 pm, cancelled"
+    at: facility

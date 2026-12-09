@@ -1,0 +1,23 @@
+== Plant Recreation Centre, 2026-10-16 Fri to 2026-12-04 Fri
+group "Drop-in schedule - swim and aquafitness"
+  warning: changes 2026-10-26 Mon
+  2026-10-26 Mon 07:00-09:00 "Lane swim": group scope stated
+  2026-10-26 Mon 07:00-17:00 "Hot tub and Steam Room": group scope stated
+  2026-10-26 Mon 09:00-10:00 "Aquafit - General": group scope stated
+  2026-10-26 Mon 09:00-11:30 "Lane swim - reduced capacity": group scope stated
+  2026-10-26 Mon 10:00-11:00 "Aquafit - General": group scope stated
+  2026-10-26 Mon 10:30-13:00 "Public swim - leisure pool only": group scope stated
+  2026-10-26 Mon 11:30-13:00 "Lane swim": group scope stated
+  2026-10-26 Mon 13:00-15:00 "Lane swim - reduced capacity": group scope stated
+  2026-10-26 Mon 15:00-17:00 "Lane swim": group scope stated
+  2026-10-26 Mon 16:00-17:00 "Public swim - leisure pool only": group scope stated
+  2026-10-26 Mon 17:00-18:00 "Aquafit - General": group scope stated
+  2026-10-26 Mon 20:30-21:30 "Hot tub and Steam Room": group scope stated
+  2026-10-26 Mon 20:30-21:30 "Lane swim": group scope stated
+group "Drop-in schedule - weight and cardio room"
+  warning: changes 2026-10-26 Mon
+  2026-10-26 Mon 06:45-21:30 "Weight and cardio room": group scope stated
+group "Drop-in schedule - group fitness"
+  warning: changes 2026-10-26 Mon
+  2026-10-26 Mon 12:00-13:00 "Balance and strength": group scope stated
+  2026-10-26 Mon 17:30-18:30 "HIIT": group scope stated

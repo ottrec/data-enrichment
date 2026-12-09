@@ -1,0 +1,24 @@
+== South Fallingbrook Community Centre schedule_changes "Drop-in schedule - gymnasium sports"
+- IGNORED date-context "Saturday, November 28"
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "Basketball - youth, 3 to 4 pm, cancelled"
+    date text: "Saturday, November 28"
+    dates: 2026-11-28 Sat
+    time: "3 to 4 pm" 15:00-16:00 exact [Saturday 3:00 - 4:00pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Basketball - youth"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - gymnasium sports" activity "Basketball - youth" sessions 2026-11-28 Sat 15:00-16:00
+- IGNORED date-context "Saturday, November 28"
+    at: facility
+- IGNORED duplicate "Basketball - youth, 3 to 4 pm, cancelled"
+    date text: "Saturday, November 28"
+    dates: 2026-11-28 Sat
+    time: "3 to 4 pm" 15:00-16:00 exact [Saturday 3:00 - 4:00pm]
+    match: EXACT
+    phrase: "Basketball - youth"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - gymnasium sports" "Basketball - youth, 3 to 4 pm, cancelled"
+    at: facility

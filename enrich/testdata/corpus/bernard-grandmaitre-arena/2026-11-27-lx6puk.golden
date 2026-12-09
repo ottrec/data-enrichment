@@ -1,0 +1,41 @@
+== Bernard Grandmaître Arena schedule_changes "Drop-in schedule - ice sports"
+- NOTICE "Thursday, December 24 to Saturday, December 26, closed, all programs cancelled"
+    date text: "Thursday, December 24 to Saturday, December 26"
+    dates: 2026-12-24 Thu to 2026-12-26 Sat
+    effects: cancelled, closure
+    match: SCOPE_PHRASE
+    phrase: "all programs"
+    at: group "Drop-in schedule - ice sports"
+- NOTICE "Thursday, December 31 and Friday, January 1, closed, all programs cancelled"
+    date text: "Thursday, December 31 and Friday, January 1"
+    dates: 2026-12-31 Thu 2027-01-01 Fri
+    effects: cancelled, closure
+    match: SCOPE_PHRASE
+    phrase: "all programs"
+    at: group "Drop-in schedule - ice sports"
+- NOTICE "Thursday, December 24 to Saturday, December 26, closed, all programs cancelled"
+    date text: "Thursday, December 24 to Saturday, December 26"
+    dates: 2026-12-24 Thu to 2026-12-26 Sat
+    effects: cancelled, closure
+    match: SCOPE_PHRASE
+    phrase: "all programs"
+    at: group "Drop-in schedule - skating"
+- NOTICE "Thursday, December 31 and Friday, January 1, closed, all programs cancelled"
+    date text: "Thursday, December 31 and Friday, January 1"
+    dates: 2026-12-31 Thu 2027-01-01 Fri
+    effects: cancelled, closure
+    match: SCOPE_PHRASE
+    phrase: "all programs"
+    at: group "Drop-in schedule - skating"
+
+== Bernard Grandmaître Arena special_hours
+- NOTICE "Thursday, December 24 to Saturday, December 26, closed"
+    date text: "Thursday, December 24 to Saturday, December 26"
+    dates: 2026-12-24 Thu to 2026-12-26 Sat
+    effects: closure
+    at: facility
+- NOTICE "Thursday, December 31 and Friday, January 1, closed"
+    date text: "Thursday, December 31 and Friday, January 1"
+    dates: 2026-12-31 Thu 2027-01-01 Fri
+    effects: closure
+    at: facility

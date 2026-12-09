@@ -1,0 +1,41 @@
+== Lowertown Community Centre and Pool schedule_changes "Drop-in schedule - swimming"
+- IGNORED date-context "Monday, December 21 to Sunday, January 3"
+    at: group "Drop-in schedule - swimming"
+- NOTICE "See Winter Break schedule."
+    date text: "Monday, December 21 to Sunday, January 3"
+    dates: 2026-12-21 Mon to 2027-01-03 Sun
+    effects: see-schedule "Winter Break schedule"
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - swimming"
+- IGNORED date-context "Monday, December 21 to Sunday, January 3"
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "See Winter Break schedule."
+    date text: "Monday, December 21 to Sunday, January 3"
+    dates: 2026-12-21 Mon to 2027-01-03 Sun
+    effects: see-schedule "Winter Break schedule"
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - gymnasium sports"
+
+== Lowertown Community Centre and Pool special_hours
+- NOTICE "December 24 to 26, closed"
+    date text: "December 24 to 26"
+    dates: 2026-12-24 Thu to 2026-12-26 Sat
+    effects: closure
+    at: facility
+- NOTICE "Sunday, December 27, 9 am to 4 pm"
+    date text: "Sunday, December 27"
+    dates: 2026-12-27 Sun
+    time: "9 am to 4 pm" 09:00-16:00 unchecked
+    effects: modified-hours
+    at: facility
+- NOTICE "December 31 and January 1, closed"
+    date text: "December 31 and January 1"
+    dates: 2026-12-31 Thu 2027-01-01 Fri
+    effects: closure
+    at: facility
+- NOTICE "January 2 and 3, 9 am to 4 pm"
+    date text: "January 2 and 3"
+    dates: 2027-01-02 Sat 2027-01-03 Sun
+    time: "9 am to 4 pm" 09:00-16:00 unchecked
+    effects: modified-hours
+    at: facility

@@ -1,0 +1,43 @@
+== Minto Recreation Complex - Barrhaven schedule_changes "Drop-in schedule - gymnasium sports"
+- IGNORED date-context "Monday, October 26"
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "All gymnasium activities are cancelled."
+    date text: "Monday, October 26"
+    dates: 2026-10-26 Mon
+    time: "" covers [Monday 11:45am - 12:45pm; Monday 12:50 - 1:50pm; Monday 1:55 - 2:55pm; Monday 3:00 - 4:00pm; Monday 8:35 - 9:35pm; Monday 9:00 - 11:00am]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "All gymnasium activities"
+    ambiguities: class-title-partial
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "The walking track is closed from 10 am to 8 pm."
+    date text: "Monday, October 26"
+    dates: 2026-10-26 Mon
+    time: "10 am to 8 pm" 10:00-20:00 unchecked
+    effects: closure
+    match: NONE
+    phrase: "walking track"
+    amenity: "walking track"
+    sources: schedule_changes special_hours
+    at: facility
+- IGNORED date-context "Monday, October 26"
+    at: facility
+- IGNORED duplicate "All gymnasium activities are cancelled."
+    date text: "Monday, October 26"
+    dates: 2026-10-26 Mon
+    time: "" covers [Monday 11:45am - 12:45pm; Monday 12:50 - 1:50pm; Monday 1:55 - 2:55pm; Monday 3:00 - 4:00pm; Monday 8:35 - 9:35pm; Monday 9:00 - 11:00am]
+    match: SCOPE_PHRASE
+    phrase: "All gymnasium activities"
+    ambiguities: class-title-partial
+    duplicate of: schedule_changes "Drop-in schedule - gymnasium sports" "All gymnasium activities are cancelled."
+    at: facility
+- IGNORED duplicate "The walking track is closed from 10 am to 8 pm."
+    date text: "Monday, October 26"
+    dates: 2026-10-26 Mon
+    time: "10 am to 8 pm" 10:00-20:00 unchecked
+    match: NONE
+    phrase: "walking track"
+    amenity: "walking track"
+    duplicate of: schedule_changes "Drop-in schedule - gymnasium sports" "The walking track is closed from 10 am to 8 pm."
+    at: facility

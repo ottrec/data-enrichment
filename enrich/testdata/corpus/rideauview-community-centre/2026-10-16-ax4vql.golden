@@ -1,0 +1,21 @@
+== Rideauview Community Centre schedule_changes "Drop-in schedule - gymnasium sports"
+- IGNORED date-context "Friday, October 16"
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "All drop-in programs are cancelled."
+    date text: "Friday, October 16"
+    dates: 2026-10-16 Fri
+    time: "" covers [Friday 12:00 - 1:00pm; Friday 1:00 - 2:00pm; Friday 6:00 - 7:00pm; Friday 7:00 - 8:00pm; Friday 8:00 - 9:00pm]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "All drop-in programs"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - gymnasium sports"
+- IGNORED date-context "Friday, October 16"
+    at: facility
+- IGNORED duplicate "All drop-in programs are cancelled."
+    date text: "Friday, October 16"
+    dates: 2026-10-16 Fri
+    match: SCOPE_PHRASE
+    phrase: "All drop-in programs"
+    duplicate of: schedule_changes "Drop-in schedule - gymnasium sports" "All drop-in programs are cancelled."
+    at: facility

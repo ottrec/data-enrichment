@@ -1,0 +1,9 @@
+== François Dupuis Recreation Centre schedule_changes "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "Monday, December 21 to Friday, January 1"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "See Winter Break schedule."
+    date text: "Monday, December 21 to Friday, January 1"
+    dates: 2026-12-21 Mon to 2027-01-01 Fri
+    effects: see-schedule "Winter Break schedule"
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - swim and aquafitness"

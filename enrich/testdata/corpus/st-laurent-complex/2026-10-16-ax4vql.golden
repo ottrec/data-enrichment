@@ -1,0 +1,22 @@
+== St. Laurent Complex schedule_changes "Drop-in schedule - gymnasium sports"
+- IGNORED date-context "Friday, October 16"
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "All Gymnasium Sports, cancelled"
+    date text: "Friday, October 16"
+    dates: 2026-10-16 Fri
+    time: "" covers [Friday 10:00 - 11:00am; Friday 11:00am - 12:00pm; Friday 12:00 - 1:00pm; Friday 1:00 - 2:00pm; Friday 6:15 - 7:15pm; Friday 7:30 - 9:30pm; Friday 9:00 - 10:00am]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "All Gymnasium Sports"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - gymnasium sports"
+- IGNORED date-context "Friday, October 16"
+    at: facility
+- IGNORED duplicate "All Gymnasium Sports, cancelled"
+    date text: "Friday, October 16"
+    dates: 2026-10-16 Fri
+    time: "" covers [Friday 10:00 - 11:00am; Friday 11:00am - 12:00pm; Friday 12:00 - 1:00pm; Friday 1:00 - 2:00pm; Friday 6:15 - 7:15pm; Friday 7:30 - 9:30pm; Friday 9:00 - 10:00am]
+    match: SCOPE_PHRASE
+    phrase: "All Gymnasium Sports"
+    duplicate of: schedule_changes "Drop-in schedule - gymnasium sports" "All Gymnasium Sports, cancelled"
+    at: facility

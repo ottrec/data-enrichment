@@ -1,0 +1,41 @@
+== Richcraft Recreation Complex-Kanata schedule_changes "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "Saturday, November 14"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "All swim activities are cancelled."
+    date text: "Saturday, November 14"
+    dates: 2026-11-14 Sat
+    time: "" covers [Saturday 12:30 - 1:30pm; Saturday 1:30 - 4:00pm; Saturday 8:30 - 9:30am]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "All swim activities"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Lane swim *Reservations not required." sessions 2026-11-14 Sat 08:30-09:30, 2026-11-14 Sat 12:30-13:30
+    at: group "Drop-in schedule - swim and aquafitness" activity "Public swim *Reservations not required." sessions 2026-11-14 Sat 13:30-16:00
+    at: group "Drop-in schedule - swim and aquafitness" activity "Public swim - leisure pool only *Reservations not required." sessions 2026-11-14 Sat 08:30-09:30, 2026-11-14 Sat 12:30-13:30
+- NOTICE "The sauna is closed."
+    date text: "Saturday, November 14"
+    dates: 2026-11-14 Sat
+    time: "" covers [Saturday 12:30 - 4:00pm; Saturday 8:30 - 9:30am]
+    effects: closure
+    match: EXACT
+    phrase: "sauna"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Sauna *Reservations not required." sessions 2026-11-14 Sat 08:30-09:30, 2026-11-14 Sat 12:30-16:00
+- IGNORED date-context "Saturday, November 14"
+    at: facility
+- IGNORED duplicate "All swim activities are cancelled."
+    date text: "Saturday, November 14"
+    dates: 2026-11-14 Sat
+    time: "" covers [Saturday 12:30 - 1:30pm; Saturday 1:30 - 4:00pm; Saturday 8:30 - 9:30am]
+    match: SCOPE_PHRASE
+    phrase: "All swim activities"
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "All swim activities are cancelled."
+    at: facility
+- IGNORED duplicate "The sauna is closed."
+    date text: "Saturday, November 14"
+    dates: 2026-11-14 Sat
+    time: "" covers [Saturday 12:30 - 4:00pm; Saturday 8:30 - 9:30am]
+    match: EXACT
+    phrase: "sauna"
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "The sauna is closed."
+    at: facility

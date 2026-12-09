@@ -1,0 +1,24 @@
+== François Dupuis Recreation Centre schedule_changes "Drop-in schedule - group fitness"
+- IGNORED date-context "Saturday, November 7"
+    at: group "Drop-in schedule - group fitness"
+- NOTICE "Rock climbing 5+, 2 to 3 pm, cancelled"
+    date text: "Saturday, November 7"
+    dates: 2026-11-07 Sat
+    time: "2 to 3 pm" 14:00-15:00 exact [Saturday 2:00 - 3:00pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Rock climbing 5+"
+    ambiguities: matched-other-group meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - gymnasium sports" activity "Rock Climbing 5+" sessions 2026-11-07 Sat 14:00-15:00
+- IGNORED date-context "Saturday, November 7"
+    at: facility
+- IGNORED duplicate "Rock climbing 5+, 2 to 3 pm, cancelled"
+    date text: "Saturday, November 7"
+    dates: 2026-11-07 Sat
+    time: "2 to 3 pm" 14:00-15:00 exact [Saturday 2:00 - 3:00pm]
+    match: EXACT
+    phrase: "Rock climbing 5+"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - group fitness" "Rock climbing 5+, 2 to 3 pm, cancelled"
+    at: facility

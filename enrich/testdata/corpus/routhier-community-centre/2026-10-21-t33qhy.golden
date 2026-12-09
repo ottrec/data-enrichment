@@ -1,0 +1,22 @@
+== Routhier Community Centre schedule_changes "Drop-in schedule - gymnasium sports"
+- IGNORED date-context "Monday, October 26"
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "All gymnasium sports, cancelled."
+    date text: "Monday, October 26"
+    dates: 2026-10-26 Mon
+    time: "" covers [Monday 5:45 - 6:45pm; Monday 6:45 - 7:45pm; Monday 7:45 - 8:45pm; Monday 8:45 - 9:45pm]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "All gymnasium sports"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - gymnasium sports"
+- IGNORED date-context "Monday, October 26"
+    at: facility
+- IGNORED duplicate "All gymnasium sports, cancelled."
+    date text: "Monday, October 26"
+    dates: 2026-10-26 Mon
+    time: "" covers [Monday 5:45 - 6:45pm; Monday 6:45 - 7:45pm; Monday 7:45 - 8:45pm; Monday 8:45 - 9:45pm]
+    match: SCOPE_PHRASE
+    phrase: "All gymnasium sports"
+    duplicate of: schedule_changes "Drop-in schedule - gymnasium sports" "All gymnasium sports, cancelled."
+    at: facility

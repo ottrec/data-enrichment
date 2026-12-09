@@ -1,0 +1,25 @@
+== Minto Recreation Complex - Barrhaven schedule_changes "Drop-in schedule - gymnasium sports"
+- IGNORED date-context "Friday, November 27"
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "All Pickleball and Kinderplay, cancelled."
+    date text: "Friday, November 27"
+    dates: 2026-11-27 Fri
+    time: "" covers [Friday 11:45am - 12:45pm; Friday 12:50 - 1:50pm; Friday 1:55 - 2:55pm; Friday 9:00 - 11:00am]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "All Pickleball and Kinderplay"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - gymnasium sports" activity "Kinderplay" sessions 2026-11-27 Fri 09:00-11:00
+    at: group "Drop-in schedule - gymnasium sports" activity "Pickleball" sessions 2026-11-27 Fri 11:45-12:45, 2026-11-27 Fri 12:50-13:50, 2026-11-27 Fri 13:55-14:55
+
+== Minto Recreation Complex - Barrhaven special_hours
+- IGNORED date-context "Friday, November 27"
+    at: facility
+- IGNORED duplicate "All Pickleball and Kinderplay, cancelled."
+    date text: "Friday, November 27"
+    dates: 2026-11-27 Fri
+    time: "" covers [Friday 11:45am - 12:45pm; Friday 12:50 - 1:50pm; Friday 1:55 - 2:55pm; Friday 9:00 - 11:00am]
+    match: SCOPE_PHRASE
+    phrase: "All Pickleball and Kinderplay"
+    duplicate of: schedule_changes "Drop-in schedule - gymnasium sports" "All Pickleball and Kinderplay, cancelled."
+    at: facility

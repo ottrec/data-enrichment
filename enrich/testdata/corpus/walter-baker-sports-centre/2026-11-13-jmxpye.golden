@@ -1,0 +1,68 @@
+== Walter Baker Sports Centre schedule_changes "Drop-in schedule - swim and aquafitness"
+- NOTICE "PD Day Public Swim - training and whale pools only"
+    match: FUZZY
+    phrase: "PD Day Public Swim - training and whale pools only"
+    ambiguities: head-unparsed
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Public Swim"
+- NOTICE "Friday, November 20, 8:30 to 10 am, added"
+    date text: "Friday, November 20"
+    dates: 2026-11-20 Fri
+    time: "8:30 to 10 am" 08:30-10:00 unchecked
+    effects: added
+    ambiguities: meridiem-inferred no-subject
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Friday, November 27, 8:30 to 10 am, added"
+    date text: "Friday, November 27"
+    dates: 2026-11-27 Fri
+    time: "8:30 to 10 am" 08:30-10:00 unchecked
+    effects: added
+    ambiguities: meridiem-inferred no-subject
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness"
+
+== Walter Baker Sports Centre schedule_changes "Drop-in schedule - skating"
+- IGNORED date-context "November 20 to 22"
+    at: group "Drop-in schedule - skating"
+- NOTICE "All drop-in public skating, cancelled"
+    date text: "November 20 to 22"
+    dates: 2026-11-20 Fri to 2026-11-22 Sun
+    time: "" covers [Friday 7:15 - 8:05pm; Saturday 12:15 - 1:05pm; Saturday 1:15 - 2:05pm; Sunday 12:15 - 1:05pm; Sunday 1:15 - 2:05pm]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "All drop-in public skating"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - skating"
+
+== Walter Baker Sports Centre special_hours
+- IGNORED duplicate "PD Day Public Swim - training and whale pools only"
+    match: FUZZY
+    phrase: "PD Day Public Swim - training and whale pools only"
+    ambiguities: head-unparsed
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "PD Day Public Swim - training and whale pools only"
+    at: facility
+- IGNORED duplicate "Friday, November 20, 8:30 to 10 am, added"
+    date text: "Friday, November 20"
+    dates: 2026-11-20 Fri
+    time: "8:30 to 10 am" 08:30-10:00 unchecked
+    ambiguities: meridiem-inferred no-subject
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Friday, November 20, 8:30 to 10 am, added"
+    at: facility
+- IGNORED duplicate "Friday, November 27, 8:30 to 10 am, added"
+    date text: "Friday, November 27"
+    dates: 2026-11-27 Fri
+    time: "8:30 to 10 am" 08:30-10:00 unchecked
+    ambiguities: meridiem-inferred no-subject
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Friday, November 27, 8:30 to 10 am, added"
+    at: facility
+- IGNORED date-context "November 20 to 22"
+    at: facility
+- IGNORED duplicate "All drop-in public skating, cancelled"
+    date text: "November 20 to 22"
+    dates: 2026-11-20 Fri to 2026-11-22 Sun
+    time: "" covers [Friday 7:15 - 8:05pm; Saturday 12:15 - 1:05pm; Saturday 1:15 - 2:05pm; Sunday 12:15 - 1:05pm; Sunday 1:15 - 2:05pm]
+    match: SCOPE_PHRASE
+    phrase: "All drop-in public skating"
+    duplicate of: schedule_changes "Drop-in schedule - skating" "All drop-in public skating, cancelled"
+    at: facility

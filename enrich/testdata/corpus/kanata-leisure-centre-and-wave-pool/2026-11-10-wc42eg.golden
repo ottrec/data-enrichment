@@ -1,0 +1,7 @@
+== Kanata Leisure Centre and Wave Pool special_hours
+- NOTICE "All aquafit classes cancelled."
+    effects: cancelled
+    match: NONE
+    phrase: "All aquafit classes"
+    ambiguities: class-unmatched
+    at: facility

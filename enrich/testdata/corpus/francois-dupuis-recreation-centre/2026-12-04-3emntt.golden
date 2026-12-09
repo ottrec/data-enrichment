@@ -1,0 +1,26 @@
+== François Dupuis Recreation Centre schedule_changes "Drop-in schedule - group fitness"
+- IGNORED date-context "Friday, December 4"
+    at: group "Drop-in schedule - group fitness"
+- NOTICE "Pilates, 6:30 to 7:30 pm, cancelled"
+    date text: "Friday, December 4"
+    dates: 2026-12-04 Fri
+    time: "6:30 to 7:30 pm" 18:30-19:30 exact [Friday 6:30 - 7:30pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Pilates"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - group fitness" activity "Pilates" sessions 2026-12-04 Fri 18:30-19:30
+
+== François Dupuis Recreation Centre special_hours
+- IGNORED date-context "Friday, December 4"
+    at: facility
+- IGNORED duplicate "Pilates, 6:30 to 7:30 pm, cancelled"
+    date text: "Friday, December 4"
+    dates: 2026-12-04 Fri
+    time: "6:30 to 7:30 pm" 18:30-19:30 exact [Friday 6:30 - 7:30pm]
+    match: EXACT
+    phrase: "Pilates"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - group fitness" "Pilates, 6:30 to 7:30 pm, cancelled"
+    at: facility

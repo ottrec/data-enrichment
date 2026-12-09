@@ -1,0 +1,16 @@
+== Kanata Seniors Centre schedule_changes "Drop-in activities"
+- IGNORED date-context "Thursday, December 24 to Sunday, January 3"
+    at: group "Drop-in activities"
+- NOTICE "The facility is closed and all programs cancelled."
+    date text: "Thursday, December 24 to Sunday, January 3"
+    dates: 2026-12-24 Thu to 2027-01-03 Sun
+    effects: cancelled, closure
+    match: SCOPE_PHRASE
+    at: group "Drop-in activities"
+
+== Kanata Seniors Centre special_hours
+- NOTICE "Thursday, December 24 to Sunday, January 3, closed"
+    date text: "Thursday, December 24 to Sunday, January 3"
+    dates: 2026-12-24 Thu to 2027-01-03 Sun
+    effects: closure
+    at: facility

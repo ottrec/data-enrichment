@@ -1,0 +1,67 @@
+== Richcraft Recreation Complex-Kanata schedule_changes "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "Wednesday, October 7"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Lane swim and sauna will be closed at 4 pm."
+    date text: "Wednesday, October 7"
+    dates: 2026-10-07 Wed
+    time: "closed at 4 pm." 16:00-24:00 open-end overlaps [Wednesday 11:30am - 4:30pm; Wednesday 2:00 - 4:30pm]
+    effects: closure
+    match: EXACT
+    phrase: "lane swim and sauna"
+    at: group "Drop-in schedule - swim and aquafitness" activity "Lane swim *Reservations not required." sessions 2026-10-07 Wed 14:00-16:30
+    at: group "Drop-in schedule - swim and aquafitness" activity "Sauna *Reservations not required." sessions 2026-10-07 Wed 11:30-16:30
+- IGNORED date-context "Saturday, October 10 to Monday, October 12"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "See Thanksgiving weekend schedule."
+    date text: "Saturday, October 10 to Monday, October 12"
+    dates: 2026-10-10 Sat to 2026-10-12 Mon
+    effects: see-schedule "Thanksgiving weekend schedule"
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - swim and aquafitness"
+
+== Richcraft Recreation Complex-Kanata schedule_changes "Drop-in schedule - weight and cardio room"
+- IGNORED date-context "Saturday, October 10 to Monday, October 12"
+    at: group "Drop-in schedule - weight and cardio room"
+- NOTICE "See Thanksgiving weekend schedule."
+    date text: "Saturday, October 10 to Monday, October 12"
+    dates: 2026-10-10 Sat to 2026-10-12 Mon
+    effects: see-schedule "Thanksgiving weekend schedule"
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - weight and cardio room"
+- IGNORED date-context "Saturday, October 10 to Monday, October 12"
+    at: group "Drop-in schedule - group fitness"
+- NOTICE "See Thanksgiving weekend schedule."
+    date text: "Saturday, October 10 to Monday, October 12"
+    dates: 2026-10-10 Sat to 2026-10-12 Mon
+    effects: see-schedule "Thanksgiving weekend schedule"
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - group fitness"
+- IGNORED date-context "Saturday, October 10 to Monday, October 12"
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "See Thanksgiving weekend schedule."
+    date text: "Saturday, October 10 to Monday, October 12"
+    dates: 2026-10-10 Sat to 2026-10-12 Mon
+    effects: see-schedule "Thanksgiving weekend schedule"
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - gymnasium sports"
+
+== Richcraft Recreation Complex-Kanata special_hours
+- IGNORED date-context "Wednesday, October 7"
+    at: facility
+- NOTICE "Lane swim and sauna will be closed at 4 pm."
+    date text: "Wednesday, October 7"
+    dates: 2026-10-07 Wed
+    time: "closed at 4 pm." 16:00-24:00 open-end unchecked
+    effects: closure
+    match: NONE
+    phrase: "lane swim and sauna"
+    amenity: "lane swim sauna"
+    at: facility
+- IGNORED date-context "Saturday, October 10 to Monday, October 12"
+    at: facility
+- NOTICE "10 am to 4 pm"
+    date text: "Saturday, October 10 to Monday, October 12"
+    dates: 2026-10-10 Sat to 2026-10-12 Mon
+    time: "10 am to 4 pm" 10:00-16:00 unchecked
+    effects: modified-hours
+    at: facility

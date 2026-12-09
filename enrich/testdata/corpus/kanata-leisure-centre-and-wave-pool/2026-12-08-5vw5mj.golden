@@ -1,0 +1,54 @@
+== Kanata Leisure Centre and Wave Pool schedule_changes "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "Monday, December 21 to Sunday, January 3"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "See Winter Break schedule."
+    date text: "Monday, December 21 to Sunday, January 3"
+    dates: 2026-12-21 Mon to 2027-01-03 Sun
+    effects: see-schedule "Winter Break schedule"
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - swim and aquafitness"
+
+== Kanata Leisure Centre and Wave Pool schedule_changes "Drop-in schedule - Weight and cardio room"
+- IGNORED date-context "Monday, December 21 to Sunday, January 3"
+    at: group "Drop-in schedule - Weight and cardio room"
+- NOTICE "Please see the Winter Break hours."
+    date text: "Monday, December 21 to Sunday, January 3"
+    dates: 2026-12-21 Mon to 2027-01-03 Sun
+    match: NONE
+    phrase: "Please see the Winter Break hours"
+    ambiguities: freeform-item
+    at: facility
+
+== Kanata Leisure Centre and Wave Pool schedule_changes "Drop-in schedule - group fitness"
+- IGNORED date-context "Monday, December 21 to Sunday, January 3"
+    at: group "Drop-in schedule - group fitness"
+- NOTICE "See Winter Break schedule."
+    date text: "Monday, December 21 to Sunday, January 3"
+    dates: 2026-12-21 Mon to 2027-01-03 Sun
+    effects: see-schedule "Winter Break schedule"
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - group fitness"
+
+== Kanata Leisure Centre and Wave Pool special_hours
+- NOTICE "December 21 to 24, 8 am to 6 pm"
+    date text: "December 21 to 24"
+    dates: 2026-12-21 Mon to 2026-12-24 Thu
+    time: "8 am to 6 pm" 08:00-18:00 unchecked
+    effects: modified-hours
+    at: facility
+- NOTICE "Friday, December 25, closed"
+    date text: "Friday, December 25"
+    dates: 2026-12-25 Fri
+    effects: closure
+    at: facility
+- NOTICE "December 26 to 31, 8 am to 6 pm"
+    date text: "December 26 to 31"
+    dates: 2026-12-26 Sat to 2026-12-31 Thu
+    time: "8 am to 6 pm" 08:00-18:00 unchecked
+    effects: modified-hours
+    at: facility
+- NOTICE "Friday, January 1, closed"
+    date text: "Friday, January 1"
+    dates: 2027-01-01 Fri
+    effects: closure
+    at: facility

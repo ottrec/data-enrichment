@@ -1,0 +1,65 @@
+== Terry Fox Athletic Facility special_hours
+- NOTICE "The facility is not available due to special events:"
+    effects: closure
+    match: SCOPE_PHRASE
+    at: facility
+- NOTICE "October 1, 9 am to 2 pm"
+    date text: "October 1"
+    dates: 2026-10-01 Thu
+    time: "9 am to 2 pm" 09:00-14:00 unchecked
+    effects: closure
+    at: facility
+- NOTICE "October 5, 9 am to 3 pm"
+    date text: "October 5"
+    dates: 2026-10-05 Mon
+    time: "9 am to 3 pm" 09:00-15:00 unchecked
+    effects: closure
+    at: facility
+- NOTICE "October 7, 9 am to 2 pm"
+    date text: "October 7"
+    dates: 2026-10-07 Wed
+    time: "9 am to 2 pm" 09:00-14:00 unchecked
+    effects: closure
+    at: facility
+- NOTICE "October 8, 9 am to 2 pm"
+    date text: "October 8"
+    dates: 2026-10-08 Thu
+    time: "9 am to 2 pm" 09:00-14:00 unchecked
+    effects: closure
+    at: facility
+- NOTICE "October 9, 9 am to 2 pm"
+    date text: "October 9"
+    dates: 2026-10-09 Fri
+    time: "9 am to 2 pm" 09:00-14:00 unchecked
+    effects: closure
+    at: facility
+- NOTICE "October 15. 9 am to 3 pm"
+    date text: "October 15"
+    dates: 2026-10-15 Thu
+    time: "9 am to 3 pm" 09:00-15:00 unchecked
+    effects: closure
+    at: facility
+- NOTICE "October 21, 9 am to 2 pm"
+    date text: "October 21"
+    dates: 2026-10-21 Wed
+    time: "9 am to 2 pm" 09:00-14:00 unchecked
+    effects: closure
+    at: facility
+- NOTICE "October 22, 9 am to 2 pm"
+    date text: "October 22"
+    dates: 2026-10-22 Thu
+    time: "9 am to 2 pm" 09:00-14:00 unchecked
+    effects: closure
+    at: facility
+- NOTICE "October 23, 9 am to 2 pm"
+    date text: "October 23"
+    dates: 2026-10-23 Fri
+    time: "9 am to 2 pm" 09:00-14:00 unchecked
+    effects: closure
+    at: facility
+- NOTICE "October 28, 9 am to 3 pm"
+    date text: "October 28"
+    dates: 2026-10-28 Wed
+    time: "9 am to 3 pm" 09:00-15:00 unchecked
+    effects: closure
+    at: facility

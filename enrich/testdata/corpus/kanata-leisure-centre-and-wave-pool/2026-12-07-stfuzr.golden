@@ -1,0 +1,11 @@
+== Kanata Leisure Centre and Wave Pool special_hours
+- IGNORED date-context "Friday, December 11"
+    at: facility
+- NOTICE "Hot tub, 8 am to 1 pm, closed"
+    date text: "Friday, December 11"
+    dates: 2026-12-11 Fri
+    time: "8 am to 1 pm" 08:00-13:00 exact [Friday 8:00am - 1:00pm]
+    effects: closure
+    match: FUZZY
+    phrase: "hot tub"
+    at: group "Drop-in schedule - swim and aquafitness" activity "Hot tub and sauna" sessions 2026-12-11 Fri 08:00-13:00

@@ -1,0 +1,244 @@
+== Nepean Sportsplex schedule_changes "Drop-in schedule - Winter Break"
+- IGNORED date-context "December 21 to 27"
+    at: group "Drop-in schedule - Winter Break"
+- NOTICE "Gymnasium and Racquet sport drop-ins, cancelled"
+    date text: "December 21 to 27"
+    dates: 2026-12-21 Mon to 2026-12-27 Sun
+    effects: cancelled
+    match: NONE
+    phrase: "Gymnasium and Racquet sport drop-ins"
+    amenity: "gymnasium"
+    at: facility
+- IGNORED date-context "Tuesday December 29"
+    at: group "Drop-in schedule - Winter Break"
+- NOTICE "Pick up Hockey 18+, noon to 1 pm, cancelled"
+    date text: "Tuesday December 29"
+    dates: 2026-12-29 Tue
+    time: "noon to 1 pm" 12:00-13:00 exact [Tuesday 12:00 - 1:00pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Pick up Hockey 18+"
+    ambiguities: matched-other-group
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - skating" activity "Pick up Hockey 18+" sessions 2026-12-29 Tue 12:00-13:00
+- NOTICE "Public Skating, 1 to 2 pm, cancelled"
+    date text: "Tuesday December 29"
+    dates: 2026-12-29 Tue
+    time: "1 to 2 pm" 13:00-14:00 exact [Tuesday 1:00 - 2:00pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Public Skating"
+    ambiguities: matched-other-group meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - skating" activity "Public Skating" sessions 2026-12-29 Tue 13:00-14:00
+- IGNORED date-context "Thursday December 31"
+    at: group "Drop-in schedule - Winter Break"
+- NOTICE "Pick up Hockey 18+, 7 to 8 am, cancelled"
+    date text: "Thursday December 31"
+    dates: 2026-12-31 Thu
+    time: "7 to 8 am" 07:00-08:00 exact [Thursday 7:00 - 8:00am]
+    effects: cancelled
+    match: EXACT
+    phrase: "Pick up Hockey 18+"
+    ambiguities: matched-other-group meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - skating" activity "Pick up Hockey 18+" sessions 2026-12-31 Thu 07:00-08:00
+- IGNORED heading "December 21 to 27"
+    section: "December 21 to 27"
+    at: group "Drop-in schedule - Winter Break"
+
+== Nepean Sportsplex schedule_changes "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "Saturday, December 12"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Lane swim, 11 am to 3 pm, cancelled"
+    date text: "Saturday, December 12"
+    dates: 2026-12-12 Sat
+    time: "11 am to 3 pm" 11:00-15:00 exact [Saturday 11:00am - 3:00pm]
+    effects: cancelled
+    match: FUZZY
+    phrase: "Lane swim"
+    ambiguities: activity-time-disambiguated
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Lane swim - 50m short course" sessions 2026-12-12 Sat 11:00-15:00
+- NOTICE "Public swim, 11 am to 12:30 pm, 25m pool only"
+    date text: "Saturday, December 12"
+    dates: 2026-12-12 Sat
+    time: "11 am to 12:30 pm" 11:00-12:30 exact [Saturday 11:00am - 12:30pm]
+    effects: restriction "25m pool only"
+    match: EXACT
+    phrase: "Public swim"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Public swim" sessions 2026-12-12 Sat 11:00-12:30
+- IGNORED date-context "Sunday, December 13"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Public swim, 1 to 3 pm, 25m pool only"
+    date text: "Sunday, December 13"
+    dates: 2026-12-13 Sun
+    time: "1 to 3 pm" 13:00-15:00 exact [Sunday 1:00 - 3:00pm]
+    effects: restriction "25m pool only"
+    match: EXACT
+    phrase: "Public swim"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Public swim" sessions 2026-12-13 Sun 13:00-15:00
+- IGNORED date-context "Sunday, December 20"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Public swim, 1 to 3 pm, 25m pool only"
+    date text: "Sunday, December 20"
+    dates: 2026-12-20 Sun
+    time: "1 to 3 pm" 13:00-15:00 exact [Sunday 1:00 - 3:00pm]
+    effects: restriction "25m pool only"
+    match: EXACT
+    phrase: "Public swim"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Public swim" sessions 2026-12-20 Sun 13:00-15:00
+- NOTICE "Monday, December 21 to Sunday, January 3, see Winter Break schedule."
+    date text: "Monday, December 21 to Sunday, January 3"
+    dates: 2026-12-21 Mon to 2027-01-03 Sun
+    effects: see-schedule "Winter Break schedule"
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - swim and aquafitness"
+
+== Nepean Sportsplex schedule_changes "Drop-in schedule - group fitness"
+- NOTICE "Monday, December 21 to Sunday, January 3, see Winter Break schedule."
+    date text: "Monday, December 21 to Sunday, January 3"
+    dates: 2026-12-21 Mon to 2027-01-03 Sun
+    effects: see-schedule "Winter Break schedule"
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - group fitness"
+
+== Nepean Sportsplex schedule_changes "Drop-in schedule - gymnasium sports"
+- NOTICE "December 21 to 27, cancelled"
+    date text: "December 21 to 27"
+    dates: 2026-12-21 Mon to 2026-12-27 Sun
+    effects: cancelled
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "December 28 to January 3, see Winter Break schedule."
+    date text: "December 28 to January 3"
+    dates: 2026-12-28 Mon to 2027-01-03 Sun
+    effects: see-schedule "Winter Break schedule"
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "December 21 to 27, cancelled"
+    date text: "December 21 to 27"
+    dates: 2026-12-21 Mon to 2026-12-27 Sun
+    effects: cancelled
+    at: group "Drop-in schedule - squash"
+- NOTICE "December 28 to January 3, see Winter Break schedule."
+    date text: "December 28 to January 3"
+    dates: 2026-12-28 Mon to 2027-01-03 Sun
+    effects: see-schedule "Winter Break schedule"
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - squash"
+
+== Nepean Sportsplex schedule_changes "Drop-in schedule - skating"
+- IGNORED date-context "Tuesday December 29"
+    at: group "Drop-in schedule - skating"
+- NOTICE "Pick up Hockey 18+, noon to 1 pm, cancelled"
+    date text: "Tuesday December 29"
+    dates: 2026-12-29 Tue
+    time: "noon to 1 pm" 12:00-13:00 exact [Tuesday 12:00 - 1:00pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Pick up Hockey 18+"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - skating" activity "Pick up Hockey 18+" sessions 2026-12-29 Tue 12:00-13:00
+- NOTICE "Public Skating, 1 to 2 pm, cancelled"
+    date text: "Tuesday December 29"
+    dates: 2026-12-29 Tue
+    time: "1 to 2 pm" 13:00-14:00 exact [Tuesday 1:00 - 2:00pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Public Skating"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - skating" activity "Public Skating" sessions 2026-12-29 Tue 13:00-14:00
+- IGNORED date-context "Thursday December 31"
+    at: group "Drop-in schedule - skating"
+- NOTICE "Pick up Hockey 18+, 7 to 8 am, cancelled"
+    date text: "Thursday December 31"
+    dates: 2026-12-31 Thu
+    time: "7 to 8 am" 07:00-08:00 exact [Thursday 7:00 - 8:00am]
+    effects: cancelled
+    match: EXACT
+    phrase: "Pick up Hockey 18+"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - skating" activity "Pick up Hockey 18+" sessions 2026-12-31 Thu 07:00-08:00
+
+== Nepean Sportsplex special_hours
+- IGNORED date-context "Saturday, December 12"
+    at: facility
+- IGNORED duplicate "Lane swim, 11 am to 3 pm, cancelled"
+    date text: "Saturday, December 12"
+    dates: 2026-12-12 Sat
+    time: "11 am to 3 pm" 11:00-15:00 exact [Saturday 11:00am - 3:00pm]
+    match: FUZZY
+    phrase: "Lane swim"
+    ambiguities: activity-time-disambiguated
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Lane swim, 11 am to 3 pm, cancelled"
+    at: facility
+- IGNORED duplicate "Public swim, 11 am to 12:30 pm, 25m pool only"
+    date text: "Saturday, December 12"
+    dates: 2026-12-12 Sat
+    time: "11 am to 12:30 pm" 11:00-12:30 exact [Saturday 11:00am - 12:30pm]
+    match: EXACT
+    phrase: "Public swim"
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Public swim, 11 am to 12:30 pm, 25m pool only"
+    at: facility
+- IGNORED date-context "Sunday, December 13"
+    at: facility
+- IGNORED duplicate "Public swim, 1 to 3 pm, 25m pool only"
+    date text: "Sunday, December 13"
+    dates: 2026-12-13 Sun
+    time: "1 to 3 pm" 13:00-15:00 exact [Sunday 1:00 - 3:00pm]
+    match: EXACT
+    phrase: "Public swim"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Public swim, 1 to 3 pm, 25m pool only"
+    at: facility
+- IGNORED date-context "Sunday, December 20"
+    at: facility
+- IGNORED duplicate "Public swim, 1 to 3 pm, 25m pool only"
+    date text: "Sunday, December 20"
+    dates: 2026-12-20 Sun
+    time: "1 to 3 pm" 13:00-15:00 exact [Sunday 1:00 - 3:00pm]
+    match: EXACT
+    phrase: "Public swim"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Public swim, 1 to 3 pm, 25m pool only"
+    at: facility
+- IGNORED date-context "Tuesday December 29"
+    at: facility
+- IGNORED duplicate "Pick up Hockey 18+, noon to 1 pm, cancelled"
+    date text: "Tuesday December 29"
+    dates: 2026-12-29 Tue
+    time: "noon to 1 pm" 12:00-13:00 exact [Tuesday 12:00 - 1:00pm]
+    match: EXACT
+    phrase: "Pick up Hockey 18+"
+    duplicate of: schedule_changes "Drop-in schedule - Winter Break" "Pick up Hockey 18+, noon to 1 pm, cancelled"
+    duplicate of: schedule_changes "Drop-in schedule - skating" "Pick up Hockey 18+, noon to 1 pm, cancelled"
+    at: facility
+- IGNORED duplicate "Public Skating, 1 to 2 pm, cancelled"
+    date text: "Tuesday December 29"
+    dates: 2026-12-29 Tue
+    time: "1 to 2 pm" 13:00-14:00 exact [Tuesday 1:00 - 2:00pm]
+    match: EXACT
+    phrase: "Public Skating"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - Winter Break" "Public Skating, 1 to 2 pm, cancelled"
+    duplicate of: schedule_changes "Drop-in schedule - skating" "Public Skating, 1 to 2 pm, cancelled"
+    at: facility
+- IGNORED date-context "Thursday December 31"
+    at: facility
+- IGNORED duplicate "Pick up Hockey 18+, 7 to 8 am, cancelled"
+    date text: "Thursday December 31"
+    dates: 2026-12-31 Thu
+    time: "7 to 8 am" 07:00-08:00 exact [Thursday 7:00 - 8:00am]
+    match: EXACT
+    phrase: "Pick up Hockey 18+"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - Winter Break" "Pick up Hockey 18+, 7 to 8 am, cancelled"
+    duplicate of: schedule_changes "Drop-in schedule - skating" "Pick up Hockey 18+, 7 to 8 am, cancelled"
+    at: facility

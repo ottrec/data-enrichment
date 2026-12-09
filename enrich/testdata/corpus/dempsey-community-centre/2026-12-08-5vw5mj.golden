@@ -1,0 +1,16 @@
+== Dempsey Community Centre schedule_changes "Drop-in schedule - gymnasium sports"
+- IGNORED date-context "Wednesday, December 23 to Friday, January 1"
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "The facility is closed and all programs cancelled."
+    date text: "Wednesday, December 23 to Friday, January 1"
+    dates: 2026-12-23 Wed to 2027-01-01 Fri
+    effects: cancelled, closure
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - gymnasium sports"
+
+== Dempsey Community Centre special_hours
+- NOTICE "Wednesday, December 23 to Friday, January 1, closed"
+    date text: "Wednesday, December 23 to Friday, January 1"
+    dates: 2026-12-23 Wed to 2027-01-01 Fri
+    effects: closure
+    at: facility

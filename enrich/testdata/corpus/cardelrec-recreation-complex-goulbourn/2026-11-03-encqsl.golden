@@ -1,0 +1,10 @@
+== CARDELREC Recreation Complex Goulbourn special_hours
+- IGNORED date-context "Friday, November 20"
+    at: facility
+- NOTICE "Facility closed until 11 am."
+    date text: "Friday, November 20"
+    dates: 2026-11-20 Fri
+    time: "closed until 11 am." 00:00-11:00 open-start unchecked
+    effects: closure
+    match: SCOPE_PHRASE
+    at: facility

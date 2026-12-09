@@ -1,0 +1,85 @@
+== Walter Baker Sports Centre schedule_changes "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "Friday, November 6"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Lane swim, 7:30 to 9 pm, cancelled"
+    date text: "Friday, November 6"
+    dates: 2026-11-06 Fri
+    time: "7:30 to 9 pm" 19:30-21:00 exact [Friday 7:30 - 9:00pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Lane swim"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Lane Swim" sessions 2026-11-06 Fri 19:30-21:00
+- NOTICE "Hot tub and steam room, closed at 7:30 pm"
+    date text: "Friday, November 6"
+    dates: 2026-11-06 Fri
+    time: "closed at 7:30 pm" 19:30-24:00 open-end overlaps [Friday 6:00 - 9:00pm]
+    effects: closure
+    match: EXACT
+    phrase: "hot tub and steam room"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Hot tub and Steam Room" sessions 2026-11-06 Fri 18:00-21:00
+- NOTICE "PD Day Public Swim - training and whale pools only"
+    match: FUZZY
+    phrase: "PD Day Public Swim - training and whale pools only"
+    ambiguities: head-unparsed
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Public Swim"
+- NOTICE "Friday, November 20, 8:30 to 10 am, added"
+    date text: "Friday, November 20"
+    dates: 2026-11-20 Fri
+    time: "8:30 to 10 am" 08:30-10:00 unchecked
+    effects: added
+    ambiguities: meridiem-inferred no-subject
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Friday, November 27, 8:30 to 10 am, added"
+    date text: "Friday, November 27"
+    dates: 2026-11-27 Fri
+    time: "8:30 to 10 am" 08:30-10:00 unchecked
+    effects: added
+    ambiguities: meridiem-inferred no-subject
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness"
+
+== Walter Baker Sports Centre special_hours
+- IGNORED date-context "Friday, November 6"
+    at: facility
+- IGNORED duplicate "Lane swim, 7:30 to 9 pm, cancelled"
+    date text: "Friday, November 6"
+    dates: 2026-11-06 Fri
+    time: "7:30 to 9 pm" 19:30-21:00 exact [Friday 7:30 - 9:00pm]
+    match: EXACT
+    phrase: "Lane swim"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Lane swim, 7:30 to 9 pm, cancelled"
+    at: facility
+- IGNORED duplicate "Hot tub and steam room, closed at 7:30 pm"
+    date text: "Friday, November 6"
+    dates: 2026-11-06 Fri
+    time: "closed at 7:30 pm" 19:30-24:00 open-end overlaps [Friday 6:00 - 9:00pm]
+    match: EXACT
+    phrase: "hot tub and steam room"
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Hot tub and steam room, closed at 7:30 pm"
+    at: facility
+- IGNORED duplicate "PD Day Public Swim - training and whale pools only"
+    match: FUZZY
+    phrase: "PD Day Public Swim - training and whale pools only"
+    ambiguities: head-unparsed
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "PD Day Public Swim - training and whale pools only"
+    at: facility
+- IGNORED duplicate "Friday, November 20, 8:30 to 10 am, added"
+    date text: "Friday, November 20"
+    dates: 2026-11-20 Fri
+    time: "8:30 to 10 am" 08:30-10:00 unchecked
+    ambiguities: meridiem-inferred no-subject
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Friday, November 20, 8:30 to 10 am, added"
+    at: facility
+- IGNORED duplicate "Friday, November 27, 8:30 to 10 am, added"
+    date text: "Friday, November 27"
+    dates: 2026-11-27 Fri
+    time: "8:30 to 10 am" 08:30-10:00 unchecked
+    ambiguities: meridiem-inferred no-subject
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Friday, November 27, 8:30 to 10 am, added"
+    at: facility

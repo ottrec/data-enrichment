@@ -1,0 +1,68 @@
+== Tony Graham Recreation Complex - Kanata schedule_changes "Drop-in schedule - Ice sports"
+- IGNORED date-context "Friday November 20"
+    at: group "Drop-in schedule - Ice sports"
+- NOTICE "18+ Pick up Hockey, 12:15 to 1:05 pm, cancelled"
+    date text: "Friday November 20"
+    dates: 2026-11-20 Fri
+    time: "12:15 to 1:05 pm" 12:15-13:05 exact [Friday 12:15 - 1:05pm]
+    effects: cancelled
+    match: NORMALIZED
+    phrase: "18+ Pick up Hockey"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - Ice sports" activity "Pick-up hockey 18+" sessions 2026-11-20 Fri 12:15-13:05
+
+== Tony Graham Recreation Complex - Kanata schedule_changes "Drop-in schedule - Skating"
+- IGNORED date-context "Friday, November 20"
+    at: group "Drop-in schedule - Skating"
+- NOTICE "Public Skating, 1:15 to 2:05 pm, cancelled"
+    date text: "Friday, November 20"
+    dates: 2026-11-20 Fri
+    time: "1:15 to 2:05 pm" 13:15-14:05 exact [Friday 1:15 - 2:05pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Public Skating"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - Skating" activity "Public skating" sessions 2026-11-20 Fri 13:15-14:05
+- NOTICE "Public Skating, 7 to 7:50 pm, cancelled"
+    date text: "Friday, November 20"
+    dates: 2026-11-20 Fri
+    time: "7 to 7:50 pm" 19:00-19:50 exact [Friday 7:00 - 7:50pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Public Skating"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - Skating" activity "Public skating" sessions 2026-11-20 Fri 19:00-19:50
+
+== Tony Graham Recreation Complex - Kanata special_hours
+- IGNORED date-context "Friday, November 20"
+    at: facility
+- IGNORED duplicate "18+ Pick up Hockey, 12:15 to 1:05 pm, cancelled"
+    date text: "Friday, November 20"
+    dates: 2026-11-20 Fri
+    time: "12:15 to 1:05 pm" 12:15-13:05 exact [Friday 12:15 - 1:05pm]
+    match: NORMALIZED
+    phrase: "18+ Pick up Hockey"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - Ice sports" "18+ Pick up Hockey, 12:15 to 1:05 pm, cancelled"
+    at: facility
+- IGNORED duplicate "Public Skating, 1:15 to 2:05 pm, cancelled"
+    date text: "Friday, November 20"
+    dates: 2026-11-20 Fri
+    time: "1:15 to 2:05 pm" 13:15-14:05 exact [Friday 1:15 - 2:05pm]
+    match: EXACT
+    phrase: "Public Skating"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - Skating" "Public Skating, 1:15 to 2:05 pm, cancelled"
+    at: facility
+- IGNORED duplicate "Public Skating, 7 to 7:50 pm, cancelled"
+    date text: "Friday, November 20"
+    dates: 2026-11-20 Fri
+    time: "7 to 7:50 pm" 19:00-19:50 exact [Friday 7:00 - 7:50pm]
+    match: EXACT
+    phrase: "Public Skating"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - Skating" "Public Skating, 7 to 7:50 pm, cancelled"
+    at: facility

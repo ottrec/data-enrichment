@@ -1,0 +1,22 @@
+== Fisher Park Community Centre schedule_changes "Drop-in schedule - gymnasium sports"
+- IGNORED date-context "Sunday, December 20 to Sunday, January 3"
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "The facility is closed and all programs cancelled."
+    date text: "Sunday, December 20 to Sunday, January 3"
+    dates: 2026-12-20 Sun to 2027-01-03 Sun
+    effects: cancelled, closure
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - gymnasium sports"
+
+== Fisher Park Community Centre special_hours
+- IGNORED boilerplate "Please contact the facility by phone or email for information on opening hours and washroom availability."
+    at: facility
+- IGNORED heading "Winter Break hours"
+    section: "Winter Break hours"
+    at: facility
+- NOTICE "Sunday, December 20 to Sunday, January 3, closed"
+    section: "Winter Break hours"
+    date text: "Sunday, December 20 to Sunday, January 3"
+    dates: 2026-12-20 Sun to 2027-01-03 Sun
+    effects: closure
+    at: facility

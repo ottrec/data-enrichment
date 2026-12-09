@@ -1,0 +1,11 @@
+== François Dupuis Recreation Centre special_hours
+- IGNORED date-context "Tuesday, October 13 and Wednesday, October 14"
+    at: facility
+- NOTICE "The sauna is closed."
+    date text: "Tuesday, October 13 and Wednesday, October 14"
+    dates: 2026-10-13 Tue 2026-10-14 Wed
+    time: "" covers [Tuesday 7:30am - 3:30pm; Tuesday 8:00 - 9:00pm; Wednesday 7:30am - 3:00pm; Wednesday 8:00 - 9:00pm]
+    effects: closure
+    match: EXACT
+    phrase: "sauna"
+    at: group "Drop-in schedule - swim and aquafitness" activity "Sauna" sessions 2026-10-13 Tue 07:30-15:30, 2026-10-13 Tue 20:00-21:00, 2026-10-14 Wed 07:30-15:00, 2026-10-14 Wed 20:00-21:00

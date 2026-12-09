@@ -1,0 +1,20 @@
+== Bernard Grandmaître Arena, 2026-11-19 Thu to 2027-01-07 Thu
+warning: changes 2026-12-24 Thu to 2026-12-26 Sat, changes 2026-12-31 Thu to 2027-01-01 Fri
+group "Drop-in schedule - ice sports"
+  warning: changes 2026-11-21 Sat, changes 2026-12-24 Thu, changes 2026-12-26 Sat, changes 2026-12-31 Thu
+  2026-11-21 Sat 15:00-15:50 "Figure Skating (6+)": group scope stated
+  2026-11-21 Sat 16:00-16:50 "Ringette (10 to 14 years)": group scope stated
+  2026-12-24 Thu 10:00-10:50 "Hockey 50+": facility scope stated
+  2026-12-24 Thu 16:00-16:50 "Figure Skating (6+)": cancelled, facility scope stated
+  2026-12-24 Thu 17:00-17:50 "Hockey 35+": cancelled, facility scope stated
+  2026-12-26 Sat 15:00-15:50 "Figure Skating (6+)": facility scope stated, group scope stated
+  2026-12-26 Sat 16:00-16:50 "Ringette (10 to 14 years)": facility scope stated, group scope stated
+  2026-12-31 Thu 10:00-10:50 "Hockey 50+": facility scope stated
+  2026-12-31 Thu 16:00-16:50 "Figure Skating (6+)": cancelled, facility scope stated
+  2026-12-31 Thu 17:00-17:50 "Hockey 35+": cancelled, facility scope stated
+group "Drop-in schedule - skating"
+  warning: changes 2026-11-21 Sat, changes 2026-12-26 Sat
+  2026-11-21 Sat 14:00-14:50 "Public skating": group scope stated
+  2026-12-24 Thu 11:00-11:50 "Public skating": facility scope stated
+  2026-12-26 Sat 14:00-14:50 "Public skating": facility scope stated, group scope stated
+  2026-12-31 Thu 11:00-11:50 "Public skating": facility scope stated

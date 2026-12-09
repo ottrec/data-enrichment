@@ -1,0 +1,69 @@
+== Minto Recreation Complex - Barrhaven schedule_changes "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "Thursday, November 26"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Aquafit Deep/shallow combo, 8:30 to 9:30 am, cancelled."
+    date text: "Thursday, November 26"
+    dates: 2026-11-26 Thu
+    time: "8:30 to 9:30 am" 08:30-09:30 exact [Thursday 8:30 - 9:30am]
+    effects: cancelled
+    match: EXACT
+    phrase: "Aquafit Deep/shallow combo"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Aquafit Deep/shallow Combo *Reservations are required" sessions 2026-11-26 Thu 08:30-09:30
+- NOTICE "Aquafit Deep/shallow combo, 9:30 to 10:30 am, cancelled."
+    date text: "Thursday, November 26"
+    dates: 2026-11-26 Thu
+    time: "9:30 to 10:30 am" 09:30-10:30 exact [Thursday 9:30 - 10:30am]
+    effects: cancelled
+    match: EXACT
+    phrase: "Aquafit Deep/shallow combo"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Aquafit Deep/shallow Combo *Reservations are required" sessions 2026-11-26 Thu 09:30-10:30
+
+== Minto Recreation Complex - Barrhaven schedule_changes "Drop-in schedule - gymnasium sports"
+- IGNORED date-context "Friday, November 27"
+    at: group "Drop-in schedule - gymnasium sports"
+- NOTICE "All Pickleball and Kinderplay, cancelled."
+    date text: "Friday, November 27"
+    dates: 2026-11-27 Fri
+    time: "" covers [Friday 11:45am - 12:45pm; Friday 12:50 - 1:50pm; Friday 1:55 - 2:55pm; Friday 9:00 - 11:00am]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "All Pickleball and Kinderplay"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - gymnasium sports" activity "Kinderplay" sessions 2026-11-27 Fri 09:00-11:00
+    at: group "Drop-in schedule - gymnasium sports" activity "Pickleball" sessions 2026-11-27 Fri 11:45-12:45, 2026-11-27 Fri 12:50-13:50, 2026-11-27 Fri 13:55-14:55
+
+== Minto Recreation Complex - Barrhaven special_hours
+- IGNORED date-context "Thursday, November 26"
+    at: facility
+- IGNORED duplicate "Aquafit Deep/shallow combo, 8:30 to 9:30 am, cancelled."
+    date text: "Thursday, November 26"
+    dates: 2026-11-26 Thu
+    time: "8:30 to 9:30 am" 08:30-09:30 exact [Thursday 8:30 - 9:30am]
+    match: EXACT
+    phrase: "Aquafit Deep/shallow combo"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Aquafit Deep/shallow combo, 8:30 to 9:30 am, cancelled."
+    at: facility
+- IGNORED duplicate "Aquafit Deep/shallow combo, 9:30 to 10:30 am, cancelled."
+    date text: "Thursday, November 26"
+    dates: 2026-11-26 Thu
+    time: "9:30 to 10:30 am" 09:30-10:30 exact [Thursday 9:30 - 10:30am]
+    match: EXACT
+    phrase: "Aquafit Deep/shallow combo"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Aquafit Deep/shallow combo, 9:30 to 10:30 am, cancelled."
+    at: facility
+- IGNORED date-context "Friday, November 27"
+    at: facility
+- IGNORED duplicate "All Pickleball and Kinderplay, cancelled."
+    date text: "Friday, November 27"
+    dates: 2026-11-27 Fri
+    time: "" covers [Friday 11:45am - 12:45pm; Friday 12:50 - 1:50pm; Friday 1:55 - 2:55pm; Friday 9:00 - 11:00am]
+    match: SCOPE_PHRASE
+    phrase: "All Pickleball and Kinderplay"
+    duplicate of: schedule_changes "Drop-in schedule - gymnasium sports" "All Pickleball and Kinderplay, cancelled."
+    at: facility

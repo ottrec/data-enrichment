@@ -1,0 +1,24 @@
+== J.A. Dulude Arena schedule_changes "Drop-in schedule - skating"
+- IGNORED date-context "Thursday, December 24 to Saturday, December 26"
+    at: group "Drop-in schedule - skating"
+- NOTICE "All drop-in skating, cancelled"
+    date text: "Thursday, December 24 to Saturday, December 26"
+    dates: 2026-12-24 Thu to 2026-12-26 Sat
+    time: "" covers [Friday 11:00 - 11:50am; Friday 12:00 - 12:50pm; Saturday 1:00 - 1:50pm; Saturday 2:00 - 2:50pm; Thursday 11:00 - 11:50am; Thursday 12:00 - 12:50pm; Thursday 6:00 - 6:50pm; Thursday 7:00 - 7:50pm]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "All drop-in skating"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - skating"
+
+== J.A. Dulude Arena special_hours
+- IGNORED date-context "December 24 to 26"
+    at: facility
+- IGNORED duplicate "All drop-in skating, cancelled"
+    date text: "December 24 to 26"
+    dates: 2026-12-24 Thu to 2026-12-26 Sat
+    time: "" covers [Friday 11:00 - 11:50am; Friday 12:00 - 12:50pm; Saturday 1:00 - 1:50pm; Saturday 2:00 - 2:50pm; Thursday 11:00 - 11:50am; Thursday 12:00 - 12:50pm; Thursday 6:00 - 6:50pm; Thursday 7:00 - 7:50pm]
+    match: SCOPE_PHRASE
+    phrase: "All drop-in skating"
+    duplicate of: schedule_changes "Drop-in schedule - skating" "All drop-in skating, cancelled"
+    at: facility

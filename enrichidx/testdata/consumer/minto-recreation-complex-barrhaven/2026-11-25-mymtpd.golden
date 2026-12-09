@@ -1,0 +1,11 @@
+== Minto Recreation Complex - Barrhaven, 2026-11-18 Wed to 2027-01-06 Wed
+group "Drop-in schedule - swim and aquafitness"
+  warning: changes 2026-11-26 Thu
+  2026-11-26 Thu 08:30-09:30 "Aquafit Deep/shallow Combo *Reservations are required": cancelled
+  2026-11-26 Thu 09:30-10:30 "Aquafit Deep/shallow Combo *Reservations are required": cancelled
+group "Drop-in schedule - gymnasium sports"
+  warning: changes 2026-11-27 Fri
+  2026-11-27 Fri 09:00-11:00 "Kinderplay": cancelled
+  2026-11-27 Fri 11:45-12:45 "Pickleball": cancelled
+  2026-11-27 Fri 12:50-13:50 "Pickleball": cancelled
+  2026-11-27 Fri 13:55-14:55 "Pickleball": cancelled

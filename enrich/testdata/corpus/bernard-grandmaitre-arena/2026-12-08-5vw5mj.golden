@@ -1,0 +1,79 @@
+== Bernard Grandmaître Arena schedule_changes "Drop-in schedule - skating"
+- NOTICE "Thursday, December 24 to Saturday, December 26, closed, all programs cancelled"
+    date text: "Thursday, December 24 to Saturday, December 26"
+    dates: 2026-12-24 Thu to 2026-12-26 Sat
+    effects: cancelled, closure
+    match: SCOPE_PHRASE
+    phrase: "all programs"
+    at: group "Drop-in schedule - skating"
+- NOTICE "Thursday, December 31 and Friday, January 1, closed, all programs cancelled"
+    date text: "Thursday, December 31 and Friday, January 1"
+    dates: 2026-12-31 Thu 2027-01-01 Fri
+    effects: cancelled, closure
+    match: SCOPE_PHRASE
+    phrase: "all programs"
+    at: group "Drop-in schedule - skating"
+- IGNORED heading "Holiday Skates added"
+    section: "Holiday Skates added"
+    at: group "Drop-in schedule - skating"
+- IGNORED date-context "Tuesday, December 22 and Monday, December 28"
+    section: "Holiday Skates added"
+    at: group "Drop-in schedule - skating"
+- NOTICE "Family Skate, 1 to 1:50 pm"
+    section: "Holiday Skates added"
+    date text: "Tuesday, December 22 and Monday, December 28"
+    dates: 2026-12-22 Tue 2026-12-28 Mon
+    time: "1 to 1:50 pm" 13:00-13:50 unchecked
+    match: NONE
+    phrase: "Family Skate"
+    ambiguities: freeform-item meridiem-inferred
+    sources: schedule_changes special_hours
+    at: facility
+- NOTICE "Public Skate, 2 to 2:50 pm"
+    section: "Holiday Skates added"
+    date text: "Tuesday, December 22 and Monday, December 28"
+    dates: 2026-12-22 Tue 2026-12-28 Mon
+    time: "2 to 2:50 pm" 14:00-14:50 none
+    match: EXACT
+    phrase: "Public Skate"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - skating" activity "Public skating"
+
+== Bernard Grandmaître Arena special_hours
+- NOTICE "Thursday, December 24 to Saturday, December 26, closed"
+    date text: "Thursday, December 24 to Saturday, December 26"
+    dates: 2026-12-24 Thu to 2026-12-26 Sat
+    effects: closure
+    at: facility
+- NOTICE "Thursday, December 31 and Friday, January 1, closed"
+    date text: "Thursday, December 31 and Friday, January 1"
+    dates: 2026-12-31 Thu 2027-01-01 Fri
+    effects: closure
+    at: facility
+- IGNORED heading "Holiday skates added"
+    section: "Holiday skates added"
+    at: facility
+- IGNORED date-context "Tuesday, December 22 and Monday, December 28"
+    section: "Holiday skates added"
+    at: facility
+- IGNORED duplicate "Family Skate, 1 to 1:50 pm"
+    section: "Holiday skates added"
+    date text: "Tuesday, December 22 and Monday, December 28"
+    dates: 2026-12-22 Tue 2026-12-28 Mon
+    time: "1 to 1:50 pm" 13:00-13:50 unchecked
+    match: NONE
+    phrase: "Family Skate"
+    ambiguities: freeform-item meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - skating" "Family Skate, 1 to 1:50 pm"
+    at: facility
+- IGNORED duplicate "Public Skate, 2 to 2:50 pm"
+    section: "Holiday skates added"
+    date text: "Tuesday, December 22 and Monday, December 28"
+    dates: 2026-12-22 Tue 2026-12-28 Mon
+    time: "2 to 2:50 pm" 14:00-14:50 none
+    match: EXACT
+    phrase: "Public Skate"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - skating" "Public Skate, 2 to 2:50 pm"
+    at: facility

@@ -1,0 +1,16 @@
+== Heron Road Community Centre special_hours
+- NOTICE "Friday, December 25, closed"
+    date text: "Friday, December 25"
+    dates: 2026-12-25 Fri
+    effects: closure
+    at: facility
+- NOTICE "Monday, December 28, closed"
+    date text: "Monday, December 28"
+    dates: 2026-12-28 Mon
+    effects: closure
+    at: facility
+- NOTICE "Friday, January 1, closed"
+    date text: "Friday, January 1"
+    dates: 2027-01-01 Fri
+    effects: closure
+    at: facility

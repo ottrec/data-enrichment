@@ -1,0 +1,71 @@
+== Brewer Pool and Arena schedule_changes "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "Saturday, December 12"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Lane Swim, noon - 1:30 pm, cancelled"
+    date text: "Saturday, December 12"
+    dates: 2026-12-12 Sat
+    time: "noon - 1:30 pm" 12:00-13:30 exact [Saturday 12:00 - 1:30pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Lane Swim"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Lane swim" sessions 2026-12-12 Sat 12:00-13:30
+- NOTICE "Public Swim, 1:30 - 2:30 pm, cancelled"
+    date text: "Saturday, December 12"
+    dates: 2026-12-12 Sat
+    time: "1:30 - 2:30 pm" 13:30-14:30 exact [Saturday 1:30 - 2:30pm]
+    effects: cancelled
+    match: EXACT
+    phrase: "Public Swim"
+    ambiguities: meridiem-inferred
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - swim and aquafitness" activity "Public swim" sessions 2026-12-12 Sat 13:30-14:30
+
+== Brewer Pool and Arena schedule_changes "Drop-in schedule - skating"
+- IGNORED date-context "Saturday, December 26"
+    at: group "Drop-in schedule - skating"
+- NOTICE "All drop-in skating, cancelled"
+    date text: "Saturday, December 26"
+    dates: 2026-12-26 Sat
+    time: "" covers [Saturday 7:00 - 7:50pm; Saturday 8:00 - 8:50pm]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "All drop-in skating"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - skating"
+
+== Brewer Pool and Arena special_hours
+- IGNORED date-context "Saturday, December 12"
+    at: facility
+- IGNORED duplicate "Lane Swim, noon - 1:30 pm, cancelled"
+    date text: "Saturday, December 12"
+    dates: 2026-12-12 Sat
+    time: "noon - 1:30 pm" 12:00-13:30 exact [Saturday 12:00 - 1:30pm]
+    match: EXACT
+    phrase: "Lane Swim"
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Lane Swim, noon - 1:30 pm, cancelled"
+    at: facility
+- IGNORED duplicate "Public Swim, 1:30 - 2:30 pm, cancelled"
+    date text: "Saturday, December 12"
+    dates: 2026-12-12 Sat
+    time: "1:30 - 2:30 pm" 13:30-14:30 exact [Saturday 1:30 - 2:30pm]
+    match: EXACT
+    phrase: "Public Swim"
+    ambiguities: meridiem-inferred
+    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Public Swim, 1:30 - 2:30 pm, cancelled"
+    at: facility
+- IGNORED heading "Arena - Schedule change"
+    section: "Arena - Schedule change"
+    at: facility
+- IGNORED date-context "Saturday, December 26"
+    section: "Arena - Schedule change"
+    at: facility
+- IGNORED duplicate "All drop-in skating, cancelled"
+    section: "Arena - Schedule change"
+    date text: "Saturday, December 26"
+    dates: 2026-12-26 Sat
+    time: "" covers [Saturday 7:00 - 7:50pm; Saturday 8:00 - 8:50pm]
+    match: SCOPE_PHRASE
+    phrase: "All drop-in skating"
+    duplicate of: schedule_changes "Drop-in schedule - skating" "All drop-in skating, cancelled"
+    at: facility

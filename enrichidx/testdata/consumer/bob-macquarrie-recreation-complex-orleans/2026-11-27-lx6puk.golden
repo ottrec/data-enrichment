@@ -1,0 +1,12 @@
+== Bob MacQuarrie Recreation Complex - Orléans, 2026-11-20 Fri to 2027-01-08 Fri
+group "Drop-in schedule - group fitness"
+  warning: changes 2026-11-27 Fri
+  2026-11-27 Fri 09:15-10:10 "HIIT": cancelled
+  2026-11-27 Fri 10:30-11:25 "Yoga": cancelled
+group "Drop-in schedule - skating"
+  warning: changes 2026-12-04 Fri, changes 2026-12-06 Sun, changes 2026-12-11 Fri
+  2026-12-04 Fri 19:15-20:05 "Public skating": cancelled
+  2026-12-04 Fri 20:15-21:05 "Figure skating": cancelled
+  2026-12-06 Sun 13:00-13:50 "Public skating": cancelled
+  2026-12-11 Fri 19:15-20:05 "Public skating": cancelled
+  2026-12-11 Fri 20:15-21:05 "Figure skating": cancelled

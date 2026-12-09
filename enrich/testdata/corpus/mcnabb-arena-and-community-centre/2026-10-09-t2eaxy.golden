@@ -1,0 +1,10 @@
+== McNabb Arena and Community Centre special_hours
+- IGNORED date-context "Friday, October 9"
+    at: facility
+- NOTICE "Correction to prior cancellation - All drop-in skating and ice sports are running as per regular schedule, there no cancellations to any programs for the day."
+    date text: "Friday, October 9"
+    dates: 2026-10-09 Fri
+    match: NONE
+    phrase: "Correction to prior cancellation - All drop-in skating and ice sports are running as per regular schedule, there no cancellations to any programs for the day"
+    ambiguities: freeform-item
+    at: facility

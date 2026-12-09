@@ -1,0 +1,20 @@
+== CARDELREC Recreation Complex Goulbourn, 2026-11-12 Thu to 2026-12-31 Thu
+warning: changes 2026-11-20 Fri
+group "Drop-in schedule - swim and aquafitness"
+  warning: changes 2026-11-20 Fri, changes 2026-11-29 Sun
+  2026-11-20 Fri 07:15-08:15 "Lane Swim *Reservations required": facility scope
+  2026-11-20 Fri 07:15-11:15 "Therapeutic Pool": cancelled, facility scope
+  2026-11-20 Fri 08:15-09:15 "Aquafit Shallow/Deep Combo *Reservations Required": facility scope
+  2026-11-20 Fri 09:15-10:15 "Aquafit Shallow/Deep Combo *Reservations Required": facility scope
+  2026-11-20 Fri 10:15-11:15 "50 + Swim *Reservations required": facility scope
+  2026-11-20 Fri 12:15-14:15 "Therapeutic Pool": cancelled
+  2026-11-20 Fri 19:00-21:30 "Therapeutic Pool": cancelled
+  2026-11-29 Sun 19:00-20:00 "Lane Swim *Reservations required": cancelled
+group "Drop-in schedule - weight and cardio room"
+  2026-11-20 Fri 07:00-21:30 "Weight and cardio room": facility scope
+group "Drop-in schedule - group fitness"
+  2026-11-20 Fri 07:30-08:30 "Bootcamp": facility scope
+  2026-11-20 Fri 07:45-08:45 "Yoga - Yin": facility scope
+  2026-11-20 Fri 09:00-10:00 "Yoga - Balance": facility scope
+  2026-11-20 Fri 09:00-10:00 "Zumba®": facility scope
+  2026-11-20 Fri 10:15-11:15 "Strength": facility scope

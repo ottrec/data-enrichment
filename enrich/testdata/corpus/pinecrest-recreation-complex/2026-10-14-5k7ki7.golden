@@ -1,0 +1,22 @@
+== Pinecrest Recreation Complex schedule_changes "Drop-in schedule - group fitness"
+- IGNORED date-context "Friday, October 16"
+    at: group "Drop-in schedule - group fitness"
+- NOTICE "All drop-in group fitness activities are cancelled."
+    date text: "Friday, October 16"
+    dates: 2026-10-16 Fri
+    time: "" covers [Friday 10:45 - 11:45am; Friday 12:00 - 1:00pm; Friday 9:30 - 10:30am]
+    effects: cancelled
+    match: SCOPE_PHRASE
+    phrase: "All drop-in group fitness activities"
+    sources: schedule_changes special_hours
+    at: group "Drop-in schedule - group fitness"
+- IGNORED date-context "Friday, October 16"
+    at: facility
+- IGNORED duplicate "All drop-in group fitness activities are cancelled."
+    date text: "Friday, October 16"
+    dates: 2026-10-16 Fri
+    time: "" covers [Friday 10:45 - 11:45am; Friday 12:00 - 1:00pm; Friday 9:30 - 10:30am]
+    match: SCOPE_PHRASE
+    phrase: "All drop-in group fitness activities"
+    duplicate of: schedule_changes "Drop-in schedule - group fitness" "All drop-in group fitness activities are cancelled."
+    at: facility

@@ -1,0 +1,11 @@
+== Nepean Visual Arts Centre special_hours
+- NOTICE "Saturday, December 19 and Sunday, December 20, closed"
+    date text: "Saturday, December 19 and Sunday, December 20"
+    dates: 2026-12-19 Sat 2026-12-20 Sun
+    effects: closure
+    at: facility
+- NOTICE "Friday, December 25 to Sunday, January 3, closed"
+    date text: "Friday, December 25 to Sunday, January 3"
+    dates: 2026-12-25 Fri to 2027-01-03 Sun
+    effects: closure
+    at: facility
