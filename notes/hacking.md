@@ -303,8 +303,9 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   notices matching a schedule_changes notice on dates, effect kinds and
   scope become ignored/duplicate stubs, provided the matching copies claim
   every group the notice names that may run on its dates (`coveredBy`,
-  `groupMayRun`: effective ranges only rule a group out); survivors get
-  Sources. The
+  `groupMayRun`: effective ranges only rule a group out), and every group
+  of the facility when it is a closure or a cancellation naming none;
+  survivors get Sources. The
   broad scope bucket ignores groups so the facility's merged phrasing
   matches the per-group copies; effects compare by kind so "25 m" and "25m"
   restrictions match; a notice with no scope keys on its text, the reading
@@ -348,7 +349,7 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   without it; `TestVocabularyCovered` fails on an entry with no row.
 - `enrichidx/golden_test.go` — `TestConsumerGolden`, the consumer golden:
   `golden.Consumer` per fixture against `enrichidx/testdata/consumer`, a
-  file only for fixtures with an answer (2,572 of 2,796). The one golden a
+  file only for fixtures with an answer (2,573 of 2,797). The one golden a
   trust-rule change in enrichidx shows up in.
 - `enrichidx/` — the consumer API and trust rules: `Join` indexes an output
   by facility, group and session; `Session`, `ScopeCancelled` /
@@ -489,7 +490,8 @@ time with no meridiem beside a morning and an evening slot of the same
 hours. `facility-sentences` is two sentences about the facility that are
 not its closure (an opening on a date, the facility open with its sauna
 closed) beside a late opening. `clock-no-reading` is a closing at 12 and
-a closure until 12:00. Two more are not layouts but sentences, on
+a closure until 12:00. `facility-closure-one-group-copy` is a facility
+closure in the special hours and under one group of three. Two more are not layouts but sentences, on
 Canterbury's schedule: `clock-around-date` (a closure until a clock and a
 closing at a clock written around a single date, the same after a range,
 and "closed today until 12:30 pm") and `start-time-only` (cancellations
@@ -867,6 +869,19 @@ the parser saw; `cmd/report` renders one version as HTML.
   in the cache with sessions on it crosses the one in March alone. The
   days are stepped by calendar day now (`TestDaysAcrossDST`).
 
+- `coveredBy` checked only the groups a special hours notice names, and a
+  closure of the whole facility names none, so "The facility is closed and
+  all programs cancelled." collapsed into a copy posted under one group:
+  the stub is ignored, the survivor sits at that group, and the facility's
+  other groups had no warning and no cancellation for the day. The cache
+  has it three times (Heron Road on December 5, Jack Purcell's "Friday,
+  April 3, closed" in two fixtures); each time the other group had a copy
+  of its own in other words, so the loss was a tier and not the notice:
+  Heron Road's gymnasium sessions answered the implied tier under a
+  special hours notice that states the cancellation. A closure or a
+  cancellation naming no group now needs a copy in every group that may
+  run on its dates, and survives beside the copies otherwise.
+
 ## Next steps
 
 The implementation queue from the structural review (approaches.md
@@ -956,6 +971,7 @@ fixed. Same form; "corpus" is the 631-version full run.
 | the facility sentence | `facilityRe` takes the closure word right after the facility and its verb; `facilityOpensRe` needs a clock; `invented/facility-sentences` | empty | |
 | a single-ended time with no reading | `claimSingleEnded` reports it and `edgeClock`'s caller marks the spec: `time-unparsed`; `invented/clock-no-reading` | empty | |
 | the days of a range | `allDates` steps by calendar day; `TestDaysAcrossDST` | empty | |
+| a facility closure and its group copies | `coveredBy` wants a copy in every group for a closure or cancellation naming none; `invented/facility-closure-one-group-copy` | 50 objects, 25 versions, 2 texts (Jack Purcell, Heron Road); 25 special hours notices survive | bump |
 
 Done since the first corpus run (verified against the full corpus, not
 fixtures): single-ended times ("closed until noon" OpenStart, "will end at

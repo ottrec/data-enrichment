@@ -47,7 +47,8 @@ shown verbatim).
 Special-hours notices that duplicate a group's schedule-changes copy
 collapse into an ignored/duplicate stub pointing at the survivor, which gets
 `sources: [schedule_changes, special_hours]`, but only when the copies claim
-every group the special-hours notice names; otherwise both survive. Marked-but-validated matches
+every group the special-hours notice names (every group of the facility, for
+a closure or cancellation naming none); otherwise both survive. Marked-but-validated matches
 (matched-other-group, activity-typo-match, time-disambiguated) descend,
 since they are deterministic; anything ambiguous stays higher up.
 

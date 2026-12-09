@@ -63,7 +63,8 @@ All join keys are the raw dataset identifiers, never normalized forms:
    `duplicate_of`. A special-hours notice naming more groups than its
    group copies ("All drop-in skating and ice sports, cancelled" against a
    skating-only copy) is not collapsed, so the same cancellation can be
-   listed twice.
+   listed twice. Nor is a closure or cancellation of the whole facility
+   with a copy under only some of its groups.
 
 ## Suggested /today mapping
 
@@ -247,6 +248,15 @@ with a go.mod bump:
   the time names, and the notice's relation is exact or covers for the
   named one. 17 session-days in the cache's history lose the strike and
   keep the group's changes warning.
+- A facility closure survives its group copies when they do not reach
+  every group (no API or schema change). "The facility is closed and all
+  programs are cancelled." in Heron Road's special hours, also posted
+  under the weight room alone, strikes the gymnasium sessions of December
+  5, which answered the implied tier from the gymnasium's own "closed".
+  Jack Purcell's "Friday, April 3, closed" answers the implied tier for
+  the facility beside each group's own copy, and the facility's warning
+  for the day is the changes one. Each is listed for the facility as well
+  as under the group that has the copy.
 
 ## Open decisions
 

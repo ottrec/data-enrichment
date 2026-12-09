@@ -1,17 +1,17 @@
 # golden corpus summary
 
-2796 fixtures, 23263 objects
+2797 fixtures, 23267 objects
 
 ## kind
 
-  11782 ignored
+  11781 ignored
     787 ignored/boilerplate
-   7963 ignored/date-context
-   2213 ignored/duplicate
+   7965 ignored/date-context
+   2210 ignored/duplicate
     783 ignored/heading
      12 ignored/service-desk
      24 ignored/supplementary
-  11363 notice
+  11368 notice
     118 unparsed
       2 unparsed/date-garbled
     116 unparsed/freeform
@@ -19,8 +19,8 @@
 ## effect
 
     288 added
-   3720 cancelled
-   3378 closure
+   3723 cancelled
+   3383 closure
    1298 modified-hours
     236 restriction
     204 seasonal-hours
@@ -35,7 +35,7 @@
     774 none
     122 normalized
      63 novel
-   5978 scope_phrase
+   5980 scope_phrase
 
 ## relation
 

@@ -1,0 +1,13 @@
+== Canterbury Recreation Complex, 2026-09-21 Mon to 2026-11-09 Mon
+warning: changes 2026-10-10 Sat
+group "Drop-in schedule - swim and aquafitness"
+  warning: changes 2026-10-10 Sat
+  2026-10-10 Sat 12:00-15:00 "Leisure Swim": facility scope stated, group scope stated
+  2026-10-10 Sat 15:00-16:00 "Lane Swim": facility scope stated, group scope stated
+group "Drop-in schedule - gymnasium sports"
+  2026-10-10 Sat 12:00-13:00 "Table tennis": facility scope stated
+  2026-10-10 Sat 13:10-14:10 "Table tennis": facility scope stated
+  2026-10-10 Sat 14:20-15:20 "Table tennis": facility scope stated
+group "Drop-in schedule - skating"
+  2026-10-10 Sat 16:00-17:00 "Family skating": facility scope stated
+  2026-10-10 Sat 17:00-18:00 "Public skating": facility scope stated

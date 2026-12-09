@@ -1,0 +1,17 @@
+== Canterbury Recreation Complex schedule_changes "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "Saturday, October 10"
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "The facility is closed and all programs cancelled."
+    date text: "Saturday, October 10"
+    dates: 2026-10-10 Sat
+    effects: cancelled, closure
+    match: SCOPE_PHRASE
+    at: group "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "Saturday, October 10"
+    at: facility
+- NOTICE "The facility is closed and all programs cancelled."
+    date text: "Saturday, October 10"
+    dates: 2026-10-10 Sat
+    effects: cancelled, closure
+    match: SCOPE_PHRASE
+    at: facility

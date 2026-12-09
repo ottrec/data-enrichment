@@ -797,10 +797,12 @@ func (fc *facCtx) collapse() {
 // hours notice's key claim every group it names. The broad key ignores
 // groups, so without this "All drop-in skating and ice sports, cancelled"
 // collapsed into a skating group copy alone and the ice sports cancellation
-// was lost. Only a notice that names its groups (a class resolved to groups)
-// is checked; one claiming the whole facility collapses as before. A named
-// group none of whose schedules can run on the notice's dates (a holiday
-// group the class also resolved to) needs no copy.
+// was lost. A closure or a cancellation that names no group is the whole
+// facility's and needs a copy in every group: "The facility is closed and
+// all programs cancelled." collapsed into the one group it was also posted
+// under, and the other groups had no notice at all. Any other notice with no
+// groups collapses as before. A group none of whose schedules can run on the
+// notice's dates (a holiday group the class also resolved to) needs no copy.
 func (fc *facCtx) coveredBy(n *notice, survivors []*rec) bool {
 	switch n.Scope.Level {
 	case "group", "class", "facility":
@@ -820,7 +822,17 @@ func (fc *facCtx) coveredBy(n *notice, survivors []*rec) bool {
 			have[g] = true
 		}
 	}
-	for _, g := range n.Scope.Groups {
+	need := n.Scope.Groups
+	if len(need) == 0 && (n.Effects.Closure || n.Effects.Cancelled) {
+		// a closure or a cancellation naming no group is the whole
+		// facility's ("The facility is closed and all programs cancelled."
+		// in the special hours): a copy posted under some of the groups
+		// does not say it for the others
+		for _, m := range fc.matchers {
+			need = append(need, m.label)
+		}
+	}
+	for _, g := range need {
 		if !have[g] && fc.groupMayRun(g, n.Dates) {
 			return false
 		}

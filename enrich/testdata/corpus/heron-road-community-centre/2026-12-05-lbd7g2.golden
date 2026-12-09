@@ -6,7 +6,6 @@
     dates: 2026-12-05 Sat
     effects: cancelled, closure
     match: SCOPE_PHRASE
-    sources: schedule_changes special_hours
     at: group "Drop-in schedule - weight and cardio room"
 - IGNORED heading "Winter Break hours"
     section: "Winter Break hours"
@@ -48,11 +47,11 @@
 == Heron Road Community Centre special_hours
 - IGNORED date-context "Saturday, December 5"
     at: facility
-- IGNORED duplicate "The facility is closed and all programs are cancelled."
+- NOTICE "The facility is closed and all programs are cancelled."
     date text: "Saturday, December 5"
     dates: 2026-12-05 Sat
+    effects: cancelled, closure
     match: SCOPE_PHRASE
-    duplicate of: schedule_changes "Drop-in schedule - weight and cardio room" "The facility is closed and all programs are cancelled."
     at: facility
 - IGNORED heading "Winter Break hours"
     section: "Winter Break hours"

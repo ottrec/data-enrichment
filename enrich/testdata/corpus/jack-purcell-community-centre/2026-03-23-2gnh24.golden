@@ -3,7 +3,6 @@
     date text: "Friday, April 3"
     dates: 2026-04-03 Fri
     effects: closure
-    sources: schedule_changes special_hours
     at: group "Drop-in schedule - swim and aquafitness"
 
 == Jack Purcell Community Centre schedule_changes "Drop-in schedule - weight and cardio room"
@@ -30,11 +29,11 @@
 - IGNORED heading "Easter weekend hours"
     section: "Easter weekend hours"
     at: facility
-- IGNORED duplicate "Friday, April 3, closed"
+- NOTICE "Friday, April 3, closed"
     section: "Easter weekend hours"
     date text: "Friday, April 3"
     dates: 2026-04-03 Fri
-    duplicate of: schedule_changes "Drop-in schedule - swim and aquafitness" "Friday, April 3, closed"
+    effects: closure
     at: facility
 - NOTICE "Saturday, April 4, 9 am to 5 pm"
     section: "Easter weekend hours"
