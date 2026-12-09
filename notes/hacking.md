@@ -334,7 +334,7 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   without it; `TestVocabularyCovered` fails on an entry with no row.
 - `enrichidx/golden_test.go` — `TestConsumerGolden`, the consumer golden:
   `golden.Consumer` per fixture against `enrichidx/testdata/consumer`, a
-  file only for fixtures with an answer (2,567 of 2,791). The one golden a
+  file only for fixtures with an answer (2,568 of 2,792). The one golden a
   trust-rule change in enrichidx shows up in.
 - `enrichidx/` — the consumer API and trust rules: `Join` indexes an output
   by facility, group and session; `Session`, `ScopeCancelled` /
@@ -378,7 +378,12 @@ contexts. A leaf carrying only a date, only a clock, or a date and a clock
 completes the nearest statement above it (`nearestStmt`: the parent chain
 through date contexts to the first head, or dated head whose rest is a
 statement). A leaf with a statement of its own is an item of its own under
-whatever date it inherits. A head nothing completes is an item marked
+whatever date it inherits. A dated head whose statement a clock right under
+it completes ("Thursday, October 8, Lane Swim cancelled" over "3:30 to
+4:30 pm") is no item of its own, like a head: the clocks say when, and the
+statement alone would be the whole day. A leaf with a date of its own, or
+one under another date context, is a second notice, and the dated head
+keeps its day. A head nothing completes is an item marked
 `head-unparsed`, unless its children are only cross-references with a link
 ("See Outdoor Pools for more information.", "Details: Outdoor pools"),
 which make it a complete item. `completeHead` emits a completed head in the
@@ -458,8 +463,9 @@ under `enrich/testdata/corpus/invented/`: a statement over date heads over
 clocks (completed through the date contexts, four exact cancellations), a
 statement over date heads over items of their own (the head stays
 `head-unparsed`, the items resolve on their own), a date over a statement
-over clocks, and a statement over mixed children (a bare date, a date and
-clock, an item of its own). Two more are not layouts but sentences, on
+over clocks, a statement over mixed children (a bare date, a date and
+clock, an item of its own), and a dated statement over clocks
+(`dated-stmt-over-times`). Two more are not layouts but sentences, on
 Canterbury's schedule: `clock-around-date` (a closure until a clock and a
 closing at a clock written around a single date, the same after a range,
 and "closed today until 12:30 pm") and `start-time-only` (cancellations
@@ -774,6 +780,15 @@ the parser saw; `cmd/report` renders one version as HTML.
   after any other date is `time-unparsed`. The corpus had no instance on
   September 30; the first came two weeks later.
 
+- A dated statement over clocks was emitted twice. The walk completed
+  "Thursday, October 8, Lane Swim cancelled" with each clock under it and
+  still emitted the head as an item of its own (`resolve`'s `uItem` case):
+  a cancellation with no clock, which takes every session of the day, so
+  four Lane Swim sessions were struck where the list names two. A
+  statement head was never emitted beside its completions; the dated one
+  was. No list in the cache has the layout (the census's one
+  `date+rest{stmt}` row reads as a date and clock); found reading the walk.
+
 ## Next steps
 
 The implementation queue from the structural review (approaches.md
@@ -849,6 +864,14 @@ against the one before it.
   list. Sawmill Creek's "All swims at reduced capacity" (a restriction
   with no comma, and "swims" is no stem). The heritage sites' "the
   museum" stays unmatched by decision (matching.md).
+
+From a review of the parser on 2026-12-09, for inputs the cache does not
+have: each was read off the code and reproduced on a fixture before it was
+fixed. Same form; "corpus" is the 631-version full run.
+
+| entry | contains | effect | website |
+| --- | --- | --- | --- |
+| a dated statement over clocks | a dated statement head completed by a clock right under it is not an item of its own; `invented/dated-stmt-over-times` | empty | |
 
 Done since the first corpus run (verified against the full corpus, not
 fixtures): single-ended times ("closed until noon" OpenStart, "will end at

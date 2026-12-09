@@ -68,7 +68,7 @@ func renderUnits(units []unit) string {
 			sb.WriteString(" br")
 		}
 		switch {
-		case u.kind == uHead && u.completed:
+		case (u.kind == uHead || u.kind == uItem) && u.completed:
 			sb.WriteString(" completed")
 		case u.kind == uHead && u.supp:
 			sb.WriteString(" supplementary")
@@ -155,9 +155,18 @@ leaf clock "11:45 am to 12:45 pm"`,
 		{
 			name: "date and statement head with children: its statement takes clock children",
 			html: `<ul><li>Friday, October 2, Pickleball cancelled:<ul><li>3 to 4 pm</li></ul></li></ul>`,
-			want: `item date+stmt "Friday, October 2, Pickleball cancelled:"
+			want: `item date+stmt "Friday, October 2, Pickleball cancelled:" completed
   leaf clock "3 to 4 pm" completes 0`,
 			stats: "dated-head-item=1 head-times=1",
+		},
+		{
+			name: "date and statement head over a dated clock and a clock under another date: it keeps its day",
+			html: `<ul><li>Friday, October 2, Pickleball cancelled<ul><li>Saturday, October 3, 3 to 4 pm</li><li>Sunday, October 4<ul><li>1 to 2 pm</li></ul></li></ul></li></ul>`,
+			want: `item date+stmt "Friday, October 2, Pickleball cancelled"
+  leaf date+clock "Saturday, October 3, 3 to 4 pm" completes 0
+  context date "Sunday, October 4"
+    leaf clock "1 to 2 pm" completes 0`,
+			stats: "date-head=1 dated-head-item=1 head-dated-times=1 head-dates=1 head-nested=1 head-times=1",
 		},
 		{
 			name: "date head carrying more than the date over statements",
@@ -457,6 +466,22 @@ func TestCompleteHead(t *testing.T) {
 			[]string{
 				`"The arena is closed." Saturday [Saturdays]`,
 				`"The arena is closed." 20260807 [Friday, August 7]`,
+			},
+		},
+		{
+			"a clock child times a dated statement, which is not the whole day's as well",
+			`<ul><li>Wednesday, August 5, the arena is closed<ul><li>11:45 am to 12:45 pm</li><li>3 to 4 pm</li></ul></li></ul>`,
+			[]string{
+				`"Wednesday, August 5, the arena is closed\n11:45 am to 12:45 pm" reads "the arena is closed, 11:45 am to 12:45 pm" 20260805 [Wednesday, August 5]`,
+				`"Wednesday, August 5, the arena is closed\n3 to 4 pm" reads "the arena is closed, 3 to 4 pm" 20260805 [Wednesday, August 5]`,
+			},
+		},
+		{
+			"a dated clock child is a second notice, and the dated statement keeps its day",
+			`<ul><li>Wednesday, August 5, the arena is closed<ul><li>Thursday, August 6, 3 to 4 pm</li></ul></li></ul>`,
+			[]string{
+				`"Wednesday, August 5, the arena is closed" 20260805 [Wednesday, August 5]`,
+				`"Wednesday, August 5, the arena is closed\nThursday, August 6, 3 to 4 pm" reads "the arena is closed, 3 to 4 pm" 20260806 [Thursday, August 6]`,
 			},
 		},
 		{

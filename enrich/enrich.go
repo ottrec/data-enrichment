@@ -335,7 +335,8 @@ type unit struct {
 	parent int  // the enclosing unit, -1 at the top of the list
 	first  bool // the first line of its <li>; a <br> line is not
 	// a head: a leaf below completes it, or its children are only
-	// cross-references
+	// cross-references. A dated statement (uItem) is completed by a clock
+	// right under it, and is then no item of its own.
 	completed, supp bool
 	// a leaf: it completes the statement at stmt, and completeHead emits it
 	// with that head (a bare date among the head's own children)
@@ -433,9 +434,17 @@ func (b *blockCtx) flatten(items []liNode) []unit {
 			continue
 		}
 		u.completes, u.stmt = true, h
-		if units[h].kind == uHead {
+		switch {
+		case units[h].kind == uHead:
 			units[h].completed = true
 			u.withHead = u.r.dateOnly() && u.parent == h
+		case u.r.spec == nil && u.parent == h:
+			// a clock right under a dated statement times it on its date
+			// ("Thursday, October 8, Lane Swim cancelled" over "3:30 to
+			// 4:30 pm"), so the statement is not the whole day's as well.
+			// A leaf with a date of its own, or under another date, is a
+			// second notice, and the dated statement keeps its day.
+			units[h].completed = true
 		}
 	}
 
@@ -590,7 +599,9 @@ func (b *blockCtx) resolve(st *walkState, units []unit) {
 			s.headRaw = u.r.text
 			b.addIgnored("date-context", u.r.text, u.html, u.off, s, u.r.garbled)
 		case uItem:
-			b.processItem(s, u.r, "", u.html, u.off, u.links, nil)
+			if !u.completed {
+				b.processItem(s, u.r, "", u.html, u.off, u.links, nil)
+			}
 			s.head, s.headRaw = u.r.spec, u.r.spec.Raw
 		case uHead:
 			if u.completed {
