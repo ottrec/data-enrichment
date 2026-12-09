@@ -62,12 +62,13 @@ func EachPB(ctx context.Context, cachePath string) func(*error) iter.Seq2[ottrec
 					}
 
 					var pb []byte
-					cache.ReadBlob(ctx, pbh, false, func(r io.Reader, i int64) (err error) {
+					if ok, err := cache.ReadBlob(ctx, pbh, false, func(r io.Reader, _ int64) (err error) {
 						pb, err = io.ReadAll(r)
 						return
-					})
-					if err != nil {
+					}); err != nil {
 						return fmt.Errorf("read %s: %w", ver.ID, err)
+					} else if !ok {
+						return fmt.Errorf("read %s: missing pb blob", ver.ID)
 					}
 
 					if !yield(ver, pb) {
