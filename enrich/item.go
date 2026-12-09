@@ -88,7 +88,7 @@ var amenityCore = map[string]bool{
 	"court": true, "courts": true, "gym": true, "gymnasium": true,
 	"arena": true, "arenas": true, "rink": true, "hill": true, "room": true,
 	"rooms": true, "centre": true, "track": true, "field": true,
-	"entrance": true, "studio": true, "ramp": true,
+	"entrance": true, "studio": true, "ramp": true, "washrooms": true,
 }
 
 // amenityQualifier are the words that lead to a core noun in a phrase that

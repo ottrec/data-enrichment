@@ -392,6 +392,9 @@ rendering and stats. By reason:
 
 A phrase one of them would have helped now degrades to what an unmatched
 subject gives (a warning), and the entry comes back with its row.
+`washrooms` did: Ron Kolbus posted "Outdoor washrooms are closed for the
+season." in October 2026, `activity-unmatched` for 46 versions, and the
+entry is back in `amenityCore` with that phrase as its row.
 
 ## Time slot matching
 

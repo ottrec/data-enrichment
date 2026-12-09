@@ -3,5 +3,5 @@
     effects: closure
     match: NONE
     phrase: "outdoor washrooms"
-    ambiguities: activity-unmatched
+    amenity: "outdoor washrooms"
     at: facility

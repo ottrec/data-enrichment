@@ -727,10 +727,6 @@ corpus (October to December 2026, 134 versions):
   one, "8:30 and 9:30 am" against a slot of 8:30 to 9:30 (Pinecrest wrote
   "and" for "to"), and what the object's time says when the end comes
   from the schedule.
-- `cmd/mkcorpus` and `-update` for those versions, then the vocabulary
-  rows: b63449c deleted `washrooms` from `amenityCore` with no phrase in
-  the corpus, and Ron Kolbus posted "Outdoor washrooms are closed for the
-  season." in October (`activity-unmatched` where it was an amenity).
 - The residue of those versions: Walter Baker's PD Day head over "Friday,
   November 27, 8:30 to 10 am, added" (`no-subject`: the child has a
   keyword, so it does not complete the head), Tom Brown's "Closed 6 am to
