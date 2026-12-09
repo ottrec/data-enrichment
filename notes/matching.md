@@ -417,8 +417,9 @@ spanning, and keep exact equality as a confidence signal. For "added", emit
 the new time without expecting a slot.
 
 Missing meridiem resolution ("8:30 to 10:30"): try both interpretations;
-if exactly one overlaps the activity's slots that day, take it with a
-`meridiem-inferred` marker; otherwise ambiguous.
+the one that relates best to the activity's slots that day is taken with
+a `meridiem-inferred` marker; if none relates, or two relate equally (a
+morning and an evening slot of the same hours), it is ambiguous.
 
 ## Date resolution
 

@@ -11,7 +11,7 @@ import (
 
 const (
 	ambMeridiemInferred  = "meridiem-inferred"  // missing am/pm resolved by context
-	ambMeridiemAmbiguous = "meridiem-ambiguous" // missing am/pm, several readings fit
+	ambMeridiemAmbiguous = "meridiem-ambiguous" // missing am/pm, several readings fit, or the slots fit two equally
 	ambTimeUnparsed      = "time-unparsed"      // a clock time no finder read
 	// the notice names a session by its start time alone ("Lane swim, 3:30
 	// pm, cancelled"): the one slot of the activity starting then on the

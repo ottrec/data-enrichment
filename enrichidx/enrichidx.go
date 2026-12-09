@@ -110,7 +110,7 @@ var markerPolicy = map[string]trust{
 	"date-from-sibling":     trustLikely, // the date is the list item before the notice, not a head over it
 	// clocks
 	"meridiem-inferred":  trustStated, // the only reading, or the one a slot confirms
-	"meridiem-ambiguous": trustWarn,   // several readings fit and no slot decides
+	"meridiem-ambiguous": trustWarn,   // several readings fit and no slot decides, or the slots fit two equally
 	"time-unparsed":      trustWarn,   // an unread clock time: when the notice applies is not known
 	"time-start-only":    trustStated, // a session named by its start time, the one slot starting then; the end is the schedule's
 	// subjects

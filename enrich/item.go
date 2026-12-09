@@ -1681,11 +1681,17 @@ func (b *blockCtx) emitTimesWithSlots(n *notice, spec *dateSpec, clocks []clockM
 		nn.Ambiguities = slices.Clone(base.Ambiguities)
 		best := cm.Cands[0]
 		rel, touched := relUnchecked, []slotInfo(nil)
+		// tie: another reading relates to the slots as well as the best one,
+		// so the slots do not decide between them
+		tie := false
 		if len(acts) > 0 {
 			rel, touched = clockRelation(best, slots)
 			for _, c := range cm.Cands[1:] {
-				if r, t := clockRelation(c, slots); relRank(r) > relRank(rel) {
-					best, rel, touched = c, r, t
+				switch r, t := clockRelation(c, slots); {
+				case relRank(r) > relRank(rel):
+					best, rel, touched, tie = c, r, t, false
+				case r == rel && rel != relNone:
+					tie = true
 				}
 			}
 			switch {
@@ -1704,7 +1710,10 @@ func (b *blockCtx) emitTimesWithSlots(n *notice, spec *dateSpec, clocks []clockM
 			}
 		}
 		if cm.Inferred {
-			if len(cm.Cands) == 1 || (rel != relNone && len(acts) > 0) {
+			// inferred when it is the only reading, or the one the slots
+			// confirm: "8:30 - 10:00" beside an 8:30 to 10 am slot and an
+			// 8:30 to 10 pm one is either (invariant 2)
+			if len(cm.Cands) == 1 || (rel != relNone && len(acts) > 0 && !tie) {
 				nn.Ambiguities = append(nn.Ambiguities, ambMeridiemInferred)
 			} else {
 				nn.Ambiguities = append(nn.Ambiguities, ambMeridiemAmbiguous)

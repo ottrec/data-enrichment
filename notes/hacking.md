@@ -263,7 +263,9 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   `clockRelation` (exact > within > covers >
   overlaps), `maybeDisambiguate` (a `multiple` match narrowed only when
   exactly one candidate has an exact slot), `emitTimesWithSlots` (one
-  notice per clock mention; picks the best-relating meridiem candidate; on
+  notice per clock mention; picks the best-relating meridiem candidate,
+  `meridiem-inferred` when no other reading relates as well and
+  `meridiem-ambiguous` when one does; on
   a cancellation or closure whose relation is exact or covers, only the
   slots inside the time are on the notice, since the consumer reads those
   two relations as the whole slot;
@@ -339,7 +341,7 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   without it; `TestVocabularyCovered` fails on an entry with no row.
 - `enrichidx/golden_test.go` — `TestConsumerGolden`, the consumer golden:
   `golden.Consumer` per fixture against `enrichidx/testdata/consumer`, a
-  file only for fixtures with an answer (2,569 of 2,793). The one golden a
+  file only for fixtures with an answer (2,570 of 2,794). The one golden a
   trust-rule change in enrichidx shows up in.
 - `enrichidx/` — the consumer API and trust rules: `Join` indexes an output
   by facility, group and session; `Session`, `ScopeCancelled` /
@@ -475,7 +477,9 @@ statement over date heads over items of their own (the head stays
 over clocks, a statement over mixed children (a bare date, a date and
 clock, an item of its own), and a dated statement over clocks
 (`dated-stmt-over-times`). `garbled-date-line` is a date that does not
-parse, leading two lines and written into a sentence. Two more are not layouts but sentences, on
+parse, leading two lines and written into a sentence. `meridiem-tie` is a
+time with no meridiem beside a morning and an evening slot of the same
+hours. Two more are not layouts but sentences, on
 Canterbury's schedule: `clock-around-date` (a closure until a clock and a
 closing at a clock written around a single date, the same after a range,
 and "closed today until 12:30 pm") and `start-time-only` (cancellations
@@ -560,7 +564,7 @@ markers applies):
 | marker | means | costs |
 | --- | --- | --- |
 | `meridiem-inferred` | missing am/pm, the only reading or the one a slot confirms | stated |
-| `meridiem-ambiguous` | several readings fit, no slot decides | warn |
+| `meridiem-ambiguous` | several readings fit and no slot decides, or the slots fit two of them equally | warn |
 | `time-unparsed` | a clock time not read: a start time that is the start of no slot, or of no matched activity ("Lane swim, 5 pm, cancelled"), one not in a clause of its own ("at 7 and 8 pm"), a clock after a date range, a reopening time | warn; the notice is placed on no session |
 | `time-start-only` | a session named by its start time ("Lane swim, 3:30 pm, cancelled"): the one slot of the activity starting then on the dates; the object's time is the slot's, its text the time as written | stated |
 | `date-month-only` | an end given as a month, taken as its last day | stated; `monthOnlyEnd` keeps a scope cancellation from striking inside that month; `Item.EndInexact` |
@@ -815,6 +819,15 @@ the parser saw; `cmd/report` renders one version as HTML.
   dates and held for heads only. No line in the cache is led by a garbled
   date with more after it (Glen Cairn's is a head).
 
+- A time with no meridiem was `meridiem-inferred` whenever its first
+  reading met a slot, and the first reading is the morning one. "Lane
+  Swim, 8:30 - 10:00, cancelled" beside an 8:30 to 10 am slot and an 8:30
+  to 10 pm one struck the morning session, rated stated, though the
+  evening reading is as exact: the loop over the readings replaced the
+  best only on a strictly better relation and never noticed an equal one.
+  matching.md had the rule right ("if exactly one ..."). No activity in
+  the cache has both slots on a day a notice with no meridiem names.
+
 ## Next steps
 
 The implementation queue from the structural review (approaches.md
@@ -900,6 +913,7 @@ fixed. Same form; "corpus" is the 631-version full run.
 | a dated statement over clocks | a dated statement head completed by a clock right under it is not an item of its own; `invented/dated-stmt-over-times` | empty | |
 | clocks on `<br>` lines | `clocksUnderStmt`: a leaf `<li>` of a statement and clock lines is a head over them | empty | |
 | a garbled date beside a statement | the line is `unparsed/date-garbled`; a garbled date in a sentence is found, with no dates; `invented/garbled-date-line` | empty | |
+| a meridiem two slots fit | a reading the slots confirm no better than another is `meridiem-ambiguous`; `invented/meridiem-tie` | empty | |
 
 Done since the first corpus run (verified against the full corpus, not
 fixtures): single-ended times ("closed until noon" OpenStart, "will end at
