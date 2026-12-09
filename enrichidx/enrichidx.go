@@ -97,7 +97,7 @@ const (
 var markerPolicy = map[string]trust{
 	// dates
 	"date-unparsed":         trustWarn,   // no date resolved (cannot)
-	"date-garbled":          trustLikely, // a garbled range repaired from its ends, both weekdays agreeing
+	"date-garbled":          trustLikely, // a garbled range repaired from its ends, both weekdays agreeing (unrepaired, the object has no dates)
 	"weekday-mismatch":      trustLikely, // the written weekday fits no year: a typo'd weekday or a stale year
 	"date-year-unconfirmed": trustLikely, // half a year or more from the anchor, the year not confirmed by the weekday alone
 	"date-year-ambiguous":   trustWarn,   // two years fit the weekday (cannot)

@@ -132,3 +132,34 @@ func TestSeeHours(t *testing.T) {
 			`"See Civic Holiday schedule.": see-schedule facility 20260807-20260809 [Friday, August 7 to Sunday, August 9]`,
 		})
 }
+
+// TestGarbledDateLine pins a line led by a date that did not parse: the
+// whole line is unparsed, marked date-garbled, with no dates, in a list, in
+// a paragraph and under a date context. The line was read on as a sentence,
+// and the garbled date's last words parse by themselves, so the closure was
+// dated August 6 alone with no marker. A garbled date written into a
+// sentence leaves the notice undated and marked.
+func TestGarbledDateLine(t *testing.T) {
+	const line = "Tuesday, August 3 to 7 Thursday, August 6: The arena is closed"
+	for _, html := range []string{
+		`<ul><li>` + line + `</li></ul>`,
+		`<p>` + line + `</p>`,
+		`<ul><li>Friday, August 14<ul><li>` + line + `</li></ul></li></ul>`,
+	} {
+		fac := testFacility(t, html)
+		fc := &facCtx{out: &builder{Stats: map[string]int{}}, fac: fac, anchor: fac.GetSourceDate()}
+		fc.processBlock(html, "special_hours", nil)
+		var got []string
+		for _, r := range fc.recs {
+			if r.n.RawText == line {
+				got = append(got, fmt.Sprintf("%s %s dates=%v %v", r.kind, r.reason, r.n.Dates != nil, r.n.Ambiguities))
+			}
+		}
+		if want := []string{"unparsed date-garbled dates=false [date-garbled]"}; !slices.Equal(got, want) {
+			t.Errorf("%s: got %q, want %q", html, got, want)
+		}
+	}
+	checkNoticeLines(t,
+		`<p>The arena is closed from Tuesday, August 3 to 7 Thursday, August 6.</p>`,
+		[]string{`"The arena is closed from Tuesday, August 3 to 7 Thursday, August 6.": closure facility [Tuesday, August 3 to 7] date-garbled`})
+}

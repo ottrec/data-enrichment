@@ -71,7 +71,8 @@ since they are deterministic; anything ambiguous stays higher up.
    item of its own under the date it inherits; a head nothing completes is
    marked `head-unparsed`, unless its children are only cross-references.
    Garbled date heads context their children with a `date-garbled` marker
-   and no dates. An intro line like "The facility is not available on the
+   and no dates; a line led by a garbled date with a statement after it is
+   one unparsed object. An intro line like "The facility is not available on the
    following dates:" makes the following bare date+time items closures
    instead of hours.
 3. **Dates** (`date.go`): weekday/month/day/[year] grammar with ranges,

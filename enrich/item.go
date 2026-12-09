@@ -140,6 +140,21 @@ func (b *blockCtx) processItem(st *walkState, r reading, readAs, itemHTML string
 		return
 	}
 
+	if r.garbled != nil {
+		// a line led by a date that did not parse ("Tuesday, October 5 to 9
+		// Thursday, October 8: Lane Swim cancelled"). The date dates nothing
+		// (invariant 6), the context above does not apply in its place, and
+		// where the date ends and the statement starts is not known: read on,
+		// the sentence parser finds the garbled date's last words, a date by
+		// themselves, and takes the rest of them into the subject.
+		b.out.Stats["unparsed/date-garbled"]++
+		b.add("unparsed", "date-garbled", notice{
+			Section: st.section, RawHTML: itemHTML, RawText: raw,
+			Ambiguities: slices.Clone(r.garbled),
+		}, off, nil, false)
+		return
+	}
+
 	n := notice{
 		Section:     st.section,
 		DateText:    st.headRaw,

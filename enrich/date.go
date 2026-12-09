@@ -828,7 +828,8 @@ const (
 // together with its introducing preposition, and whether one was found.
 // Only expressions led by a weekday or month name (optionally introduced by
 // a from/until/between word) are considered, so "may be cancelled" and clock
-// ranges are not dates.
+// ranges are not dates. A garbled expression is found too: a spec with no
+// dates and the date-garbled marker, and no span.
 func findEmbeddedDate(s string, anchor time.Time) (dateSpec, span, bool) {
 	locs := wordRe.FindAllStringIndex(s, -1)
 	word := func(i int) string {
@@ -911,6 +912,13 @@ func findEmbeddedDate(s string, anchor time.Time) (dateSpec, span, bool) {
 		if end == 0 {
 			var ok bool
 			spec, _, ok = parseLeadingDate(sub, anchor)
+			if !ok && len(spec.Ambig) > 0 {
+				// a garbled date ("from Tuesday, October 5 to 9 Thursday,
+				// October 8"): the sentence has a date and it did not
+				// parse. Looking further would find its last words, a date
+				// by themselves. No span: where it ends is not known.
+				return spec, span{}, true
+			}
 			if !ok {
 				continue
 			}

@@ -1,0 +1,15 @@
+== Canterbury Recreation Complex schedule_changes "Drop-in schedule - swim and aquafitness"
+- UNPARSED date-garbled "Tuesday, October 5 to 9 Thursday, October 8: Lane Swim cancelled"
+    ambiguities: date-garbled
+    at: group "Drop-in schedule - swim and aquafitness"
+- IGNORED date-context "Friday, October 9"
+    at: group "Drop-in schedule - swim and aquafitness"
+- UNPARSED date-garbled "Monday, October 5 to 9 Thursday, October 8, Leisure Swim cancelled"
+    ambiguities: date-garbled
+    at: group "Drop-in schedule - swim and aquafitness"
+- NOTICE "Aquafit is cancelled from Tuesday, October 5 to 9 Thursday, October 8."
+    date text: "Tuesday, October 5 to 9"
+    match: FUZZY
+    phrase: "Aquafit is cancelled from Tuesday, October 5 to 9 Thursday, October 8"
+    ambiguities: date-garbled
+    at: group "Drop-in schedule - swim and aquafitness" activity "Aquafit"

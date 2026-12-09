@@ -1,18 +1,19 @@
 # golden corpus summary
 
-2792 fixtures, 23247 objects
+2793 fixtures, 23251 objects
 
 ## kind
 
-  11776 ignored
+  11777 ignored
     787 ignored/boilerplate
-   7957 ignored/date-context
+   7958 ignored/date-context
    2213 ignored/duplicate
     783 ignored/heading
      12 ignored/service-desk
      24 ignored/supplementary
-  11355 notice
-    116 unparsed
+  11356 notice
+    118 unparsed
+      2 unparsed/date-garbled
     116 unparsed/freeform
 
 ## effect
@@ -29,7 +30,7 @@
 ## match
 
    2986 exact
-    832 fuzzy
+    833 fuzzy
     145 multiple
     772 none
     122 normalized
@@ -59,7 +60,7 @@
       1 date-end-approximate
       3 date-end-unstated
      15 date-from-sibling
-     12 date-garbled
+     15 date-garbled
       3 date-month-only
      92 date-outside-schedule
      11 dog-swim-session
@@ -178,7 +179,7 @@ A notice that cancels, closes or adds with no date, which applies on every day i
 - Walter Baker Sports Centre: "The whirlpool is temporarily closed." (closure)
     walter-baker-sports-centre/2026-01-11-w5zhys
 
-## no-effect: 21
+## no-effect: 24
 
 A notice or unparsed item that reads as an effect (claude-qc's enrich-no-effect word list) and has none, nor does any other sentence of the item.
 
@@ -186,6 +187,12 @@ A notice or unparsed item that reads as an effect (claude-qc's enrich-no-effect 
     bearbrook-pool/2026-08-31-imjgcl
 - Bob MacQuarrie Recreation Complex - Orléans: "The West Entrance parking lot will be undergoing repairs. The parking lot will remain open and accessible to the public." (open)
     bob-macquarrie-recreation-complex-orleans/2026-09-26-cxz4x7 and 25 more
+- Canterbury Recreation Complex: "Aquafit is cancelled from Tuesday, October 5 to 9 Thursday, October 8." (cancelled)
+    invented/garbled-date-line
+- Canterbury Recreation Complex: "Monday, October 5 to 9 Thursday, October 8, Leisure Swim cancelled" (cancelled)
+    invented/garbled-date-line
+- Canterbury Recreation Complex: "Tuesday, October 5 to 9 Thursday, October 8: Lane Swim cancelled" (cancelled)
+    invented/garbled-date-line
 - Fairfields Heritage House: "Fairfields Heritage House is open to visitors seasonally during the summer and offers special programs and events year-round." (open)
     fairfields-heritage-house/2025-10-06-tk7ech
 - Genest Pool: "Closed until the 2027 Summer season." (closed)
@@ -225,7 +232,7 @@ A notice or unparsed item that reads as an effect (claude-qc's enrich-no-effect 
 - Walter Baker Sports Centre: "PD Day Public Swim - training and whale pools only\nFriday, October 2, 8:30 to 10 am" (only)
     walter-baker-sports-centre/2026-09-17-nz6mft and 3 more
 
-## stray-date: 7
+## stray-date: 10
 
 A notice or unparsed item that names a month and day its resolved dates do not include (claude-qc's enrich-stray-date); the dated notices one text makes (a range read in pieces) count together.
 
@@ -235,6 +242,12 @@ A notice or unparsed item that names a month and day its resolved dates do not i
     billings-estate-national-historic-site/2025-10-27-dell3j
 - Billings Estate National Historic Site: "The museum will be closed through April 14, 2026. Summer hours of operation will begin on Wednesday, April 15 (Wednesday to Sunday from 10 am to 5 pm)." (Apr 15)
     billings-estate-national-historic-site/2026-04-09-5dannm
+- Canterbury Recreation Complex: "Aquafit is cancelled from Tuesday, October 5 to 9 Thursday, October 8." (Oct 5, Oct 9, Oct 8, no dates)
+    invented/garbled-date-line
+- Canterbury Recreation Complex: "Monday, October 5 to 9 Thursday, October 8, Leisure Swim cancelled" (Oct 5, Oct 9, Oct 8, no dates)
+    invented/garbled-date-line
+- Canterbury Recreation Complex: "Tuesday, October 5 to 9 Thursday, October 8: Lane Swim cancelled" (Oct 5, Oct 9, Oct 8, no dates)
+    invented/garbled-date-line
 - Cumberland Heritage Village Museum: "The museum will reopen to daily visitors beginning Sunday, May 10, 2026. Workshops and special events are offered year-round." (May 10, no dates)
     cumberland-heritage-village-museum/2026-04-15-i6z7tn and 1 more
 - Nepean Museum: "The museum will be closed from November 19 to November 21 for regular maintenance and to prepare for the holiday programming season. Regular operating hours will resume on Saturday, November 22." (Nov 22)
@@ -268,7 +281,7 @@ A list head left unparsed although it carries an effect word, so its children lo
 - Jim Tubman Chevrolet Rink: "The rink is closed from noon to 4 pm" (closed)
     jim-tubman-chevrolet-rink/2026-01-23-t5lrwi
 
-## unparsed: 32
+## unparsed: 34
 
 Objects of kind UNPARSED: the residue.
 
@@ -282,8 +295,12 @@ Objects of kind UNPARSED: the residue.
     canterbury-recreation-complex/2025-11-05-zvld2d and 25 more
 - Canterbury Recreation Complex: "Construction will be taking place along the east and north access to the parking lot." (freeform)
     canterbury-recreation-complex/2025-10-06-tk7ech and 6 more
+- Canterbury Recreation Complex: "Monday, October 5 to 9 Thursday, October 8, Leisure Swim cancelled" (date-garbled)
+    invented/garbled-date-line
 - Canterbury Recreation Complex: "Pedestrian access between buildings is limited until further notice due to ongoing construction." (freeform)
     canterbury-recreation-complex/2025-11-05-zvld2d and 25 more
+- Canterbury Recreation Complex: "Tuesday, October 5 to 9 Thursday, October 8: Lane Swim cancelled" (date-garbled)
+    invented/garbled-date-line
 - Corkstown Pool: "...until Summer 2027" (freeform)
     corkstown-pool/2026-08-24-q4hh2e
 - Crestview Pool: "...until Summer 2027" (freeform)

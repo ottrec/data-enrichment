@@ -65,7 +65,12 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   or OpenEnded; `restIsTrivial` decides "the text was only a date"
   (tolerates a trailing parenthetical). Garbled text (date-like leftovers
   right after a parse, e.g. "July 6 to 10 Friday, July 10") returns ok=false
-  with `date-garbled` in Ambig — callers keep the raw head and mark items.
+  with `date-garbled` in Ambig — callers keep the raw head and mark items:
+  a head with lines under it dates nothing and marks them, a line with more
+  than the date on it is one `unparsed/date-garbled` object (`processItem`:
+  where the date ends and the statement starts is not known), and
+  `findEmbeddedDate` returns a garbled date written into a sentence as a
+  spec with no dates and no span, so the notice is undated and marked.
   Year resolution: `resolveDate` (single; written weekday must agree, a
   weekday-matched candidate >300d out loses to a near one, marked; one
   kept more than 183 days out is marked `date-year-unconfirmed`) and
@@ -334,7 +339,7 @@ corpus numbers; this file is the code map, the invariants, and the workflow.
   without it; `TestVocabularyCovered` fails on an entry with no row.
 - `enrichidx/golden_test.go` — `TestConsumerGolden`, the consumer golden:
   `golden.Consumer` per fixture against `enrichidx/testdata/consumer`, a
-  file only for fixtures with an answer (2,568 of 2,792). The one golden a
+  file only for fixtures with an answer (2,569 of 2,793). The one golden a
   trust-rule change in enrichidx shows up in.
 - `enrichidx/` — the consumer API and trust rules: `Join` indexes an output
   by facility, group and session; `Session`, `ScopeCancelled` /
@@ -469,7 +474,8 @@ statement over date heads over items of their own (the head stays
 `head-unparsed`, the items resolve on their own), a date over a statement
 over clocks, a statement over mixed children (a bare date, a date and
 clock, an item of its own), and a dated statement over clocks
-(`dated-stmt-over-times`). Two more are not layouts but sentences, on
+(`dated-stmt-over-times`). `garbled-date-line` is a date that does not
+parse, leading two lines and written into a sentence. Two more are not layouts but sentences, on
 Canterbury's schedule: `clock-around-date` (a closure until a clock and a
 closing at a clock written around a single date, the same after a range,
 and "closed today until 12:30 pm") and `start-time-only` (cancellations
@@ -516,7 +522,9 @@ above, `TestNearestStmt` the chain, `TestCompleteHead` the notices.
    `subjectNamesUnitOfActivity` narrows "Squash court 3" back off the six-court
    row it matched.
 6. Dates: no year is guessed against a written weekday without a marker;
-   garbled heads produce no dates at all. A weekday that agrees with a
+   a garbled date produces no dates at all, as a head, on a line with a
+   statement (the line is unparsed) and inside a sentence, and no other
+   date is looked for in its place. A weekday that agrees with a
    year more than 183 days from the anchor does not confirm it:
    `date-year-unconfirmed` (a typo'd weekday or a notice left up reads the
    same). Undated years get the marker past 210 days.
@@ -559,7 +567,7 @@ markers applies):
 | `date-end-unstated` | a start with no end found; the open end is the parser's, not the city's | likely; `Item.EndInexact` |
 | `date-end-approximate` | an end the city gave as an estimate ("until approximately February 1"), taken as written | likely; `Item.EndInexact` |
 | `date-outside-schedule` | no schedule listing the activity covers the date | stated (never reaches a strike; an add is expected there) |
-| `date-garbled` | a range repaired from its ends, both weekdays agreeing | likely |
+| `date-garbled` | a range repaired from its ends, both weekdays agreeing; or a date that did not parse, on an object with no dates | likely |
 | `weekday-mismatch` | the written weekday fits no year: a typo'd weekday or a stale year | likely |
 | `date-year-unconfirmed` | more than 183 days from the anchor with only the weekday for the year (210 with no weekday) | likely |
 | `date-from-sibling` | the date is the list item before the notice, which carries only a date; the markup does not put one under the other | likely |
@@ -796,6 +804,17 @@ the parser saw; `cmd/report` renders one version as HTML.
   whole-day cancellation again, beside clocks with no subject: the lines
   of a leaf `<li>` were siblings whatever they said.
 
+- A garbled date was read again, and the second reading found a date.
+  Only a head with lines under it kept the `garbled` reading; a line with
+  a statement of its own went to `processItem` as a line with no date, and
+  `findEmbeddedDate` skipped the garbled start and parsed the garbled
+  date's last words: "Tuesday, October 5 to 9 Thursday, October 8: Lane
+  Swim cancelled" was a cancellation on October 8 alone, rated stated,
+  with the other words of the date in its subject. A date written into a
+  sentence went the same way. Invariant 6 said garbled heads produce no
+  dates and held for heads only. No line in the cache is led by a garbled
+  date with more after it (Glen Cairn's is a head).
+
 ## Next steps
 
 The implementation queue from the structural review (approaches.md
@@ -880,6 +899,7 @@ fixed. Same form; "corpus" is the 631-version full run.
 | --- | --- | --- | --- |
 | a dated statement over clocks | a dated statement head completed by a clock right under it is not an item of its own; `invented/dated-stmt-over-times` | empty | |
 | clocks on `<br>` lines | `clocksUnderStmt`: a leaf `<li>` of a statement and clock lines is a head over them | empty | |
+| a garbled date beside a statement | the line is `unparsed/date-garbled`; a garbled date in a sentence is found, with no dates; `invented/garbled-date-line` | empty | |
 
 Done since the first corpus run (verified against the full corpus, not
 fixtures): single-ended times ("closed until noon" OpenStart, "will end at
