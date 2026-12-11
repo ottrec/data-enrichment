@@ -18,8 +18,8 @@ github.com/ncruces/julianday v1.0.0 h1:fH0OKwa7NWvniGQtxdJRxAgkBMolni2BjDHaWTxqt
 github.com/ncruces/julianday v1.0.0/go.mod h1:Dusn2KvZrrovOMJuOt0TNXL6tB7U2E8kvza5fFc9G7g=
 github.com/ottrec/scraper v0.0.0-20260831075444-50bc8a5a388d h1:AuAzXuCkESq2IvfrhOXz06OWMABDP4AIesRoApaHrf0=
 github.com/ottrec/scraper v0.0.0-20260831075444-50bc8a5a388d/go.mod h1:BVem24H+3A3J4ekoTcudMf7vWVABK1ENDmUo3Wk0Gjo=
-github.com/ottrec/website v0.0.0-20260930033057-6015c9b5ed46 h1:yZYOV5d6ES/RAAuZv5VlwNLzTHlHxhGPqxW/hWf8ADY=
-github.com/ottrec/website v0.0.0-20260930033057-6015c9b5ed46/go.mod h1:nnFhzUx6GeyL72F9TNOpYl6LidZ9Gn2t7bmAPkFjYEQ=
+github.com/ottrec/website v0.0.0-20261211045606-4389c699d03e h1:LWeibI1HNQXicbZ5DKwYq1dNF+qYlN6ymkTlbRT0AHs=
+github.com/ottrec/website v0.0.0-20261211045606-4389c699d03e/go.mod h1:dnpcSE90EscyoNF0ZD0aokDDVm+DNwMuyDs4pY/xDos=
 github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
 github.com/stretchr/testify v1.11.1 h1:7s2iGBzp5EwR7/aIZr8ao5+dra3wiQyKjjFuvgVKu7U=

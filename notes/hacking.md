@@ -673,6 +673,20 @@ so they follow the website module the build resolves: the workspace's
 under go.work, the go.mod pin otherwise; keep the pin current enough that
 both agree.
 
+The pin is at website 4389c69 (2026-12-10). It moved for ottrecidx's
+`ScheduleRef.SingleDayDate` fix (website 1862bb0): in a schedule whose
+range spans New Year, the dated column on the range's last day was put in
+the range's first year ("Sunday, January 4" of "December 27 to January 4"
+came out as 2025-01-04), so that column's slots sat a year early. Over the
+635-version corpus the fix moves 18 objects in 17 versions, two texts:
+Pinecrest's special-hours line "January 4, 11:30 am to 4 pm" goes from
+`modified-hours` to `possible-activity-time` (the range equals a slot
+published for that day; the January 3 line beside it, whose column was
+always resolved correctly, already read that way), and the slot label on
+Splash Wave Pool's "Lane swim, noon to 1 pm, changed to Lane swim - shared
+pool" names 2026 instead of 2025. A fix in ottrecidx is a golden diff
+here: read it the same way as a parser change.
+
 The full corpus is the pre-merge check for a behaviour change, since the
 fixtures do not cover anchor-only variants (same blocks and schedule, a
 different source date):

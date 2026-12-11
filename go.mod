@@ -4,7 +4,7 @@ go 1.27.0
 
 require (
 	github.com/ottrec/scraper v0.0.0-20260831075444-50bc8a5a388d
-	github.com/ottrec/website v0.0.0-20260930033057-6015c9b5ed46
+	github.com/ottrec/website v0.0.0-20261211045606-4389c699d03e
 	golang.org/x/net v0.57.0
 	golang.org/x/text v0.40.0
 	google.golang.org/protobuf v1.36.11

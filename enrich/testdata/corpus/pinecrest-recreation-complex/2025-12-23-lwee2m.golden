@@ -69,5 +69,5 @@
     date text: "Sunday, January 4"
     dates: 2026-01-04 Sun
     time: "11:30 am to 4 pm" 11:30-16:00 unchecked
-    effects: modified-hours
+    ambiguities: possible-activity-time
     at: facility

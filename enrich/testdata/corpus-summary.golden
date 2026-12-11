@@ -21,7 +21,7 @@
     288 added
    3731 cancelled
    3383 closure
-   1298 modified-hours
+   1293 modified-hours
     236 restriction
     204 seasonal-hours
    2878 see-schedule
@@ -74,7 +74,7 @@
    2944 meridiem-inferred
     111 no-slot-overlap
      10 no-subject
-    118 possible-activity-time
+    123 possible-activity-time
       8 skating-widened-to-window
      26 time-start-only
      13 time-unparsed

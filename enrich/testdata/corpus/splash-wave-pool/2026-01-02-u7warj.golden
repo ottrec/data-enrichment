@@ -8,7 +8,7 @@
 
 == Splash Wave Pool special_hours
 - NOTICE "Lane swim, noon to 1 pm, changed to Lane swim - shared pool"
-    time: "noon to 1 pm" 12:00-13:00 within [Thursday, January 2, 2025 9:30am - 1:00pm]
+    time: "noon to 1 pm" 12:00-13:00 within [Friday, January 2, 2026 9:30am - 1:00pm]
     match: FUZZY
     phrase: "Lane swim, changed to Lane swim - shared pool"
     at: group "Drop-in schedule - Winter Break" activity "Lane swim"
